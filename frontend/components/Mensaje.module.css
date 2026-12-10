@@ -1,0 +1,66 @@
+.fila {
+  display: flex;
+  animation: entrada 220ms var(--ease-salida);
+}
+
+.filaUsuario {
+  justify-content: flex-end;
+}
+
+.usuario,
+.asistente {
+  max-width: min(100%, 44rem);
+  padding: 0.75rem 1rem;
+  border-radius: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.usuario {
+  max-width: min(88%, 36rem);
+  background: #e6effd;
+  color: var(--azul-principal);
+  border-bottom-right-radius: 0.25rem;
+}
+
+.asistente {
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-bottom-left-radius: 0.25rem;
+  box-shadow: 0 1px 2px rgb(15 56 90 / 0.06);
+}
+
+.textoUsuario {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol {
+  margin: 0.5rem 0;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 1.25rem;
+}
+
+.markdown li + li {
+  margin-top: 0.25rem;
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
