@@ -104,6 +104,71 @@ describe("enviarPregunta", () => {
     expect(e.tipo).toBe("tiempo");
     expect(e.message).toBe("El asistente tardó demasiado en responder. Intenta de nuevo.");
   });
+
+  it("429 también es cuota agotada", async () => {
+    fetchSimulado.mockResolvedValue(respuesta(429));
+    expect((await falla()).tipo).toBe("cuota");
+  });
+
+  it("una cancelación voluntaria lanza AbortError, no un ErrorApi de tiempo", async () => {
+    fetchSimulado.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_res, rej) => {
+          init.signal?.addEventListener("abort", () => rej(new DOMException("abortado", "AbortError")));
+        }),
+    );
+    const control = new AbortController();
+    const promesa = enviarPregunta("una pregunta", control.signal).catch((e: unknown) => e);
+    control.abort();
+    const e = await promesa;
+    expect(e).not.toBeInstanceOf(ErrorApi);
+    expect((e as DOMException).name).toBe("AbortError");
+  });
+
+  it("una señal ya cancelada ni siquiera espera al fetch", async () => {
+    fetchSimulado.mockRejectedValue(new DOMException("abortado", "AbortError"));
+    const control = new AbortController();
+    control.abort();
+    const e = await enviarPregunta("una pregunta", control.signal).catch((x: unknown) => x);
+    expect((e as DOMException).name).toBe("AbortError");
+    expect(fetchSimulado.mock.calls[0][1].signal.aborted).toBe(true);
+  });
+});
+
+describe("API_URL", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+    vi.restoreAllMocks();
+  });
+
+  async function cargar(entorno: string, url?: string) {
+    vi.stubEnv("NODE_ENV", entorno);
+    vi.stubEnv("NEXT_PUBLIC_API_URL", url ?? "");
+    if (url === undefined) delete process.env.NEXT_PUBLIC_API_URL;
+    vi.resetModules();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { API_URL } = await import("@/lib/api");
+    return { API_URL, error };
+  }
+
+  it("en producción sin la variable avisa con console.error y no apunta a localhost", async () => {
+    const { API_URL, error } = await cargar("production");
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("NEXT_PUBLIC_API_URL"));
+    expect(API_URL).toBe("");
+  });
+
+  it("en producción con la variable la usa y no avisa", async () => {
+    const { API_URL, error } = await cargar("production", "https://api.ejemplo.co");
+    expect(error).not.toHaveBeenCalled();
+    expect(API_URL).toBe("https://api.ejemplo.co");
+  });
+
+  it("en desarrollo conserva el respaldo localhost sin avisar", async () => {
+    const { API_URL, error } = await cargar("development");
+    expect(error).not.toHaveBeenCalled();
+    expect(API_URL).toBe("http://localhost:8000");
+  });
 });
 
 describe("despertarBackend", () => {

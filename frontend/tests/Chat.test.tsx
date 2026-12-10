@@ -33,7 +33,7 @@ describe("Chat", () => {
     await preguntar("¿Cuánto mide el resumen?");
     expect(screen.getByText("¿Cuánto mide el resumen?")).toBeInTheDocument();
     expect(await screen.findByText("250 palabras")).toBeInTheDocument();
-    expect(enviar).toHaveBeenCalledWith("¿Cuánto mide el resumen?");
+    expect(enviar).toHaveBeenCalledWith("¿Cuánto mide el resumen?", expect.any(AbortSignal));
     expect(leerHistorial()).toHaveLength(2);
   });
 
@@ -41,7 +41,7 @@ describe("Chat", () => {
     enviar.mockResolvedValue({ respuesta: "Respuesta", fuentes: [], tipo: "respondida" });
     render(<Chat />);
     await userEvent.click(screen.getByRole("button", { name: /qué secciones tiene el anteproyecto/i }));
-    expect(enviar).toHaveBeenCalledWith("¿Qué secciones tiene el anteproyecto?");
+    expect(enviar).toHaveBeenCalledWith("¿Qué secciones tiene el anteproyecto?", expect.any(AbortSignal));
     expect(await screen.findByText("Respuesta", { selector: "p:not([role])" })).toBeInTheDocument();
   });
 
@@ -135,13 +135,82 @@ describe("Chat", () => {
     expect(screen.getByRole("button", { name: /extensión máxima del resumen/i })).toBeInTheDocument();
   });
 
-  it("desplaza la vista al último mensaje", async () => {
+  it("desplaza al final con la carga y al inicio del mensaje cuando llega la respuesta", async () => {
     const espia = vi.spyOn(Element.prototype, "scrollIntoView");
-    enviar.mockResolvedValue({ respuesta: "ok", fuentes: [], tipo: "respondida" });
+    let resolver!: (v: Awaited<ReturnType<typeof enviarPregunta>>) => void;
+    enviar.mockReturnValue(new Promise((r) => (resolver = r)));
     render(<Chat />);
     await preguntar("una pregunta");
+    expect(espia).toHaveBeenLastCalledWith(expect.objectContaining({ block: "end" }));
+    resolver({ respuesta: "ok", fuentes: [], tipo: "respondida" });
     await screen.findByText("ok", { selector: "p:not([role])" });
-    expect(espia).toHaveBeenCalled();
+    expect(espia).toHaveBeenLastCalledWith(expect.objectContaining({ block: "start" }));
+    // El elemento desplazado es el mensaje del asistente
+    expect(espia.mock.contexts.at(-1)).toHaveTextContent("ok");
     espia.mockRestore();
+  });
+
+  describe("pregunta sin respuesta", () => {
+    const huerfano = () =>
+      guardarHistorial([
+        { id: "1", rol: "asistente", texto: "previa", tipo: "respondida", fuentes: [] },
+        { id: "2", rol: "usuario", texto: "pregunta colgada" },
+      ]);
+
+    it("al restaurar un historial que termina en el usuario ofrece reintentar", async () => {
+      huerfano();
+      render(<Chat />);
+      // Visible en el hilo y repetido en la región viva
+      expect(await screen.findAllByText("Tu última pregunta no alcanzó a responderse.")).toHaveLength(2);
+      enviar.mockResolvedValue({ respuesta: "ya", fuentes: [], tipo: "respondida" });
+      await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+      expect(enviar.mock.calls[0][0]).toBe("pregunta colgada");
+      expect(await screen.findByText("ya", { selector: "p:not([role])" })).toBeInTheDocument();
+      expect(screen.getAllByText("pregunta colgada")).toHaveLength(1);
+    });
+
+    it("una pregunta nueva descarta la que quedó sin respuesta", async () => {
+      huerfano();
+      render(<Chat />);
+      await screen.findByText("pregunta colgada");
+      enviar.mockResolvedValue({ respuesta: "ok", fuentes: [], tipo: "respondida" });
+      await preguntar("otra pregunta");
+      await screen.findByText("ok", { selector: "p:not([role])" });
+      expect(screen.queryByText("pregunta colgada")).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+      expect(leerHistorial().map((m) => m.texto)).toEqual(["previa", "otra pregunta", "ok"]);
+    });
+  });
+
+  describe("cancelación", () => {
+    function colgada() {
+      let senal!: AbortSignal;
+      enviar.mockImplementation((_p, s) => {
+        senal = s as AbortSignal;
+        return new Promise((_res, rej) =>
+          s?.addEventListener("abort", () => rej(new DOMException("Cancelada", "AbortError"))),
+        );
+      });
+      return () => senal;
+    }
+
+    it("Nueva conversación cancela la consulta en curso sin mostrar error", async () => {
+      const senal = colgada();
+      render(<Chat />);
+      await preguntar("una pregunta");
+      await userEvent.click(screen.getByRole("button", { name: /nueva conversación/i }));
+      expect(senal().aborted).toBe(true);
+      await waitFor(() => expect(screen.queryByText(/Buscando en los formatos/)).not.toBeInTheDocument());
+      expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("al desmontar cancela la consulta en curso", async () => {
+      const senal = colgada();
+      const { unmount } = render(<Chat />);
+      await preguntar("una pregunta");
+      unmount();
+      expect(senal().aborted).toBe(true);
+    });
   });
 });

@@ -1,6 +1,14 @@
 import type { RespuestaChat } from "./tipos";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const configurada = process.env.NEXT_PUBLIC_API_URL;
+const enProduccion = process.env.NODE_ENV === "production";
+
+// El respaldo localhost solo sirve en desarrollo; en producción avisa en vez de fallar en silencio
+if (!configurada && enProduccion) {
+  console.error("Falta NEXT_PUBLIC_API_URL: el frontend no sabe a qué backend conectarse.");
+}
+
+export const API_URL = configurada ?? (enProduccion ? "" : "http://localhost:8000");
 
 // ~60 s de arranque en frío del backend + ~30 s del modelo
 export const TIMEOUT_MS = 90_000;
@@ -27,16 +35,22 @@ export class ErrorApi extends Error {
 function tipoPorEstado(res: Response): TipoError {
   if (res.status === 503) return res.headers.has("Retry-After") ? "cuota" : "no_disponible";
   if (res.status === 422) return "validacion";
+  // Si algún proxy devuelve 429 en vez de 503, sigue siendo cuota agotada
+  if (res.status === 429) return "cuota";
   return "interno";
 }
 
-export async function enviarPregunta(pregunta: string): Promise<RespuestaChat> {
+// `cancelar` es la cancelación voluntaria del usuario (distinta del tiempo agotado)
+export async function enviarPregunta(pregunta: string, cancelar?: AbortSignal): Promise<RespuestaChat> {
   const control = new AbortController();
   let agotado = false;
   const temporizador = setTimeout(() => {
     agotado = true;
     control.abort();
   }, TIMEOUT_MS);
+  const alCancelar = () => control.abort();
+  if (cancelar?.aborted) alCancelar();
+  cancelar?.addEventListener("abort", alCancelar);
 
   try {
     const res = await fetch(`${API_URL}/api/chat`, {
@@ -53,9 +67,11 @@ export async function enviarPregunta(pregunta: string): Promise<RespuestaChat> {
     }
   } catch (e) {
     if (e instanceof ErrorApi) throw e;
+    if (cancelar?.aborted) throw new DOMException("Cancelada", "AbortError");
     throw new ErrorApi(agotado ? "tiempo" : "red");
   } finally {
     clearTimeout(temporizador);
+    cancelar?.removeEventListener("abort", alCancelar);
   }
 }
 
