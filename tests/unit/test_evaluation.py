@@ -35,12 +35,19 @@ def _frag(doc: str, pag: str, sim: float = 0.8) -> FragmentoRecuperado:
 def test_banco_real_coincide_con_anexo_a() -> None:
     banco = cargar_banco(BANCO_REAL)
     categorias = [p.categoria for p in banco.preguntas]
-    assert len(banco.preguntas) == 37
-    assert (categorias.count("A"), categorias.count("B"), categorias.count("C")) == (27, 5, 5)
+    assert len(banco.preguntas) == 33
+    assert (categorias.count("A"), categorias.count("B"), categorias.count("C")) == (23, 5, 5)
     principal = [p.documentos[0] for p in banco.preguntas if p.categoria == "A"]
-    assert principal.count("proyecto") == 14
-    assert principal.count("anteproyecto") == 5
-    assert principal.count("ieee") == 8
+    assert principal.count("proyecto") == 15
+    assert principal.count("anteproyecto") == 8
+    assert set(banco.documentos) == {"proyecto", "anteproyecto"}
+
+
+def test_banco_real_cumple_criterio_de_hu02() -> None:
+    """HU02: al menos 30 preguntas, 20 de ellas del dominio con respuesta en el corpus."""
+    banco = cargar_banco(BANCO_REAL)
+    assert len(banco.preguntas) >= 30
+    assert sum(p.categoria == "A" for p in banco.preguntas) >= 20
 
 
 def test_banco_real_categoria_a_tiene_paginas() -> None:

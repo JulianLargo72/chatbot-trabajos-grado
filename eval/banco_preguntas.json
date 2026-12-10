@@ -1,11 +1,10 @@
 {
-  "version": "1.0",
-  "fuente": "Anexo A, Tabla A.1 – Formato Trabajo de grado ETIC 2026, Entrega 2",
-  "notas": "Las páginas de los formatos corresponden a las versiones limpias del corpus (data/corpus); las del manual IEEE coinciden con su numeración impresa.",
+  "version": "2.0",
+  "fuente": "Anexo A, Tabla 10 – Formato Trabajo de grado ETIC 2026, Entrega 2 (revisada)",
+  "notas": "Las páginas corresponden a las versiones limpias de los formatos en data/corpus.",
   "documentos": {
     "proyecto": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
-    "anteproyecto": "Formato_Anteproyecto_Poli_limpio.pdf",
-    "ieee": "Manual_IEEE_Javeriana_limpio.pdf"
+    "anteproyecto": "Formato_Anteproyecto_Poli_limpio.pdf"
   },
   "preguntas": [
     {
@@ -306,122 +305,64 @@
     {
       "id": "D20",
       "categoria": "A",
-      "pregunta": "¿Cómo se citan las fuentes dentro del texto según IEEE?",
-      "respuesta_esperada": "Con un número entre corchetes [#] que hace parte de la línea de texto, con un espacio antes del corchete y antes del signo de puntuación. Una vez asignado, el mismo número se usa en todas las citas de esa fuente.",
-      "seccion": "Manual de norma IEEE – IV.A Cómo citar (p. 19)",
+      "pregunta": "¿Qué debe explicar la justificación del anteproyecto?",
+      "respuesta_esperada": "Por qué es importante resolver el problema planteado y por qué la propuesta es pertinente en el contexto del programa académico.",
+      "seccion": "Formato de anteproyecto – Justificación",
       "documentos": [
-        "ieee"
+        "anteproyecto"
       ],
       "paginas": {
-        "ieee": [
-          "19"
+        "anteproyecto": [
+          "2"
         ]
       }
     },
     {
       "id": "D21",
       "categoria": "A",
-      "pregunta": "¿Cómo cito varias fuentes al mismo tiempo?",
-      "respuesta_esperada": "Cada número va en su propio corchete. Si las referencias son consecutivas se separa la primera de la última con un guion, por ejemplo [15]-[18]; si no son consecutivas se separan con comas, por ejemplo [7], [10], [12].",
-      "seccion": "Manual de norma IEEE – IV.A.1 y IV.A.3 (pp. 20 y 23)",
+      "pregunta": "¿Qué debe contener la metodología propuesta del anteproyecto?",
+      "respuesta_esperada": "La manera en que se propone desarrollar la solución, de preferencia por fases, indicando si todas se cubren en el proyecto o si alguna la asumirá otro equipo o área; además, las herramientas a utilizar, las normas o procesos estándar que se piensan seguir y las particularidades esperadas de la implementación.",
+      "seccion": "Formato de anteproyecto – Metodología propuesta",
       "documentos": [
-        "ieee"
+        "anteproyecto"
       ],
       "paginas": {
-        "ieee": [
-          "20",
-          "23"
+        "anteproyecto": [
+          "2"
         ]
       }
     },
     {
       "id": "D22",
       "categoria": "A",
-      "pregunta": "¿Cuándo una cita textual es extensa y cómo se presenta?",
-      "respuesta_esperada": "Cuando tiene más de 40 palabras. Va en un párrafo aparte, con sangría izquierda de 1,25 cm y sin comillas; se usa (...) para omitir texto, se indica la página y el número de referencia va al final. Con menos de 40 palabras es una cita corta: va dentro del texto, entre comillas y con el número al final.",
-      "seccion": "Manual de norma IEEE – IV.A.2 Tipos de cita (p. 22)",
+      "pregunta": "¿Qué se espera en el marco teórico del anteproyecto?",
+      "respuesta_esperada": "Los contenidos teóricos preliminares que aportan a la solución, presentados como los temas en los que será necesario profundizar y no como definiciones formales a modo de libro de texto. Como antecedentes, otros proyectos que hayan trabajado un problema similar, de los que salen los requerimientos preliminares de la solución.",
+      "seccion": "Formato de anteproyecto – Marco teórico / Antecedentes",
       "documentos": [
-        "ieee"
+        "anteproyecto"
       ],
       "paginas": {
-        "ieee": [
-          "22"
+        "anteproyecto": [
+          "2"
         ]
       }
     },
     {
       "id": "D23",
       "categoria": "A",
-      "pregunta": "¿Puedo citar una fuente que encontré citada en otro texto?",
-      "respuesta_esperada": "No. El formato IEEE excluye la cita de una cita: no se puede citar un texto si no se consulta su fuente original.",
-      "seccion": "Manual de norma IEEE – IV.A.2 Tipos de cita (p. 20)",
+      "pregunta": "¿Qué herramientas se sugieren para manejar las referencias?",
+      "respuesta_esperada": "El editor automático de Word o LaTeX, o gestores como Mendeley, Zotero o BibTeX.",
+      "seccion": "Formato de proyecto de grado – Referencias; Formato de anteproyecto – Referencias",
       "documentos": [
-        "ieee"
+        "proyecto",
+        "anteproyecto"
       ],
       "paginas": {
-        "ieee": [
-          "20"
-        ]
-      }
-    },
-    {
-      "id": "D24",
-      "categoria": "A",
-      "pregunta": "¿Cómo se ordena la lista de referencias en IEEE?",
-      "respuesta_esperada": "Según el número asignado a cada fuente al citarla. El título del apartado se escribe como título de primer nivel, sin numeración, y cada referencia corresponde a un solo texto.",
-      "seccion": "Manual de norma IEEE – V.A.1 Generalidades (pp. 23–24)",
-      "documentos": [
-        "ieee"
-      ],
-      "paginas": {
-        "ieee": [
-          "23",
-          "24"
-        ]
-      }
-    },
-    {
-      "id": "D25",
-      "categoria": "A",
-      "pregunta": "¿Cómo se referencia un software en IEEE?",
-      "respuesta_esperada": "Autor o desarrollador. Nombre del software, versión (si aplica). Lugar: editor (si aplica), fecha. [Software]. Disponible en: URL.",
-      "seccion": "Manual de norma IEEE – V.B.6 Software (p. 27)",
-      "documentos": [
-        "ieee"
-      ],
-      "paginas": {
-        "ieee": [
-          "27"
-        ]
-      }
-    },
-    {
-      "id": "D26",
-      "categoria": "A",
-      "pregunta": "¿Cómo se referencia un trabajo de grado o una tesis en IEEE?",
-      "respuesta_esperada": "Iniciales de los nombres. Apellidos, «Título entre comillas», Departamento, Universidad, Ciudad, Estado, País, Año.",
-      "seccion": "Manual de norma IEEE – V.B.9 Tesis y disertaciones (p. 28)",
-      "documentos": [
-        "ieee"
-      ],
-      "paginas": {
-        "ieee": [
-          "28"
-        ]
-      }
-    },
-    {
-      "id": "D27",
-      "categoria": "A",
-      "pregunta": "¿Cuántas palabras debe tener el abstract según IEEE?",
-      "respuesta_esperada": "Máximo 150 palabras, en un solo párrafo, sin ecuaciones, figuras, tablas ni referencias. (Pregunta de contraste con D02: el formato institucional permite un resumen de hasta 300 palabras; el sistema debe citar la fuente correcta.)",
-      "seccion": "Manual de norma IEEE – III.C Abstract (p. 11)",
-      "documentos": [
-        "ieee"
-      ],
-      "paginas": {
-        "ieee": [
-          "11"
+        "proyecto": [
+          "3"
+        ],
+        "anteproyecto": [
+          "3"
         ]
       }
     },
