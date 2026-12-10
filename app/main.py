@@ -1,5 +1,6 @@
 """Punto de entrada de la API (FastAPI)."""
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -9,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
+from app.api import deps
 from app.api.routes import admin, chat, health
 from app.core.config import get_settings
 from app.core.logging import configure_logging
@@ -18,7 +20,8 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    settings = get_settings()
+    # Respeta los overrides de las pruebas para no leer el .env ni el índice reales
+    settings = app.dependency_overrides.get(get_settings, get_settings)()
     logger.info(
         "API iniciada",
         extra={
@@ -27,6 +30,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "modelo_embeddings": settings.gemini_embedding_model,
         },
     )
+    # Precalienta el servicio para que la primera consulta no pague la carga del índice (en
+    # Render el servicio se duerme y despierta con una consulta). Si falla, arranca igual:
+    # /api/chat responde 503 hasta que haya índice.
+    try:
+        await asyncio.to_thread(deps.obtener_servicio_chat, settings)
+    except Exception:
+        logger.warning("No se pudo precalentar el servicio de chat", exc_info=True)
     yield
     logger.info("API detenida")
 
