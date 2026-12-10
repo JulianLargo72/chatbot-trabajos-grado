@@ -54,6 +54,7 @@ def test_chat_responde_200_con_respuesta_fuentes_y_tipo(entorno) -> None:
     assert "300 palabras" in datos["respuesta"]
     assert datos["fuentes"][0] == {
         "documento": "Formato_Proyecto_de_Grado.pdf",
+        "nombre": "Formato Proyecto de Grado",
         "pagina": "1",
         "puntaje": datos["fuentes"][0]["puntaje"],
     }

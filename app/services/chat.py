@@ -33,6 +33,7 @@ class ServicioNoDisponibleError(RuntimeError):
 @dataclass
 class FuenteUsada:
     documento: str
+    nombre: str
     pagina: str
     puntaje: float
 
@@ -46,13 +47,17 @@ class RespuestaChat:
     ms: int = 0
 
 
-def fuentes_unicas(fragmentos: list[FragmentoRecuperado]) -> list[FuenteUsada]:
+def fuentes_unicas(
+    fragmentos: list[FragmentoRecuperado], registro: RegistroCorpus
+) -> list[FuenteUsada]:
     """Una fuente por (documento, página), con el mayor puntaje, en orden de relevancia."""
     vistas: dict[tuple[str, str], FuenteUsada] = {}
     for f in fragmentos:
         clave = (f.documento, f.pagina)
         if clave not in vistas or f.similitud > vistas[clave].puntaje:
-            vistas[clave] = FuenteUsada(f.documento, f.pagina, round(f.similitud, 3))
+            vistas[clave] = FuenteUsada(
+                f.documento, registro.nombre(f.documento), f.pagina, round(f.similitud, 3)
+            )
     return sorted(vistas.values(), key=lambda x: x.puntaje, reverse=True)
 
 
@@ -118,7 +123,7 @@ class ChatService:
         elif tipo == "fuera_de_dominio":
             texto, fuentes = prompts.MENSAJE_FUERA_DE_DOMINIO, []
         else:
-            fuentes = fuentes_unicas(relevantes)
+            fuentes = fuentes_unicas(relevantes, self._registro)
 
         resultado = RespuestaChat(
             respuesta=texto,
