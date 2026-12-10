@@ -18,3 +18,24 @@ def test_health_no_expone_la_clave(client) -> None:
 def test_documentacion_swagger_disponible(client) -> None:
     assert client.get("/docs").status_code == 200
     assert "/health" in client.get("/openapi.json").json()["paths"]
+
+
+def test_health_no_crea_el_indice_ni_lo_da_por_existente_si_esta_vacio(client, settings) -> None:
+    # Un chat sobre un índice vacío abre (y crea) la colección, pero no hay vectores.
+    assert client.post("/api/chat", json={"pregunta": "extension del resumen"}).status_code == 503
+    assert client.get("/health").json()["indice_existe"] is False
+
+
+def test_health_no_crea_el_directorio(client, settings) -> None:
+    client.get("/health")
+    assert not settings.chroma_dir.exists()
+
+
+def test_health_indice_con_vectores(client, settings) -> None:
+    from llama_index.core.schema import TextNode
+
+    from app.rag.index_store import agregar_nodos, obtener_coleccion
+    from tests.fakes import EmbeddingFalso
+
+    agregar_nodos(obtener_coleccion(settings), [TextNode(text="resumen")], EmbeddingFalso())
+    assert client.get("/health").json()["indice_existe"] is True

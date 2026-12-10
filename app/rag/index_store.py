@@ -39,12 +39,17 @@ class ArchivoIndexado:
     vectores: int
 
 
-def _cliente(settings: Settings) -> chromadb.ClientAPI:
-    settings.chroma_dir.mkdir(parents=True, exist_ok=True)
+def _abrir(settings: Settings) -> chromadb.ClientAPI:
+    # Chroma exige los mismos ajustes en todo cliente de una misma ruta.
     return chromadb.PersistentClient(
         path=str(settings.chroma_dir),
         settings=ChromaSettings(anonymized_telemetry=False, allow_reset=True),
     )
+
+
+def _cliente(settings: Settings) -> chromadb.ClientAPI:
+    settings.chroma_dir.mkdir(parents=True, exist_ok=True)
+    return _abrir(settings)
 
 
 def obtener_coleccion(settings: Settings) -> Collection:
@@ -60,6 +65,16 @@ def obtener_coleccion(settings: Settings) -> Collection:
             f"'{settings.gemini_embedding_model}'. Ejecuta: python -m app.cli ingest --reset"
         )
     return coleccion
+
+
+def indice_con_vectores(settings: Settings) -> bool:
+    """True si la colección existe y tiene vectores. Solo lee: no crea nada en disco."""
+    if not (settings.chroma_dir / "chroma.sqlite3").is_file():
+        return False
+    cliente = _abrir(settings)
+    if settings.chroma_collection not in [c.name for c in cliente.list_collections()]:
+        return False
+    return cliente.get_collection(settings.chroma_collection).count() > 0
 
 
 def eliminar_coleccion(settings: Settings) -> None:

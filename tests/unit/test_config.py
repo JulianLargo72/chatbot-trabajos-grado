@@ -57,3 +57,9 @@ def test_la_clave_no_se_imprime() -> None:
 def test_clave_faltante_da_mensaje_claro() -> None:
     with pytest.raises(RuntimeError, match="GOOGLE_API_KEY"):
         Settings(_env_file=None).require_google_api_key()
+
+
+def test_cors_origins_se_normalizan(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CORS_ORIGINS", " https://x.vercel.app/ ,http://localhost:3000//, ,")
+    s = Settings(_env_file=None)
+    assert s.cors_origins == ["https://x.vercel.app", "http://localhost:3000"]

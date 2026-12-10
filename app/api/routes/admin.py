@@ -63,7 +63,8 @@ def ingest(settings: SettingsDep, reset: bool = False) -> IngestaResponse:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     finally:
         _candado.release()
-    invalidar_servicio_chat()  # el chat recarga el índice actualizado en la próxima consulta
+        # Aunque falle: con reset=true el índice pudo borrarse a medias y el chat debe recargarlo
+        invalidar_servicio_chat()
     logger.info("Ingesta solicitada por API", extra={"vectores": resultado.vectores})
     return IngestaResponse(
         **{k: v for k, v in resultado.como_dict().items() if k in IngestaResponse.model_fields}

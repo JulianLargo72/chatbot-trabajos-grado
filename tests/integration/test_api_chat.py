@@ -54,6 +54,7 @@ def test_chat_responde_200_con_respuesta_fuentes_y_tipo(entorno) -> None:
     assert "300 palabras" in datos["respuesta"]
     assert datos["fuentes"][0] == {
         "documento": "Formato_Proyecto_de_Grado.pdf",
+        "nombre": "Formato Proyecto de Grado",
         "pagina": "1",
         "puntaje": datos["fuentes"][0]["puntaje"],
     }
@@ -103,7 +104,25 @@ def test_sin_indice_responde_503(tmp_path: Path) -> None:
         with TestClient(app) as cliente:
             r = cliente.post("/api/chat", json={"pregunta": "¿Qué es el resumen?"})
         assert r.status_code == 503
-        assert "ingest" in r.json()["detail"]
+        assert r.json()["detail"] == deps.MENSAJE_SERVICIO_NO_DISPONIBLE
     finally:
         app.dependency_overrides.clear()
+        deps.invalidar_servicio_chat()
+
+
+def test_registro_invalido_no_expone_detalles_en_el_503(entorno, caplog) -> None:
+    cliente, _, settings = entorno
+    (settings.corpus_dir / "documentos.json").write_text("{roto", encoding="utf-8")
+    app.dependency_overrides.pop(deps.obtener_servicio_chat)  # usa el servicio real
+    deps.invalidar_servicio_chat()
+    try:
+        with caplog.at_level("ERROR"):
+            r = cliente.post("/api/chat", json={"pregunta": "¿Qué es el resumen?"})
+        assert r.status_code == 503
+        detalle = r.json()["detail"]
+        assert detalle == deps.MENSAJE_SERVICIO_NO_DISPONIBLE
+        assert str(settings.corpus_dir) not in detalle
+        assert "pydantic" not in detalle.lower()
+        assert "documentos.json" in caplog.text  # el detalle queda en el log
+    finally:
         deps.invalidar_servicio_chat()

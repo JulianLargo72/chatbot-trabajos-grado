@@ -110,11 +110,21 @@ def test_fuentes_unicas_por_documento_y_pagina() -> None:
         FragmentoRecuperado("2", "a.pdf", "1", 0.80, "y"),
         FragmentoRecuperado("3", "b.pdf", "4", 0.75, "z"),
     ]
-    fuentes = fuentes_unicas(frags)
+    fuentes = fuentes_unicas(frags, RegistroCorpus())
     assert [(f.documento, f.pagina, f.puntaje) for f in fuentes] == [
         ("a.pdf", "1", 0.80),
         ("b.pdf", "4", 0.75),
     ]
+
+
+def test_fuentes_traen_el_nombre_del_registro_o_uno_derivado() -> None:
+    registro = RegistroCorpus(documentos=[DocumentoCorpus(archivo="a.pdf", nombre="Documento A")])
+    frags = [
+        FragmentoRecuperado("1", "a.pdf", "1", 0.80, "x"),
+        FragmentoRecuperado("2", "Guia_de_Estilo_limpio.pdf", "4", 0.75, "z"),
+    ]
+    fuentes = fuentes_unicas(frags, registro)
+    assert [f.nombre for f in fuentes] == ["Documento A", "Guia de Estilo"]
 
 
 @pytest.mark.parametrize(

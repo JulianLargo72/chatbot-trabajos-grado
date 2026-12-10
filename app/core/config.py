@@ -65,9 +65,11 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _separar_origenes(cls, valor: object) -> object:
-        """Permite escribir los orígenes separados por comas en el ``.env``."""
+        """Separa por comas y quita espacios y barras finales: el navegador envía el origen
+        sin barra final, así que ``https://x.app/`` nunca coincidiría."""
         if isinstance(valor, str):
-            return [origen.strip() for origen in valor.split(",") if origen.strip()]
+            origenes = [origen.strip().rstrip("/") for origen in valor.split(",")]
+            return [origen for origen in origenes if origen]
         return valor
 
     @field_validator("llm_temperature", "llm_thinking_level", mode="before")

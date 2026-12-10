@@ -42,17 +42,23 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    # Va antes que CORS (el último agregado queda más afuera): así el 500 también lleva las
+    # cabeceras CORS y el navegador puede leer el mensaje. Un exception_handler(Exception)
+    # lo resuelve Starlette por fuera de CORS.
+    @app.middleware("http")
+    async def _error_no_controlado(request: Request, call_next):
+        try:
+            return await call_next(request)
+        except Exception:
+            logger.exception("Error no controlado", extra={"ruta": request.url.path})
+            return JSONResponse(status_code=500, content={"detail": "Error interno del servidor"})
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
-
-    @app.exception_handler(Exception)
-    async def _error_no_controlado(request: Request, exc: Exception) -> JSONResponse:
-        logger.exception("Error no controlado", extra={"ruta": request.url.path})
-        return JSONResponse(status_code=500, content={"detail": "Error interno del servidor"})
 
     app.include_router(chat.router)
     app.include_router(health.router)

@@ -77,3 +77,17 @@ def test_registro_invalido_responde_422(cliente_admin) -> None:
     (settings.corpus_dir / "documentos.json").write_text("{roto", encoding="utf-8")
     r = cliente.post("/api/admin/ingest", headers={"X-Admin-Key": "clave-admin"})
     assert r.status_code == 422
+
+
+def test_ingesta_fallida_invalida_el_servicio_de_chat(cliente_admin, monkeypatch) -> None:
+    from app.api import deps
+
+    def _falla(*_a, **_k):
+        raise ValueError("falla después del reset")
+
+    monkeypatch.setattr(admin, "ingestar", _falla)
+    monkeypatch.setattr(deps, "_servicio_chat", object())
+    cliente, _ = cliente_admin
+    r = cliente.post("/api/admin/ingest", headers={"X-Admin-Key": "clave-admin"})
+    assert r.status_code == 422
+    assert deps._servicio_chat is None

@@ -29,6 +29,7 @@ class ChatRequest(BaseModel):
 
 class Fuente(BaseModel):
     documento: str = Field(description="Nombre del archivo PDF del corpus.")
+    nombre: str = Field(description="Nombre legible del documento, para mostrar al estudiante.")
     pagina: str = Field(description="Página impresa del documento donde está el fragmento.")
     puntaje: float = Field(description="Similitud coseno entre la pregunta y el fragmento (0-1).")
 
@@ -43,6 +44,7 @@ class ChatResponse(BaseModel):
                     "fuentes": [
                         {
                             "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+                            "nombre": "Formato de proyecto de grado",
                             "pagina": "1",
                             "puntaje": 0.701,
                         }

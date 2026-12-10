@@ -15,6 +15,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 
+from google.genai.errors import APIError
 from llama_index.core.llms import LLM, ChatMessage, MessageRole
 
 from app.core.config import Settings
@@ -30,9 +31,28 @@ class ServicioNoDisponibleError(RuntimeError):
     """El modelo de lenguaje o el de embeddings no respondió (timeout, cuota, red)."""
 
 
+class CuotaAgotadaError(ServicioNoDisponibleError):
+    """Gemini respondió 429 (cuota por minuto agotada): conviene reintentar en un rato."""
+
+
+MENSAJE_CUOTA = "Hay muchas consultas en este momento. Espera un minuto e intenta de nuevo."
+
+
+def _es_cuota_agotada(exc: BaseException | None) -> bool:
+    """Busca un 429 del SDK en la cadena de causas (LlamaIndex puede envolver el error)."""
+    for _ in range(5):
+        if exc is None:
+            return False
+        if isinstance(exc, APIError) and (exc.code == 429 or exc.status == "RESOURCE_EXHAUSTED"):
+            return True
+        exc = exc.__cause__ or exc.__context__
+    return False
+
+
 @dataclass
 class FuenteUsada:
     documento: str
+    nombre: str
     pagina: str
     puntaje: float
 
@@ -46,13 +66,17 @@ class RespuestaChat:
     ms: int = 0
 
 
-def fuentes_unicas(fragmentos: list[FragmentoRecuperado]) -> list[FuenteUsada]:
+def fuentes_unicas(
+    fragmentos: list[FragmentoRecuperado], registro: RegistroCorpus
+) -> list[FuenteUsada]:
     """Una fuente por (documento, página), con el mayor puntaje, en orden de relevancia."""
     vistas: dict[tuple[str, str], FuenteUsada] = {}
     for f in fragmentos:
         clave = (f.documento, f.pagina)
         if clave not in vistas or f.similitud > vistas[clave].puntaje:
-            vistas[clave] = FuenteUsada(f.documento, f.pagina, round(f.similitud, 3))
+            vistas[clave] = FuenteUsada(
+                f.documento, registro.nombre(f.documento), f.pagina, round(f.similitud, 3)
+            )
     return sorted(vistas.values(), key=lambda x: x.puntaje, reverse=True)
 
 
@@ -88,6 +112,8 @@ class ChatService:
                 "Fallo del modelo de lenguaje",
                 extra={"error_tipo": type(exc).__name__, "error": str(exc)[:300]},
             )
+            if _es_cuota_agotada(exc):
+                raise CuotaAgotadaError(MENSAJE_CUOTA) from exc
             raise ServicioNoDisponibleError(
                 "El modelo de lenguaje no está disponible en este momento. Intenta de nuevo."
             ) from exc
@@ -101,6 +127,8 @@ class ChatService:
                 "Fallo en la recuperación",
                 extra={"error_tipo": type(exc).__name__, "error": str(exc)[:300]},
             )
+            if _es_cuota_agotada(exc):
+                raise CuotaAgotadaError(MENSAJE_CUOTA) from exc
             raise ServicioNoDisponibleError(
                 "No fue posible consultar los documentos en este momento. Intenta de nuevo."
             ) from exc
@@ -118,7 +146,7 @@ class ChatService:
         elif tipo == "fuera_de_dominio":
             texto, fuentes = prompts.MENSAJE_FUERA_DE_DOMINIO, []
         else:
-            fuentes = fuentes_unicas(relevantes)
+            fuentes = fuentes_unicas(relevantes, self._registro)
 
         resultado = RespuestaChat(
             respuesta=texto,
