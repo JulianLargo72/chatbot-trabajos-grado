@@ -12,8 +12,10 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
   (23 del dominio, 5 sin respuesta en el corpus, 5 fuera de dominio), de acuerdo con HU02.
 - System Prompt v1.2: sin la regla de prioridad entre el formato institucional y el manual; los
   mensajes estándar ya no enumeran los documentos del corpus.
-- Los reportes de evaluación de la v0.3.0 se retiran de `eval/reports/`; deben generarse de
-  nuevo con el corpus revisado.
+- Los reportes de evaluación de la v0.3.0 se retiran de `eval/reports/` y se reemplazan por los
+  del corpus revisado: 2 documentos, 6 páginas, 9 fragmentos = 9 vectores; hit rate top-3
+  **100 %** (23/23), @1 91,3 %, MRR 0,957 (umbral sugerido 0,66, se mantiene 0,67);
+  `eval-chat` con el prompt v1.2: **5 de 5** en las categorías B y C.
 
 ### Agregado
 - Registro de documentos `data/corpus/documentos.json` (`app/rag/registro.py`): nombre legible,

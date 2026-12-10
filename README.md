@@ -8,18 +8,18 @@ recupera fragmentos de los documentos oficiales y genera la respuesta con Gemini
 
 ## Resultados
 
-Las cifras de HU03 a HU05, HU08 y HU09 deben recalcularse con el corpus revisado de la v0.3.1 (ver
-[Operación](#operación)); los resultados de la v0.3.0 quedan en el [`CHANGELOG.md`](CHANGELOG.md).
+Cifras con el corpus revisado de la v0.3.1 (2 documentos, banco de 33 preguntas). Los resultados de la
+v0.3.0 quedan en el [`CHANGELOG.md`](CHANGELOG.md).
 
 | Historia | Criterio verificado | Resultado | Evidencia |
 |---|---|---|---|
-| HU03 Lectura y fragmentación | Documentos, páginas y fragmentos con metadatos | Pendiente de reejecución (2 documentos) | `python -m app.cli ingest` |
-| HU04 Embeddings e índice | Vectores = fragmentos; recarga sin reprocesar; actualización al añadir un PDF | Pendiente de reejecución; ingesta incremental por hash | `ingest`, `indice`, `POST /api/admin/ingest` |
-| HU05 Calidad de recuperación | Hit rate top-3 ≥ 80 % y reporte | Pendiente de reejecución (23 preguntas A) | `eval/reports/hit_rate_*_cs512.md` |
+| HU03 Lectura y fragmentación | Documentos, páginas y fragmentos con metadatos | 2 documentos, 6 páginas, 9 fragmentos | `python -m app.cli ingest` |
+| HU04 Embeddings e índice | Vectores = fragmentos; recarga sin reprocesar; actualización al añadir un PDF | 9 = 9; ingesta incremental por hash | `ingest`, `indice`, `POST /api/admin/ingest` |
+| HU05 Calidad de recuperación | Hit rate top-3 ≥ 80 % y reporte | **100 %** (23/23), @1 91,3 %, MRR 0,957; umbral 0,67 (sugerido 0,66) | `eval/reports/hit_rate_20261209T212219_cs512.md` |
 | HU06 API de chat | 200 con respuesta y fuentes; documentado en `/docs` | `POST /api/chat` | Swagger, `tests/integration/` |
 | HU07 Fuentes | Documento y página de los fragmentos usados | Fuentes = contexto enviado al LLM | `tests/unit/test_chat_service.py` |
-| HU08 Sin información | Mensaje estándar en las 5 preguntas B | Pendiente de reejecución | `eval/reports/comportamiento_*.md` |
-| HU09 Fuera de dominio | Rechazo en las 5 preguntas C; prompt documentado | Pendiente de reejecución | `docs/system_prompt.md` |
+| HU08 Sin información | Mensaje estándar en las 5 preguntas B | **5 de 5** (System Prompt v1.2) | `eval/reports/comportamiento_20261209T212503.md` |
+| HU09 Fuera de dominio | Rechazo en las 5 preguntas C; prompt documentado | **5 de 5** | `docs/system_prompt.md` |
 
 Pruebas: 124 automatizadas (unitarias e integración) con LLM y embeddings simulados; cobertura mínima
 exigida 90 % (`pytest --cov`). Historial de cambios en [`CHANGELOG.md`](CHANGELOG.md).
