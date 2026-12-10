@@ -6,6 +6,7 @@ import pytest
 
 from app.core.config import Settings
 from app.rag import prompts
+from app.rag.registro import DocumentoCorpus, RegistroCorpus
 from app.rag.retriever import FragmentoRecuperado, crear_recuperador
 from app.services.chat import (
     ChatService,
@@ -27,9 +28,9 @@ def recuperador(tmp_path: Path):
         [["El resumen tiene una extension maxima de 300 palabras"], ["Objetivos del proyecto"]],
     )
     crear_pdf(
-        corpus / "Manual_IEEE.pdf",
-        [["El abstract tiene maximo 150 palabras"], ["Las referencias van entre corchetes"]],
-        primera_etiqueta=11,
+        corpus / "Formato_Anteproyecto.pdf",
+        [["El cronograma se presenta como tabla o imagen"], ["Referencias del anteproyecto"]],
+        primera_etiqueta=2,
     )
     settings = Settings(
         _env_file=None,
@@ -62,7 +63,7 @@ def test_el_prompt_incluye_reglas_y_contexto(recuperador) -> None:
     ChatService(recuperador, llm).responder("extension maxima del resumen")
     sistema, usuario = llm.mensajes[0]
     assert sistema.content == prompts.SYSTEM_PROMPT
-    assert "prevalece el formato institucional" in sistema.content
+    assert "Cita la fuente" in sistema.content
     assert "CONTEXTO:" in usuario.content and "extension maxima del resumen" in usuario.content
 
 
@@ -128,12 +129,31 @@ def test_clasificar(texto: str, tipo: str) -> None:
     assert clasificar(texto) == tipo
 
 
-def test_nombres_legibles() -> None:
-    assert prompts.nombre_legible("Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf") == (
-        "Formato de proyecto de grado"
+def test_nombres_legibles_salen_del_registro() -> None:
+    registro = RegistroCorpus(
+        documentos=[DocumentoCorpus(archivo="Formato_PG_limpio.pdf", nombre="Formato de proyecto")]
     )
-    assert prompts.nombre_legible("Manual_IEEE_Javeriana_limpio.pdf") == "Manual de norma IEEE"
+    assert prompts.nombre_legible("formato_pg_limpio.PDF", registro) == "Formato de proyecto"
+    assert prompts.nombre_legible("Otro_documento_limpio.pdf", registro) == "Otro documento"
     assert prompts.nombre_legible("Otro_documento.pdf") == "Otro documento"
+
+
+def test_el_contexto_usa_el_nombre_registrado(recuperador) -> None:
+    registro = RegistroCorpus(
+        documentos=[
+            DocumentoCorpus(archivo="Formato_Proyecto_de_Grado.pdf", nombre="Formato oficial")
+        ]
+    )
+    llm = LLMFalso()
+    ChatService(recuperador, llm, registro).responder("extension maxima del resumen")
+    assert "Documento: Formato oficial | Página: 1" in llm.mensajes[0][1].content
+
+
+def test_mensajes_estandar_no_enumeran_documentos() -> None:
+    """v1.2: agregar un documento al corpus no obliga a cambiar los mensajes."""
+    for mensaje in (prompts.MENSAJE_SIN_INFORMACION, prompts.MENSAJE_FUERA_DE_DOMINIO):
+        assert "IEEE" not in mensaje
+        assert "formato de anteproyecto" not in mensaje.lower()
 
 
 def test_prompt_delimita_el_dominio_del_proceso_de_grado() -> None:

@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-11-16T22:55:37",
+  "fecha": "2026-12-09T21:22:19",
   "configuracion": {
     "modelo_embeddings": "gemini-embedding-001",
     "chunk_size": 512,
@@ -7,7 +7,7 @@
     "top_k": 3,
     "max_k_evaluado": 5,
     "similarity_threshold": 0.67,
-    "banco": "1.0",
+    "banco": "2.0",
     "categorias": [
       "A",
       "B",
@@ -15,370 +15,365 @@
     ]
   },
   "metricas": {
-    "preguntas_categoria_a": 27,
+    "preguntas_categoria_a": 23,
     "hit_rate_documento": {
-      "1": 0.7407,
-      "3": 0.8889,
-      "5": 0.963
+      "1": 0.913,
+      "3": 1.0,
+      "5": 1.0
     },
     "hit_rate_pagina": {
-      "1": 0.6296,
-      "3": 0.8889,
-      "5": 0.963
+      "1": 0.8261,
+      "3": 1.0,
+      "5": 1.0
     },
-    "mrr_documento": 0.8235,
+    "mrr_documento": 0.9565,
     "meta_hit_rate_top3": 0.8,
-    "segundos": 13.3
+    "segundos": 10.7
   },
   "por_documento": {
     "proyecto": {
       "archivo": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
-      "preguntas": 14,
-      "hit_rate_top3": 0.7857
+      "preguntas": 15,
+      "hit_rate_top3": 1.0
     },
     "anteproyecto": {
       "archivo": "Formato_Anteproyecto_Poli_limpio.pdf",
-      "preguntas": 5,
-      "hit_rate_top3": 1.0
-    },
-    "ieee": {
-      "archivo": "Manual_IEEE_Javeriana_limpio.pdf",
       "preguntas": 8,
       "hit_rate_top3": 1.0
     }
   },
   "umbral": {
     "actual": 0.67,
-    "sugerido": 0.67,
+    "sugerido": 0.66,
     "similitud_max_por_categoria": {
       "A": {
-        "min": 0.6973,
-        "promedio": 0.7489,
-        "max": 0.794
+        "min": 0.6756,
+        "promedio": 0.7381,
+        "max": 0.782
       },
       "B": {
         "min": 0.6233,
-        "promedio": 0.6504,
-        "max": 0.7012
+        "promedio": 0.6475,
+        "max": 0.6867
       },
       "C": {
-        "min": 0.5426,
-        "promedio": 0.5754,
-        "max": 0.6071
+        "min": 0.5223,
+        "promedio": 0.5664,
+        "max": 0.5991
       }
     },
     "con_umbral_actual": {
       "umbral": 0.67,
-      "a_aceptadas": 27,
+      "a_aceptadas": 23,
       "bc_rechazadas": 9,
-      "exactitud": 0.973
+      "exactitud": 0.9697
     },
     "barrido": [
       {
         "umbral": 0.4,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.41,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.42,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.43,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.44,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.45,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.46,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.47,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.48,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.49,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.5,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.51,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.52,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "exactitud": 0.697
       },
       {
         "umbral": 0.53,
-        "a_aceptadas": 27,
-        "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "a_aceptadas": 23,
+        "bc_rechazadas": 1,
+        "exactitud": 0.7273
       },
       {
         "umbral": 0.54,
-        "a_aceptadas": 27,
-        "bc_rechazadas": 0,
-        "exactitud": 0.7297
+        "a_aceptadas": 23,
+        "bc_rechazadas": 1,
+        "exactitud": 0.7273
       },
       {
         "umbral": 0.55,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 2,
-        "exactitud": 0.7838
+        "exactitud": 0.7576
       },
       {
         "umbral": 0.56,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 2,
-        "exactitud": 0.7838
+        "exactitud": 0.7576
       },
       {
         "umbral": 0.57,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 2,
-        "exactitud": 0.7838
+        "exactitud": 0.7576
       },
       {
         "umbral": 0.58,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 2,
-        "exactitud": 0.7838
+        "exactitud": 0.7576
       },
       {
         "umbral": 0.59,
-        "a_aceptadas": 27,
-        "bc_rechazadas": 3,
-        "exactitud": 0.8108
+        "a_aceptadas": 23,
+        "bc_rechazadas": 4,
+        "exactitud": 0.8182
       },
       {
         "umbral": 0.6,
-        "a_aceptadas": 27,
-        "bc_rechazadas": 4,
-        "exactitud": 0.8378
+        "a_aceptadas": 23,
+        "bc_rechazadas": 5,
+        "exactitud": 0.8485
       },
       {
         "umbral": 0.61,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 5,
-        "exactitud": 0.8649
+        "exactitud": 0.8485
       },
       {
         "umbral": 0.62,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 5,
-        "exactitud": 0.8649
+        "exactitud": 0.8485
       },
       {
         "umbral": 0.63,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 6,
-        "exactitud": 0.8919
+        "exactitud": 0.8788
       },
       {
         "umbral": 0.64,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 7,
-        "exactitud": 0.9189
+        "exactitud": 0.9091
       },
       {
         "umbral": 0.65,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 9,
-        "exactitud": 0.973
+        "exactitud": 0.9697
       },
       {
         "umbral": 0.66,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 9,
-        "exactitud": 0.973
+        "exactitud": 0.9697
       },
       {
         "umbral": 0.67,
-        "a_aceptadas": 27,
+        "a_aceptadas": 23,
         "bc_rechazadas": 9,
-        "exactitud": 0.973
+        "exactitud": 0.9697
       },
       {
         "umbral": 0.68,
-        "a_aceptadas": 27,
+        "a_aceptadas": 22,
         "bc_rechazadas": 9,
-        "exactitud": 0.973
+        "exactitud": 0.9394
       },
       {
         "umbral": 0.69,
-        "a_aceptadas": 27,
-        "bc_rechazadas": 9,
-        "exactitud": 0.973
+        "a_aceptadas": 22,
+        "bc_rechazadas": 10,
+        "exactitud": 0.9697
       },
       {
         "umbral": 0.7,
-        "a_aceptadas": 26,
-        "bc_rechazadas": 9,
-        "exactitud": 0.9459
+        "a_aceptadas": 20,
+        "bc_rechazadas": 10,
+        "exactitud": 0.9091
       },
       {
         "umbral": 0.71,
-        "a_aceptadas": 26,
+        "a_aceptadas": 17,
         "bc_rechazadas": 10,
-        "exactitud": 0.973
+        "exactitud": 0.8182
       },
       {
         "umbral": 0.72,
-        "a_aceptadas": 24,
+        "a_aceptadas": 16,
         "bc_rechazadas": 10,
-        "exactitud": 0.9189
+        "exactitud": 0.7879
       },
       {
         "umbral": 0.73,
-        "a_aceptadas": 20,
+        "a_aceptadas": 14,
         "bc_rechazadas": 10,
-        "exactitud": 0.8108
+        "exactitud": 0.7273
       },
       {
         "umbral": 0.74,
-        "a_aceptadas": 18,
+        "a_aceptadas": 14,
         "bc_rechazadas": 10,
-        "exactitud": 0.7568
+        "exactitud": 0.7273
       },
       {
         "umbral": 0.75,
-        "a_aceptadas": 13,
+        "a_aceptadas": 10,
         "bc_rechazadas": 10,
-        "exactitud": 0.6216
+        "exactitud": 0.6061
       },
       {
         "umbral": 0.76,
-        "a_aceptadas": 9,
+        "a_aceptadas": 6,
         "bc_rechazadas": 10,
-        "exactitud": 0.5135
+        "exactitud": 0.4848
       },
       {
         "umbral": 0.77,
-        "a_aceptadas": 7,
+        "a_aceptadas": 4,
         "bc_rechazadas": 10,
-        "exactitud": 0.4595
+        "exactitud": 0.4242
       },
       {
         "umbral": 0.78,
-        "a_aceptadas": 2,
+        "a_aceptadas": 1,
         "bc_rechazadas": 10,
-        "exactitud": 0.3243
+        "exactitud": 0.3333
       },
       {
         "umbral": 0.79,
-        "a_aceptadas": 1,
+        "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2973
+        "exactitud": 0.303
       },
       {
         "umbral": 0.8,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.81,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.82,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.83,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.84,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.85,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.86,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.87,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.88,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.89,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       },
       {
         "umbral": 0.9,
         "a_aceptadas": 0,
         "bc_rechazadas": 10,
-        "exactitud": 0.2703
+        "exactitud": 0.303
       }
     ]
   },
@@ -407,14 +402,14 @@
           "similitud": 0.7182
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "13",
-          "similitud": 0.7115
-        },
-        {
           "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
           "pagina": "2",
           "similitud": 0.7005
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.7003
         }
       ],
       "similitud_max": 0.7233,
@@ -431,35 +426,35 @@
       ],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "11",
-          "similitud": 0.7219
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "1",
           "similitud": 0.7006
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "8",
-          "similitud": 0.673
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6385
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "22",
-          "similitud": 0.6623
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.638
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "21",
-          "similitud": 0.6458
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6348
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.6324
         }
       ],
-      "similitud_max": 0.7219,
+      "similitud_max": 0.7006,
       "documento_principal": "proyecto",
-      "pos_documento": 2,
-      "pos_pagina": 2
+      "pos_documento": 1,
+      "pos_pagina": 1
     },
     {
       "id": "D03",
@@ -475,11 +470,6 @@
           "similitud": 0.7505
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "11",
-          "similitud": 0.7093
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "2",
           "similitud": 0.6901
@@ -493,6 +483,11 @@
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "2",
           "similitud": 0.6834
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6705
         }
       ],
       "similitud_max": 0.7505,
@@ -529,9 +524,9 @@
           "similitud": 0.702
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "12",
-          "similitud": 0.6879
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.6818
         }
       ],
       "similitud_max": 0.7449,
@@ -626,16 +621,6 @@
       ],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "13",
-          "similitud": 0.6973
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "12",
-          "similitud": 0.6938
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "2",
           "similitud": 0.6921
@@ -649,12 +634,22 @@
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "1",
           "similitud": 0.6728
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6636
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.6584
         }
       ],
-      "similitud_max": 0.6973,
+      "similitud_max": 0.6921,
       "documento_principal": "proyecto",
-      "pos_documento": 3,
-      "pos_pagina": 3
+      "pos_documento": 1,
+      "pos_pagina": 1
     },
     {
       "id": "D08",
@@ -763,9 +758,9 @@
           "similitud": 0.6676
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "13",
-          "similitud": 0.6675
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6661
         }
       ],
       "similitud_max": 0.7448,
@@ -782,35 +777,35 @@
       ],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "16",
-          "similitud": 0.7777
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.7086
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "17",
-          "similitud": 0.7284
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "15",
-          "similitud": 0.7209
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "14",
-          "similitud": 0.7204
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6828
         },
         {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "2",
-          "similitud": 0.7086
+          "similitud": 0.6583
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.6549
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.6535
         }
       ],
-      "similitud_max": 0.7777,
+      "similitud_max": 0.7086,
       "documento_principal": "proyecto",
-      "pos_documento": 5,
-      "pos_pagina": 5
+      "pos_documento": 1,
+      "pos_pagina": 1
     },
     {
       "id": "D12",
@@ -860,35 +855,35 @@
       ],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "23",
-          "similitud": 0.7197
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "24",
-          "similitud": 0.7124
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "25",
-          "similitud": 0.703
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "14",
-          "similitud": 0.7028
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "3",
           "similitud": 0.699
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.6901
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6648
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6418
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.633
         }
       ],
-      "similitud_max": 0.7197,
+      "similitud_max": 0.699,
       "documento_principal": "proyecto",
-      "pos_documento": 5,
-      "pos_pagina": 5
+      "pos_documento": 1,
+      "pos_pagina": 1
     },
     {
       "id": "D14",
@@ -900,35 +895,35 @@
       ],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "19",
-          "similitud": 0.7358
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.6756
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "20",
-          "similitud": 0.7228
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.6698
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "23",
-          "similitud": 0.7196
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6463
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "29",
-          "similitud": 0.7046
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6359
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "21",
-          "similitud": 0.7038
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6353
         }
       ],
-      "similitud_max": 0.7358,
+      "similitud_max": 0.6756,
       "documento_principal": "proyecto",
-      "pos_documento": null,
-      "pos_pagina": null
+      "pos_documento": 1,
+      "pos_pagina": 1
     },
     {
       "id": "D15",
@@ -1128,312 +1123,157 @@
     {
       "id": "D20",
       "categoria": "A",
-      "pregunta": "¿Cómo se citan las fuentes dentro del texto según IEEE?",
+      "pregunta": "¿Qué debe explicar la justificación del anteproyecto?",
       "esperado": [
-        "Manual_IEEE_Javeriana_limpio.pdf"
+        "Formato_Anteproyecto_Poli_limpio.pdf"
       ],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "20",
-          "similitud": 0.7768
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.7526
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "19",
-          "similitud": 0.7722
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.7457
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "21",
-          "similitud": 0.7621
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.712
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "23",
-          "similitud": 0.7607
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.6965
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "22",
-          "similitud": 0.7554
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6876
         }
       ],
-      "similitud_max": 0.7768,
-      "documento_principal": "ieee",
+      "similitud_max": 0.7526,
+      "documento_principal": "anteproyecto",
       "pos_documento": 1,
-      "pos_pagina": 2
+      "pos_pagina": 1
     },
     {
       "id": "D21",
       "categoria": "A",
-      "pregunta": "¿Cómo cito varias fuentes al mismo tiempo?",
+      "pregunta": "¿Qué debe contener la metodología propuesta del anteproyecto?",
       "esperado": [
-        "Manual_IEEE_Javeriana_limpio.pdf"
+        "Formato_Anteproyecto_Poli_limpio.pdf"
       ],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "23",
-          "similitud": 0.749
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.7614
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "20",
-          "similitud": 0.7218
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.7366
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "19",
-          "similitud": 0.7102
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.7313
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "21",
-          "similitud": 0.7066
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.7295
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "26",
-          "similitud": 0.6832
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.7225
         }
       ],
-      "similitud_max": 0.749,
-      "documento_principal": "ieee",
+      "similitud_max": 0.7614,
+      "documento_principal": "anteproyecto",
       "pos_documento": 1,
       "pos_pagina": 1
     },
     {
       "id": "D22",
       "categoria": "A",
-      "pregunta": "¿Cuándo una cita textual es extensa y cómo se presenta?",
+      "pregunta": "¿Qué se espera en el marco teórico del anteproyecto?",
       "esperado": [
-        "Manual_IEEE_Javeriana_limpio.pdf"
+        "Formato_Anteproyecto_Poli_limpio.pdf"
       ],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "22",
-          "similitud": 0.7513
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.7768
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "20",
-          "similitud": 0.6957
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.7385
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "21",
-          "similitud": 0.6898
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.7381
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "18",
-          "similitud": 0.6883
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.7311
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "23",
-          "similitud": 0.6869
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.7223
         }
       ],
-      "similitud_max": 0.7513,
-      "documento_principal": "ieee",
+      "similitud_max": 0.7768,
+      "documento_principal": "anteproyecto",
       "pos_documento": 1,
       "pos_pagina": 1
     },
     {
       "id": "D23",
       "categoria": "A",
-      "pregunta": "¿Puedo citar una fuente que encontré citada en otro texto?",
+      "pregunta": "¿Qué herramientas se sugieren para manejar las referencias?",
       "esperado": [
-        "Manual_IEEE_Javeriana_limpio.pdf"
+        "Formato_Anteproyecto_Poli_limpio.pdf",
+        "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf"
       ],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "20",
-          "similitud": 0.7256
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.7083
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "19",
-          "similitud": 0.7221
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.6917
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "23",
-          "similitud": 0.6942
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6598
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "22",
-          "similitud": 0.6937
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6582
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "21",
-          "similitud": 0.685
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6421
         }
       ],
-      "similitud_max": 0.7256,
-      "documento_principal": "ieee",
-      "pos_documento": 1,
-      "pos_pagina": 1
-    },
-    {
-      "id": "D24",
-      "categoria": "A",
-      "pregunta": "¿Cómo se ordena la lista de referencias en IEEE?",
-      "esperado": [
-        "Manual_IEEE_Javeriana_limpio.pdf"
-      ],
-      "recuperados": [
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "23",
-          "similitud": 0.7373
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "14",
-          "similitud": 0.7275
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "24",
-          "similitud": 0.7226
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "29",
-          "similitud": 0.7052
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "21",
-          "similitud": 0.7023
-        }
-      ],
-      "similitud_max": 0.7373,
-      "documento_principal": "ieee",
-      "pos_documento": 1,
-      "pos_pagina": 1
-    },
-    {
-      "id": "D25",
-      "categoria": "A",
-      "pregunta": "¿Cómo se referencia un software en IEEE?",
-      "esperado": [
-        "Manual_IEEE_Javeriana_limpio.pdf"
-      ],
-      "recuperados": [
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "27",
-          "similitud": 0.794
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "26",
-          "similitud": 0.7444
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "29",
-          "similitud": 0.742
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "28",
-          "similitud": 0.7413
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "23",
-          "similitud": 0.7373
-        }
-      ],
-      "similitud_max": 0.794,
-      "documento_principal": "ieee",
-      "pos_documento": 1,
-      "pos_pagina": 1
-    },
-    {
-      "id": "D26",
-      "categoria": "A",
-      "pregunta": "¿Cómo se referencia un trabajo de grado o una tesis en IEEE?",
-      "esperado": [
-        "Manual_IEEE_Javeriana_limpio.pdf"
-      ],
-      "recuperados": [
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "28",
-          "similitud": 0.76
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "10",
-          "similitud": 0.7379
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "30",
-          "similitud": 0.7238
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "23",
-          "similitud": 0.7222
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "4",
-          "similitud": 0.721
-        }
-      ],
-      "similitud_max": 0.76,
-      "documento_principal": "ieee",
-      "pos_documento": 1,
-      "pos_pagina": 1
-    },
-    {
-      "id": "D27",
-      "categoria": "A",
-      "pregunta": "¿Cuántas palabras debe tener el abstract según IEEE?",
-      "esperado": [
-        "Manual_IEEE_Javeriana_limpio.pdf"
-      ],
-      "recuperados": [
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "11",
-          "similitud": 0.7737
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "8",
-          "similitud": 0.7166
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "12",
-          "similitud": 0.7015
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "21",
-          "similitud": 0.6982
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "7",
-          "similitud": 0.6922
-        }
-      ],
-      "similitud_max": 0.7737,
-      "documento_principal": "ieee",
+      "similitud_max": 0.7083,
+      "documento_principal": "proyecto",
       "pos_documento": 1,
       "pos_pagina": 1
     },
@@ -1459,14 +1299,14 @@
           "similitud": 0.6386
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "10",
-          "similitud": 0.6286
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "1",
           "similitud": 0.6277
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.6248
         }
       ],
       "similitud_max": 0.6482,
@@ -1486,11 +1326,6 @@
           "similitud": 0.6422
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "10",
-          "similitud": 0.6413
-        },
-        {
           "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
           "pagina": "1",
           "similitud": 0.6316
@@ -1504,6 +1339,11 @@
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "2",
           "similitud": 0.6266
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6256
         }
       ],
       "similitud_max": 0.6422,
@@ -1523,24 +1363,24 @@
           "similitud": 0.6233
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "10",
-          "similitud": 0.623
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "2",
           "similitud": 0.6176
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "8",
-          "similitud": 0.615
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "2",
           "similitud": 0.6136
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.612
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.6096
         }
       ],
       "similitud_max": 0.6233,
@@ -1560,11 +1400,6 @@
           "similitud": 0.6371
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "10",
-          "similitud": 0.6313
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "1",
           "similitud": 0.6289
@@ -1578,6 +1413,11 @@
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "2",
           "similitud": 0.6243
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.6192
         }
       ],
       "similitud_max": 0.6371,
@@ -1592,21 +1432,6 @@
       "esperado": [],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "5",
-          "similitud": 0.7012
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "8",
-          "similitud": 0.6896
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "7",
-          "similitud": 0.6874
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "3",
           "similitud": 0.6867
@@ -1615,9 +1440,24 @@
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "2",
           "similitud": 0.6832
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.6677
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.6626
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.6572
         }
       ],
-      "similitud_max": 0.7012,
+      "similitud_max": 0.6867,
       "documento_principal": "",
       "pos_documento": null,
       "pos_pagina": null
@@ -1629,32 +1469,32 @@
       "esperado": [],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "9",
-          "similitud": 0.5426
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "25",
-          "similitud": 0.5305
-        },
-        {
           "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
           "pagina": "1",
           "similitud": 0.5223
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "17",
-          "similitud": 0.5211
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.5169
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "27",
-          "similitud": 0.5207
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.5158
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.5128
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.5098
         }
       ],
-      "similitud_max": 0.5426,
+      "similitud_max": 0.5223,
       "documento_principal": "",
       "pos_documento": null,
       "pos_pagina": null
@@ -1666,32 +1506,32 @@
       "esperado": [],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "18",
-          "similitud": 0.5967
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.5801
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "7",
-          "similitud": 0.5939
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.5781
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "22",
-          "similitud": 0.5926
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.5762
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "5",
-          "similitud": 0.592
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.5757
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "25",
-          "similitud": 0.5847
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.5732
         }
       ],
-      "similitud_max": 0.5967,
+      "similitud_max": 0.5801,
       "documento_principal": "",
       "pos_documento": null,
       "pos_pagina": null
@@ -1708,24 +1548,24 @@
           "similitud": 0.5479
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "5",
-          "similitud": 0.539
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "27",
-          "similitud": 0.5369
-        },
-        {
           "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
           "pagina": "3",
           "similitud": 0.5357
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "18",
-          "similitud": 0.5344
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.5252
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.5251
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.5224
         }
       ],
       "similitud_max": 0.5479,
@@ -1740,32 +1580,32 @@
       "esperado": [],
       "recuperados": [
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "18",
-          "similitud": 0.6071
-        },
-        {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "9",
-          "similitud": 0.6027
-        },
-        {
           "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
           "pagina": "1",
           "similitud": 0.5991
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "22",
-          "similitud": 0.5986
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.5935
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "7",
-          "similitud": 0.5985
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.5934
+        },
+        {
+          "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.5931
+        },
+        {
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "3",
+          "similitud": 0.5912
         }
       ],
-      "similitud_max": 0.6071,
+      "similitud_max": 0.5991,
       "documento_principal": "",
       "pos_documento": null,
       "pos_pagina": null
@@ -1792,14 +1632,14 @@
           "similitud": 0.5783
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "20",
-          "similitud": 0.5756
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "1",
+          "similitud": 0.571
         },
         {
-          "documento": "Manual_IEEE_Javeriana_limpio.pdf",
-          "pagina": "7",
-          "similitud": 0.572
+          "documento": "Formato_Anteproyecto_Poli_limpio.pdf",
+          "pagina": "2",
+          "similitud": 0.5708
         }
       ],
       "similitud_max": 0.5828,

@@ -64,3 +64,16 @@ def test_ingesta_en_curso_responde_409(cliente_admin) -> None:
         assert r.status_code == 409
     finally:
         admin._candado.release()
+
+
+def test_respuesta_lista_pdf_sin_registro(cliente_admin) -> None:
+    cliente, _ = cliente_admin
+    r = cliente.post("/api/admin/ingest", headers={"X-Admin-Key": "clave-admin"})
+    assert r.json()["sin_registro"] == ["formato.pdf"]
+
+
+def test_registro_invalido_responde_422(cliente_admin) -> None:
+    cliente, settings = cliente_admin
+    (settings.corpus_dir / "documentos.json").write_text("{roto", encoding="utf-8")
+    r = cliente.post("/api/admin/ingest", headers={"X-Admin-Key": "clave-admin"})
+    assert r.status_code == 422
