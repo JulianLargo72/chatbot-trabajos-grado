@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import type { MensajeChat } from "@/lib/tipos";
+import Fuentes from "./Fuentes";
 import styles from "./Mensaje.module.css";
 
 // react-markdown no interpreta HTML crudo (no se usa rehype-raw), así que no hay vía de XSS
@@ -14,13 +15,35 @@ export default function Mensaje({ mensaje }: { mensaje: MensajeChat }) {
       </div>
     );
   }
+
+  const markdown = (
+    <div className={styles.markdown}>
+      <ReactMarkdown>{mensaje.texto}</ReactMarkdown>
+    </div>
+  );
+
+  // sin_informacion y fuera_de_dominio son respuestas válidas, no errores: nota neutra y sin fuentes
+  if (mensaje.tipo !== "respondida") {
+    return (
+      <div className={styles.fila}>
+        <div className={styles.nota} role="note">
+          <span className="solo-lectores">Asistente:</span>
+          <svg className={styles.icono} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M10 9v5M10 6.25v.01" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
+          {markdown}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.fila}>
       <div className={styles.asistente}>
         <span className="solo-lectores">Asistente:</span>
-        <div className={styles.markdown}>
-          <ReactMarkdown>{mensaje.texto}</ReactMarkdown>
-        </div>
+        {markdown}
+        <Fuentes fuentes={mensaje.fuentes} />
       </div>
     </div>
   );
