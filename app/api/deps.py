@@ -1,5 +1,6 @@
 """Dependencias compartidas por las rutas."""
 
+import logging
 import secrets
 import threading
 from typing import Annotated
@@ -7,6 +8,12 @@ from typing import Annotated
 from fastapi import Depends, Header, HTTPException, status
 
 from app.core.config import Settings, get_settings
+
+logger = logging.getLogger(__name__)
+
+MENSAJE_SERVICIO_NO_DISPONIBLE = (
+    "El servicio no está disponible en este momento. Intenta de nuevo en unos minutos."
+)
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
@@ -47,8 +54,12 @@ def obtener_servicio_chat(settings: SettingsDep):
                 try:
                     _servicio_chat = crear_servicio_chat(settings)
                 except (RuntimeError, ValueError) as exc:
-                    # índice vacío, falta la clave, modelo distinto o registro inválido
-                    raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+                    # índice vacío, falta la clave, modelo distinto o registro inválido: el
+                    # detalle (rutas, claves) queda en el log y no se envía al cliente
+                    logger.error("No se pudo crear el servicio de chat", exc_info=True)
+                    raise HTTPException(
+                        status.HTTP_503_SERVICE_UNAVAILABLE, MENSAJE_SERVICIO_NO_DISPONIBLE
+                    ) from exc
     return _servicio_chat
 
 
