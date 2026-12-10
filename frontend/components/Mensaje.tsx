@@ -18,7 +18,21 @@ export default function Mensaje({ mensaje }: { mensaje: MensajeChat }) {
 
   const markdown = (
     <div className={styles.markdown}>
-      <ReactMarkdown>{mensaje.texto}</ReactMarkdown>
+      <ReactMarkdown
+        // Imágenes (rastreo) y títulos (jerarquía falsa en el hilo) no tienen sentido en una respuesta
+        disallowedElements={["img", "h1", "h2", "h3", "h4", "h5", "h6"]}
+        unwrapDisallowed
+        components={{
+          a: ({ href, children }) => (
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              {children}{" "}
+              <span className="solo-lectores">(se abre en otra pestaña)</span>
+            </a>
+          ),
+        }}
+      >
+        {mensaje.texto}
+      </ReactMarkdown>
     </div>
   );
 

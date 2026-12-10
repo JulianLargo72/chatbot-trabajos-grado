@@ -31,4 +31,23 @@ describe("Mensaje", () => {
     );
     expect(container.querySelector("img, script")).toBeNull();
   });
+
+  const asistente = (texto: string) => (
+    <Mensaje mensaje={{ id: "9", rol: "asistente", texto, tipo: "respondida", fuentes: [] }} />
+  );
+
+  it("quita imágenes y títulos de Markdown conservando su texto", () => {
+    const { container } = render(asistente("# Título\n\n![alt de imagen](https://x.co/i.png)\n\nTexto"));
+    expect(container.querySelector("img, h1, h2, h3, h4, h5, h6")).toBeNull();
+    expect(screen.getByText(/Título/)).toBeInTheDocument();
+  });
+
+  it("abre los enlaces en otra pestaña de forma segura y lo avisa a los lectores de pantalla", () => {
+    render(asistente("Consulta [el formato](https://poli.edu.co/formato)."));
+    const enlace = screen.getByRole("link", { name: /el formato/ });
+    expect(enlace).toHaveAttribute("href", "https://poli.edu.co/formato");
+    expect(enlace).toHaveAttribute("target", "_blank");
+    expect(enlace).toHaveAttribute("rel", "noopener noreferrer");
+    expect(enlace).toHaveAccessibleName("el formato (se abre en otra pestaña)");
+  });
 });
