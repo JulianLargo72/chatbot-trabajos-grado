@@ -30,7 +30,8 @@ def verificar_admin(
 
 # ------------------------------------------------------------------ Servicio de chat
 # Se construye una sola vez por proceso (abre el índice y prepara los modelos) y se reutiliza
-# en todas las consultas. Una reindexación administrativa lo invalida para recargarlo.
+# en todas las consultas. Una reindexación administrativa lo invalida para recargarlo (también
+# relee el registro de documentos del corpus).
 _servicio_chat = None
 _candado_chat = threading.Lock()
 
@@ -41,13 +42,12 @@ def obtener_servicio_chat(settings: SettingsDep):
     if _servicio_chat is None:
         with _candado_chat:
             if _servicio_chat is None:
-                from app.rag.models import build_llm
-                from app.rag.retriever import crear_recuperador
-                from app.services.chat import ChatService
+                from app.services.chat import crear_servicio_chat
 
                 try:
-                    _servicio_chat = ChatService(crear_recuperador(settings), build_llm(settings))
-                except RuntimeError as exc:  # índice vacío, falta la clave o modelo distinto
+                    _servicio_chat = crear_servicio_chat(settings)
+                except (RuntimeError, ValueError) as exc:
+                    # índice vacío, falta la clave, modelo distinto o registro inválido
                     raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
     return _servicio_chat
 

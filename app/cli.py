@@ -112,8 +112,19 @@ def cmd_ingest(exportar: Path | None, reset: bool, solo_fragmentar: bool) -> int
     from app.services.ingestion import exportar_fragmentos, ingestar, procesar_corpus
 
     settings = get_settings()
-    resultado = procesar_corpus(settings) if solo_fragmentar else ingestar(settings, reset=reset)
+    try:
+        resultado = (
+            procesar_corpus(settings) if solo_fragmentar else ingestar(settings, reset=reset)
+        )
+    except ValueError as exc:  # registro de documentos inválido
+        logger.error(str(exc))
+        return 1
     _imprimir_resumen(resultado)
+    if resultado.sin_registro:
+        print(
+            "Aviso: estos PDF no tienen entrada en data/corpus/documentos.json y se citarán con "
+            f"el nombre del archivo: {', '.join(resultado.sin_registro)}\n"
+        )
     if exportar:
         exportar_fragmentos(resultado.nodos, exportar)
         logger.info(
@@ -168,12 +179,10 @@ def cmd_buscar(pregunta: str, top_k: int | None) -> int:
 
 def cmd_preguntar(pregunta: str) -> int:
     """Consulta completa desde la terminal: usa 1 embedding y 1 llamada al LLM."""
-    from app.rag.models import build_llm
-    from app.rag.retriever import crear_recuperador
-    from app.services.chat import ChatService, ServicioNoDisponibleError
+    from app.services.chat import ServicioNoDisponibleError, crear_servicio_chat
 
     settings = get_settings()
-    servicio = ChatService(crear_recuperador(settings), build_llm(settings))
+    servicio = crear_servicio_chat(settings)
     try:
         r = servicio.responder(pregunta)
     except ServicioNoDisponibleError as exc:
@@ -190,14 +199,12 @@ def cmd_eval_chat(
     banco: Path, salida: Path, categorias: list[str], ids: list[str], pausa: float
 ) -> int:
     """Evalúa HU08/HU09 con el modelo real; guarda el reporte con las respuestas completas."""
-    from app.rag.models import build_llm
-    from app.rag.retriever import crear_recuperador
     from app.services.behavior_eval import evaluar_comportamiento, guardar_reporte
-    from app.services.chat import ChatService
+    from app.services.chat import crear_servicio_chat
     from app.services.evaluation import cargar_banco
 
     settings = get_settings()
-    servicio = ChatService(crear_recuperador(settings), build_llm(settings))
+    servicio = crear_servicio_chat(settings)
 
     def progreso(n: int, total: int, pid: str) -> None:
         print(f"\r  Consultando {n}/{total} ({pid})   ", end="", flush=True)
@@ -334,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Categorías a evaluar (por defecto B y C)",
     )
     p_echat.add_argument(
-        "--ids", nargs="*", default=[], help="Preguntas adicionales por ID (p. ej. D02 D27)"
+        "--ids", nargs="*", default=[], help="Preguntas adicionales por ID (p. ej. D02 D14)"
     )
     p_echat.add_argument(
         "--pausa", type=float, default=0.0, help="Segundos entre preguntas (cuota gratuita)"

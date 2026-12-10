@@ -17,7 +17,9 @@ from dataclasses import dataclass, field
 
 from llama_index.core.llms import LLM, ChatMessage, MessageRole
 
+from app.core.config import Settings
 from app.rag import prompts
+from app.rag.registro import RegistroCorpus, cargar_registro
 from app.rag.retriever import FragmentoRecuperado, Recuperador
 from app.schemas.chat import TipoRespuesta
 
@@ -64,16 +66,19 @@ def clasificar(texto: str) -> TipoRespuesta:
 
 
 class ChatService:
-    def __init__(self, recuperador: Recuperador, llm: LLM) -> None:
+    def __init__(
+        self, recuperador: Recuperador, llm: LLM, registro: RegistroCorpus | None = None
+    ) -> None:
         self._recuperador = recuperador
         self._llm = llm
+        self._registro = registro or RegistroCorpus()
 
     def _generar(self, pregunta: str, fragmentos: list[FragmentoRecuperado]) -> str:
         mensajes = [
             ChatMessage(role=MessageRole.SYSTEM, content=prompts.SYSTEM_PROMPT),
             ChatMessage(
                 role=MessageRole.USER,
-                content=prompts.construir_mensaje_usuario(pregunta, fragmentos),
+                content=prompts.construir_mensaje_usuario(pregunta, fragmentos, self._registro),
             ),
         ]
         try:
@@ -134,3 +139,13 @@ class ChatService:
             },
         )
         return resultado
+
+
+def crear_servicio_chat(settings: Settings) -> ChatService:
+    """Arma el servicio con el índice, el modelo de lenguaje y el registro del corpus."""
+    from app.rag.models import build_llm
+    from app.rag.retriever import crear_recuperador
+
+    return ChatService(
+        crear_recuperador(settings), build_llm(settings), cargar_registro(settings.corpus_dir)
+    )

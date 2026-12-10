@@ -35,6 +35,7 @@ class IngestaResponse(BaseModel):
     verificacion_ok: bool
     segundos: float
     archivos: list[ArchivoIngesta]
+    sin_registro: list[str] = []
 
 
 @router.post(
@@ -42,7 +43,11 @@ class IngestaResponse(BaseModel):
     response_model=IngestaResponse,
     summary="Actualiza el índice con los PDF de data/corpus",
     dependencies=[Depends(verificar_admin)],
-    responses={401: {"description": "Clave inválida"}, 409: {"description": "Ingesta en curso"}},
+    responses={
+        401: {"description": "Clave inválida"},
+        409: {"description": "Ingesta en curso"},
+        422: {"description": "Registro de documentos inválido"},
+    },
 )
 def ingest(settings: SettingsDep, reset: bool = False) -> IngestaResponse:
     """Ingesta incremental: solo procesa PDF nuevos o modificados (``reset=true`` reconstruye)."""
@@ -54,6 +59,8 @@ def ingest(settings: SettingsDep, reset: bool = False) -> IngestaResponse:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     except FileNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except ValueError as exc:  # data/corpus/documentos.json mal formado
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     finally:
         _candado.release()
     invalidar_servicio_chat()  # el chat recarga el índice actualizado en la próxima consulta

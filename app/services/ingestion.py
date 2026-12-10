@@ -23,6 +23,7 @@ from app.core.config import Settings
 from app.rag import index_store
 from app.rag.chunker import fragmentar
 from app.rag.loader import cargar_pdf, hash_archivo, listar_pdfs
+from app.rag.registro import RegistroCorpus, cargar_registro
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +58,8 @@ class ResultadoIngesta:
     dimension: int = 0
     verificacion_ok: bool | None = None
     tamano_indice_mb: float = 0.0
+    # PDF presentes sin entrada en data/corpus/documentos.json (se citan con el nombre del archivo).
+    sin_registro: list[str] = field(default_factory=list)
     nodos: list[BaseNode] = field(default_factory=list, repr=False)
 
     def como_dict(self) -> dict:
@@ -90,8 +93,14 @@ def _procesar_archivo(
     return resumen, nodos
 
 
-def _totalizar(resultado: ResultadoIngesta, inicio: float) -> None:
+def _totalizar(resultado: ResultadoIngesta, inicio: float, registro: RegistroCorpus) -> None:
     presentes = [a for a in resultado.archivos if a.estado != ELIMINADO]
+    resultado.sin_registro = registro.sin_registrar([a.archivo for a in presentes])
+    if resultado.sin_registro:
+        logger.warning(
+            "PDF sin entrada en el registro de documentos",
+            extra={"archivos": resultado.sin_registro},
+        )
     resultado.documentos = len(presentes)
     resultado.paginas = sum(a.paginas for a in presentes)
     resultado.fragmentos = sum(a.fragmentos for a in presentes)
@@ -100,6 +109,7 @@ def _totalizar(resultado: ResultadoIngesta, inicio: float) -> None:
 
 def procesar_corpus(settings: Settings) -> ResultadoIngesta:
     """Solo lee y fragmenta (sin embeddings ni índice). Útil para ajustar ``chunk_size``."""
+    registro = cargar_registro(settings.corpus_dir)  # falla antes de procesar si es inválido
     inicio = time.perf_counter()
     resultado = ResultadoIngesta(
         chunk_size=settings.chunk_size, chunk_overlap=settings.chunk_overlap
@@ -109,7 +119,7 @@ def procesar_corpus(settings: Settings) -> ResultadoIngesta:
         logger.info("Archivo fragmentado", extra=asdict(resumen))
         resultado.archivos.append(resumen)
         resultado.nodos.extend(nodos)
-    _totalizar(resultado, inicio)
+    _totalizar(resultado, inicio, registro)
     if resultado.documentos == 0:
         logger.warning("No hay PDF en el corpus", extra={"carpeta": str(settings.corpus_dir)})
     return resultado
@@ -130,6 +140,7 @@ def ingestar(
 
         embed_model_factory = build_embed_model
 
+    registro = cargar_registro(settings.corpus_dir)  # falla antes de tocar el índice si es inválido
     inicio = time.perf_counter()
     resultado = ResultadoIngesta(
         chunk_size=settings.chunk_size,
@@ -182,7 +193,7 @@ def ingestar(
             )
             logger.info("Archivo retirado del índice", extra={"archivo": nombre})
 
-    _totalizar(resultado, inicio)
+    _totalizar(resultado, inicio, registro)
     resultado.vectores = coleccion.count()
     resultado.dimension = index_store.dimension(coleccion)
     resultado.verificacion_ok = (
