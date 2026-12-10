@@ -50,4 +50,8 @@ def build_embed_model(settings: Settings) -> GoogleGenAIEmbedding:
     return GoogleGenAIEmbedding(
         model_name=settings.gemini_embedding_model,
         api_key=settings.require_google_api_key(),
+        retries=settings.llm_max_retries,
+        timeout=settings.llm_timeout_seconds,
+        # La librería guarda `timeout` pero no lo aplica; el límite real va en http_options (ms).
+        http_options=types.HttpOptions(timeout=settings.llm_timeout_seconds * 1000),
     )

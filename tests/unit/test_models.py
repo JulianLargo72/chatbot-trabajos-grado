@@ -42,3 +42,11 @@ def test_crear_llm_no_hace_llamadas_de_red() -> None:
 
 def test_crear_embeddings_usa_modelo_configurado() -> None:
     assert build_embed_model(_settings()).model_name == "gemini-embedding-001"
+
+
+def test_embeddings_usan_el_timeout_y_los_reintentos_configurados() -> None:
+    modelo = build_embed_model(_settings(llm_timeout_seconds=20, llm_max_retries=1))
+    assert modelo.retries == 1
+    assert modelo.timeout == 20
+    # El campo `timeout` de la librería no se aplica: el límite real es http_options (ms).
+    assert modelo._client._api_client._http_options.timeout == 20000
