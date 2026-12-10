@@ -56,6 +56,8 @@
 }
 
 .principal {
+  /* Reserva el hueco de la barra: el hilo no se desplaza respecto a la caja al aparecer */
+  scrollbar-gutter: stable;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -78,4 +80,43 @@
   padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
   background: var(--fondo);
   border-top: 1px solid var(--borde);
+}
+
+/* En pantallas estrechas el nombre se apila en dos niveles y el botón se compacta */
+@media (max-width: 480px) {
+  .encabezadoInterno {
+    gap: 0.75rem;
+  }
+
+  .marca,
+  .subtitulo {
+    display: block;
+  }
+
+  .marca {
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .punto {
+    display: none;
+  }
+
+  .subtitulo {
+    font-size: 0.875rem;
+  }
+
+  .nueva {
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
+  }
+
+  .resto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

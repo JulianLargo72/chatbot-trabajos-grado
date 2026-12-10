@@ -27,6 +27,14 @@ describe("Chat", () => {
     expect(screen.queryByRole("button", { name: /nueva conversación/i })).not.toBeInTheDocument();
   });
 
+  it("conserva el nombre del encabezado y el placeholder corto", () => {
+    render(<Chat />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Politécnico Grancolombiano · Asistente de trabajos de grado",
+    );
+    expect(screen.getByPlaceholderText("Escribe tu pregunta")).toBeInTheDocument();
+  });
+
   it("agrega la pregunta y la respuesta al historial", async () => {
     enviar.mockResolvedValue({ respuesta: "- 250 palabras", fuentes: [], tipo: "respondida" });
     render(<Chat />);

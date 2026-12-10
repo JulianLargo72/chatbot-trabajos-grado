@@ -1,6 +1,5 @@
 .vacio {
-  max-width: 34rem;
-  margin: 0 auto;
+  /* Sin tope propio: ocupa la misma columna que el hilo y la caja */
   padding: 2.5rem 0 1rem;
 }
 

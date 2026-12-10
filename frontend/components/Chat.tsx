@@ -137,13 +137,17 @@ export default function Chat() {
       <header className={styles.encabezado}>
         <div className={styles.encabezadoInterno}>
           <h1 className={styles.titulo}>
-            Politécnico Grancolombiano <span aria-hidden="true">·</span>{" "}
+            <span className={styles.marca}>Politécnico Grancolombiano</span>{" "}
+            <span aria-hidden="true" className={styles.punto}>
+              ·
+            </span>{" "}
             <span className={styles.subtitulo}>Asistente de trabajos de grado</span>
           </h1>
           {mensajes.length > 0 && (
             // Habilitado al esperar: así es la única forma de abandonar una consulta lenta
             <button type="button" className={styles.nueva} onClick={nuevaConversacion}>
-              Nueva conversación
+              {/* En móvil se oculta "conversación" solo a la vista: el nombre accesible no cambia */}
+              Nueva <span className={styles.resto}>conversación</span>
             </button>
           )}
         </div>
