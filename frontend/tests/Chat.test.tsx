@@ -5,7 +5,7 @@ import Chat from "@/components/Chat";
 import { enviarPregunta } from "@/lib/api";
 import { guardarHistorial, leerHistorial } from "@/lib/historial";
 
-vi.mock("@/lib/api", () => ({ enviarPregunta: vi.fn() }));
+vi.mock("@/lib/api", () => ({ enviarPregunta: vi.fn(), despertarBackend: vi.fn(() => Promise.resolve()) }));
 const enviar = vi.mocked(enviarPregunta);
 
 beforeEach(() => {
