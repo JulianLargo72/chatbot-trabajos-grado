@@ -219,6 +219,39 @@ Todos los parámetros están en `app/core/config.py` y se leen desde `.env` (pla
 - Plan gratuito de Gemini: cada consulta usa 1 embedding y 1 llamada al LLM; ante errores 429, usar
   `--pausa` en `eval` y `eval-chat`. Las pruebas automáticas no consumen cuota.
 
+## Despliegue del backend en Render (HU13)
+
+El backend se despliega como servicio web con Docker (`Dockerfile` y blueprint `render.yaml`). El comando de
+arranque ejecuta primero `python -m app.cli ingest` y después `uvicorn` con un solo worker, porque el servicio
+de chat vive en memoria por proceso. Se reindexa en cada arranque porque el disco del plan gratuito es
+efímero y el corpus es pequeño (9 fragmentos, unos 2 s). Si la ingesta falla (cuota o red), queda un aviso
+en el log y el servicio arranca igual: `/health` indica `indice_existe: false` y `/api/chat` responde 503
+hasta que se reindexe con `POST /api/admin/ingest`. Al arrancar también se precalienta el servicio de chat.
+
+Variables de entorno (se cargan en el panel de Render, no en el repositorio):
+
+| Variable | Uso |
+|---|---|
+| `GOOGLE_API_KEY` | Clave de Gemini (obligatoria) |
+| `ADMIN_API_KEY` | Protege `POST /api/admin/ingest`; sin ella el endpoint queda deshabilitado |
+| `CORS_ORIGINS` | Orígenes permitidos del frontend, separados por comas (sin `*`) |
+| `PORT` | Lo define Render; en local el valor por defecto es 8000 |
+
+El resto de parámetros de la tabla de configuración también se pueden fijar como variables de entorno.
+Los PDF de `data/corpus/` no se versionan (`.gitignore`), así que la imagen que construye Render
+desde Git no los incluye hasta que se agreguen al repositorio.
+
+Limitaciones del plan gratuito: el servicio se duerme tras 15 minutos sin tráfico y tarda cerca de un
+minuto en despertar (incluye la reindexación); tiene 512 MB de memoria (en local el contenedor usó unos
+200 MB tras una consulta).
+
+Prueba local con Docker:
+
+```powershell
+docker build -t chatbot-backend .
+docker run --rm -p 8000:8000 --env-file .env chatbot-backend
+```
+
 ## Seguridad
 
 La clave de Gemini va **solo** en `.env`, que está excluido en `.gitignore`. El hook `detect-private-key`
