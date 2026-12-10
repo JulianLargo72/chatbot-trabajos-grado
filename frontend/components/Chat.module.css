@@ -56,8 +56,9 @@
 }
 
 .principal {
-  /* Reserva el hueco de la barra: el hilo no se desplaza respecto a la caja al aparecer */
-  scrollbar-gutter: stable;
+  /* Reserva el hueco de la barra a ambos lados: la columna centrada queda alineada con la
+     caja del pie (que no tiene barra) y no salta cuando la barra aparece */
+  scrollbar-gutter: stable both-edges;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
