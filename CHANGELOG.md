@@ -2,6 +2,26 @@
 
 Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
+## [0.3.1] – 2026-12-09 · Corpus revisado
+
+### Cambiado
+- Corpus: se retira el manual de norma IEEE; quedan el formato de proyecto de grado y el formato
+  de anteproyecto.
+- Banco de preguntas v2.0 (`eval/banco_preguntas.json`): sin las preguntas del manual (antiguas
+  D20 a D27) y con cuatro preguntas nuevas de los formatos (D20 a D23). Total: 33 preguntas
+  (23 del dominio, 5 sin respuesta en el corpus, 5 fuera de dominio), de acuerdo con HU02.
+- System Prompt v1.2: sin la regla de prioridad entre el formato institucional y el manual; los
+  mensajes estándar ya no enumeran los documentos del corpus.
+- Los reportes de evaluación de la v0.3.0 se retiran de `eval/reports/`; deben generarse de
+  nuevo con el corpus revisado.
+
+### Agregado
+- Registro de documentos `data/corpus/documentos.json` (`app/rag/registro.py`): nombre legible,
+  versión y procedencia de cada PDF. Agregar o retirar un documento ya no requiere cambiar el código.
+- La ingesta (CLI y `POST /api/admin/ingest`) informa los PDF sin entrada en el registro
+  (`sin_registro`) y se detiene antes de tocar el índice si el registro no es válido (422 en la API).
+- `crear_servicio_chat(settings)` arma el servicio de chat en un solo lugar (API y CLI).
+
 ## [0.3.0] – 2026-11-16 · Cierre de los Sprints 2 y 3
 
 ### Sprint 3 – Backend y orquestación (HU06 a HU09)

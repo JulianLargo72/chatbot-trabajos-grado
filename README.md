@@ -1,24 +1,27 @@
 # Chatbot de trabajos de grado (RAG)
 
 Asistente conversacional que responde preguntas sobre las normas de presentación de trabajos de grado
-(formato institucional, formato de anteproyecto y manual IEEE). Usa *Retrieval-Augmented Generation*:
+(formato de proyecto de grado y formato de anteproyecto del Politécnico Grancolombiano). Usa *Retrieval-Augmented Generation*:
 recupera fragmentos de los documentos oficiales y genera la respuesta con Gemini, citando documento y página.
 
-> Estado: **v0.3.0 – Sprints 2 y 3 terminados** (ingesta, recuperación, API de chat y reglas de comportamiento). Siguiente: Sprint 4, interfaz web en Next.js.
+> Estado: **v0.3.1 – corpus revisado** (se retiró el manual de norma IEEE y se agregó el registro de documentos). Siguiente: Sprint 4, interfaz web en Next.js.
 
-## Resultados (v0.3.0)
+## Resultados
+
+Las cifras de HU03 a HU05, HU08 y HU09 deben recalcularse con el corpus revisado de la v0.3.1 (ver
+[Operación](#operación)); los resultados de la v0.3.0 quedan en el [`CHANGELOG.md`](CHANGELOG.md).
 
 | Historia | Criterio verificado | Resultado | Evidencia |
 |---|---|---|---|
-| HU03 Lectura y fragmentación | Documentos, páginas y fragmentos con metadatos | 3 documentos, 33 páginas, 36 fragmentos | `python -m app.cli ingest` |
-| HU04 Embeddings e índice | Vectores = fragmentos; recarga sin reprocesar; actualización al añadir un PDF | 36 = 36; ingesta incremental por hash | `ingest`, `indice`, `POST /api/admin/ingest` |
-| HU05 Calidad de recuperación | Hit rate top-3 ≥ 80 % y reporte | **88,9 %** (24/27), MRR 0,824 | `eval/reports/hit_rate_*_cs512.md` |
+| HU03 Lectura y fragmentación | Documentos, páginas y fragmentos con metadatos | Pendiente de reejecución (2 documentos) | `python -m app.cli ingest` |
+| HU04 Embeddings e índice | Vectores = fragmentos; recarga sin reprocesar; actualización al añadir un PDF | Pendiente de reejecución; ingesta incremental por hash | `ingest`, `indice`, `POST /api/admin/ingest` |
+| HU05 Calidad de recuperación | Hit rate top-3 ≥ 80 % y reporte | Pendiente de reejecución (23 preguntas A) | `eval/reports/hit_rate_*_cs512.md` |
 | HU06 API de chat | 200 con respuesta y fuentes; documentado en `/docs` | `POST /api/chat` | Swagger, `tests/integration/` |
 | HU07 Fuentes | Documento y página de los fragmentos usados | Fuentes = contexto enviado al LLM | `tests/unit/test_chat_service.py` |
-| HU08 Sin información | Mensaje estándar en las 5 preguntas B | **5 de 5** | `eval/reports/comportamiento_*.md` |
-| HU09 Fuera de dominio | Rechazo en las 5 preguntas C; prompt documentado | **5 de 5** | `docs/system_prompt.md` |
+| HU08 Sin información | Mensaje estándar en las 5 preguntas B | Pendiente de reejecución | `eval/reports/comportamiento_*.md` |
+| HU09 Fuera de dominio | Rechazo en las 5 preguntas C; prompt documentado | Pendiente de reejecución | `docs/system_prompt.md` |
 
-Pruebas: 107 automatizadas (unitarias e integración) con LLM y embeddings simulados; cobertura mínima
+Pruebas: 124 automatizadas (unitarias e integración) con LLM y embeddings simulados; cobertura mínima
 exigida 90 % (`pytest --cov`). Historial de cambios en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Arquitectura
@@ -82,7 +85,7 @@ Copy-Item .env.example .env          # luego edita .env y pon tu GOOGLE_API_KEY
 | Probar la recuperación | `python -m app.cli buscar "¿Cuántas palabras tiene el resumen?"` |
 | Evaluación de la recuperación (hit rate, HU05) | `python -m app.cli eval` |
 | Comportamiento con Gemini en las categorías B y C (HU08, HU09) | `python -m app.cli eval-chat` |
-| … incluyendo las preguntas de contraste D02 y D27 | `python -m app.cli eval-chat --ids D02 D27` |
+| … incluyendo preguntas del dominio por ID | `python -m app.cli eval-chat --ids D02 D14` |
 | Ver el System Prompt vigente | `python -m app.cli prompt` |
 | Consulta completa desde la terminal (1 embedding + 1 llamada al LLM) | `python -m app.cli preguntar "¿Cuál es la extensión máxima del resumen?"` |
 
@@ -90,11 +93,34 @@ Copy-Item .env.example .env          # luego edita .env y pon tu GOOGLE_API_KEY
 
 1. Copiar los PDF oficiales en `data/corpus/` (no se suben al repositorio).
 2. `python -m app.cli ingest` lee cada página con `pypdf`, conserva `file_name` y `page_label`
-   (la etiqueta de página impresa del PDF, p. ej. el manual IEEE empieza en la 4), elimina
+   (la etiqueta de página impresa del PDF), elimina
    encabezados/pies repetidos, números de página sueltos y viñetas de Word, y fragmenta con
    `SentenceSplitter` (`CHUNK_SIZE`, `CHUNK_OVERLAP`).
 3. Cada página es un documento independiente, así que ningún fragmento mezcla dos páginas y la
    cita *documento + página* siempre es exacta.
+
+## Documentos del corpus y registro
+
+`data/corpus/documentos.json` (sí se versiona) le asigna a cada PDF el nombre que aparece en las citas,
+su versión y su procedencia:
+
+```json
+{ "archivo": "Formato_Anteproyecto_Poli_limpio.pdf", "nombre": "Formato de anteproyecto",
+  "version": "Vigente", "procedencia": "Facultad de Ingeniería, Diseño e Innovación" }
+```
+
+Agregar un documento no requiere cambiar el código:
+
+1. Copiar el PDF limpio en `data/corpus/` y comprobar que tiene texto extraíble:
+   `python -m app.cli ingest --solo-fragmentar`.
+2. Añadir su entrada en `documentos.json`. Si falta, el PDF se indexa igual y se cita con el nombre del
+   archivo; la ingesta lo avisa (`sin_registro` en la respuesta de `POST /api/admin/ingest`).
+3. Reindexar con `POST /api/admin/ingest` (o `python -m app.cli ingest` con la API detenida).
+4. Agregar al banco dos o tres preguntas sobre el documento nuevo, revisar que las preguntas de la
+   categoría B sigan sin respuesta en el corpus y ejecutar `python -m app.cli eval` para confirmar que
+   el hit rate top-3 sigue en 80 % o más.
+
+Para retirar un documento basta con borrar el PDF y su entrada, y reindexar.
 
 ## Índice vectorial (HU04)
 
@@ -108,14 +134,14 @@ Copy-Item .env.example .env          # luego edita .env y pon tu GOOGLE_API_KEY
   Los IDs de los fragmentos son deterministas, por lo que repetir la ingesta no duplica vectores.
 - **Verificación:** al terminar se comprueba que *fragmentos = vectores* por archivo y en total.
 - **Reindexar sin reiniciar:** `POST /api/admin/ingest` con la cabecera `X-Admin-Key: <ADMIN_API_KEY>`
-  (`?reset=true` para reconstruir). Responde 401 con clave inválida, 409 si ya hay una ingesta en curso
-  y 503 si `ADMIN_API_KEY` no está configurada.
+  (`?reset=true` para reconstruir). Responde 401 con clave inválida, 409 si ya hay una ingesta en curso,
+  422 si `documentos.json` no es válido y 503 si `ADMIN_API_KEY` no está configurada.
 - **Puntaje de similitud:** el adaptador de Chroma de LlamaIndex devuelve `exp(-distancia)`; el sistema
   lo convierte a similitud coseno real (`1 + ln(puntaje)`) para que `SIMILARITY_THRESHOLD` sea interpretable.
 
 ## Evaluación de la recuperación (HU05)
 
-`eval/banco_preguntas.json` es el Anexo A en formato máquina: 37 preguntas (27 de categoría A con
+`eval/banco_preguntas.json` es el Anexo A en formato máquina: 33 preguntas (23 de categoría A con
 documento y páginas esperadas, 5 de categoría B y 5 de categoría C). `python -m app.cli eval`:
 
 1. Recupera los 5 fragmentos más similares de cada pregunta (una consulta de embeddings por pregunta).
