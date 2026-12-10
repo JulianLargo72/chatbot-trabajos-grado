@@ -64,11 +64,12 @@
   transition: background-color 150ms var(--ease-salida);
 }
 
-.boton:hover:not(:disabled) {
+.boton:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--azul-principal-hover);
 }
 
-.boton:disabled {
+.boton:disabled,
+.boton[aria-disabled="true"] {
   background: #6b7f92;
   cursor: not-allowed;
 }
@@ -88,7 +89,6 @@
 }
 
 .contador,
-
 .contadorExcedido {
   margin: 0 0 0 auto;
   color: var(--texto-suave);

@@ -1,22 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import styles from "./Cargando.module.css";
 
-const AVISO_ARRANQUE_MS = 8_000;
-
-export default function Cargando() {
-  const [lento, setLento] = useState(false);
-
-  // El servicio gratuito se duerme sin uso: si tarda, se explica por qué
-  useEffect(() => {
-    const t = setTimeout(() => setLento(true), AVISO_ARRANQUE_MS);
-    return () => clearTimeout(t);
-  }, []);
-
+// `lento` lo decide Chat (que también lo anuncia): el servicio gratuito se duerme sin uso
+export default function Cargando({ lento }: { lento: boolean }) {
   return (
     <div className={styles.fila}>
-      <div className={styles.burbuja} role="status">
+      <div className={styles.burbuja}>
         <span className={styles.puntos} aria-hidden="true">
           <span />
           <span />

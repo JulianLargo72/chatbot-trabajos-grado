@@ -5,7 +5,7 @@ type Props = { mensaje: string; onReintentar: () => void };
 export default function ErrorMensaje({ mensaje, onReintentar }: Props) {
   return (
     <div className={styles.fila}>
-      <div className={styles.error} role="alert">
+      <div className={styles.error}>
         <p className={styles.texto}>{mensaje}</p>
         <button type="button" className={styles.reintentar} onClick={onReintentar}>
           Reintentar

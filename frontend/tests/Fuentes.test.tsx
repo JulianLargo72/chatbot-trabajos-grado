@@ -54,7 +54,8 @@ describe("Mensaje según el tipo de respuesta", () => {
         fuentes: apiRespondida.fuentes,
       };
       render(<Mensaje mensaje={comoMensaje(r)} />);
-      expect(screen.getByRole("note")).toHaveTextContent("No encontré esa información en los documentos.");
+      expect(screen.getByText("No encontré esa información en los documentos.")).toBeInTheDocument();
+      expect(screen.queryByRole("note")).not.toBeInTheDocument();
       expect(screen.queryByRole("list", { name: "Fuentes" })).not.toBeInTheDocument();
     },
   );

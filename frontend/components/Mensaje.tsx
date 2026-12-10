@@ -26,7 +26,7 @@ export default function Mensaje({ mensaje }: { mensaje: MensajeChat }) {
   if (mensaje.tipo !== "respondida") {
     return (
       <div className={styles.fila}>
-        <div className={styles.nota} role="note">
+        <div className={styles.nota}>
           <span className="solo-lectores">Asistente:</span>
           <svg className={styles.icono} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
             <circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.5" />

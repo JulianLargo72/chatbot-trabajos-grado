@@ -2,10 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Chat from "@/components/Chat";
-import { enviarPregunta } from "@/lib/api";
+import { ErrorApi, enviarPregunta } from "@/lib/api";
 import { guardarHistorial, leerHistorial } from "@/lib/historial";
 
-vi.mock("@/lib/api", () => ({ enviarPregunta: vi.fn(), despertarBackend: vi.fn(() => Promise.resolve()) }));
+vi.mock("@/lib/api", async (original) => ({
+  ...(await original<typeof import("@/lib/api")>()),
+  enviarPregunta: vi.fn(),
+  despertarBackend: vi.fn(() => Promise.resolve()),
+}));
 const enviar = vi.mocked(enviarPregunta);
 
 beforeEach(() => {
@@ -38,23 +42,78 @@ describe("Chat", () => {
     render(<Chat />);
     await userEvent.click(screen.getByRole("button", { name: /qué secciones tiene el anteproyecto/i }));
     expect(enviar).toHaveBeenCalledWith("¿Qué secciones tiene el anteproyecto?");
-    expect(await screen.findByText("Respuesta")).toBeInTheDocument();
+    expect(await screen.findByText("Respuesta", { selector: "p:not([role])" })).toBeInTheDocument();
   });
 
-  it("marca la región como ocupada y deshabilita el envío mientras espera", async () => {
+  it("marca el envío como no disponible mientras espera, sin perder el foco", async () => {
     let resolver!: (v: Awaited<ReturnType<typeof enviarPregunta>>) => void;
     enviar.mockReturnValue(new Promise((r) => (resolver = r)));
     render(<Chat />);
     await preguntar("una pregunta");
-    expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "true");
-    expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Enviar" })).toHaveAttribute("aria-disabled", "true");
     resolver({ respuesta: "ok", fuentes: [], tipo: "respondida" });
-    await waitFor(() => expect(screen.getByRole("log")).toHaveAttribute("aria-busy", "false"));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Enviar" })).not.toHaveAttribute("aria-disabled"),
+    );
   });
 
-  it("la región del historial es aria-live polite", () => {
+  it("el hilo no es una región viva y hay una sola región de estado", () => {
     render(<Chat />);
-    expect(screen.getByRole("log")).toHaveAttribute("aria-live", "polite");
+    const hilo = screen.getByLabelText("Conversación");
+    expect(hilo).not.toHaveAttribute("aria-live");
+    expect(hilo).not.toHaveAttribute("role");
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+  });
+
+  it("no anuncia el historial restaurado de la sesión", async () => {
+    guardarHistorial([
+      { id: "1", rol: "usuario", texto: "pregunta previa" },
+      { id: "2", rol: "asistente", texto: "respuesta previa", tipo: "respondida", fuentes: [] },
+    ]);
+    render(<Chat />);
+    await screen.findByText("pregunta previa");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  describe("foco", () => {
+    const caja = () => screen.getByRole("textbox", { name: /pregunta/i });
+
+    it("vuelve a la caja tras enviar con el botón", async () => {
+      enviar.mockResolvedValue({ respuesta: "ok", fuentes: [], tipo: "respondida" });
+      render(<Chat />);
+      await userEvent.type(caja(), "una pregunta");
+      await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+      expect(caja()).toHaveFocus();
+    });
+
+    it("vuelve a la caja al elegir un ejemplo", async () => {
+      enviar.mockResolvedValue({ respuesta: "ok", fuentes: [], tipo: "respondida" });
+      render(<Chat />);
+      await userEvent.click(screen.getByRole("button", { name: /extensión máxima del resumen/i }));
+      expect(caja()).toHaveFocus();
+    });
+
+    it("vuelve a la caja al pulsar Reintentar", async () => {
+      enviar.mockRejectedValueOnce(new ErrorApi("red")).mockResolvedValue({
+        respuesta: "ok",
+        fuentes: [],
+        tipo: "respondida",
+      });
+      render(<Chat />);
+      await preguntar("una pregunta");
+      await userEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
+      expect(caja()).toHaveFocus();
+    });
+
+    it("vuelve a la caja en Nueva conversación", async () => {
+      guardarHistorial([
+        { id: "1", rol: "usuario", texto: "pregunta previa" },
+        { id: "2", rol: "asistente", texto: "respuesta previa", tipo: "respondida", fuentes: [] },
+      ]);
+      render(<Chat />);
+      await userEvent.click(await screen.findByRole("button", { name: /nueva conversación/i }));
+      expect(caja()).toHaveFocus();
+    });
   });
 
   it("recupera la conversación guardada de la sesión", async () => {
@@ -81,7 +140,7 @@ describe("Chat", () => {
     enviar.mockResolvedValue({ respuesta: "ok", fuentes: [], tipo: "respondida" });
     render(<Chat />);
     await preguntar("una pregunta");
-    await screen.findByText("ok");
+    await screen.findByText("ok", { selector: "p:not([role])" });
     expect(espia).toHaveBeenCalled();
     espia.mockRestore();
   });

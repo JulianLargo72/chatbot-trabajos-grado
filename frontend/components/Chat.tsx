@@ -11,7 +11,11 @@ import EstadoVacio from "./EstadoVacio";
 import Mensaje from "./Mensaje";
 import styles from "./Chat.module.css";
 
-const nuevoId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const AVISO_ARRANQUE_MS = 8_000;
+const TEXTO_BUSCANDO = "Buscando en los formatos…";
+const TEXTO_ARRANQUE = `${TEXTO_BUSCANDO} Estamos activando el asistente. La primera consulta puede tardar hasta un minuto.`;
+
+const nuevoId =() => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 export default function Chat() {
   const [mensajes, setMensajes] = useState<MensajeChat[]>([]);
@@ -21,6 +25,10 @@ export default function Chat() {
   // La ref evita perder mensajes cuando la respuesta llega después de otro render
   const actual = useRef<MensajeChat[]>([]);
   const fin = useRef<HTMLDivElement>(null);
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const [lento, setLento] = useState(false);
+  // Texto de la última respuesta recién llegada; al restaurar la sesión no se anuncia el historial
+  const [respuestaNueva, setRespuestaNueva] = useState("");
 
   // El historial se lee tras montar: en el servidor no hay sessionStorage
   useEffect(() => {
@@ -35,6 +43,16 @@ export default function Chat() {
     void despertarBackend();
   }, []);
 
+  // El servicio gratuito se duerme sin uso: si tarda, se explica por qué
+  useEffect(() => {
+    if (!pendiente) return;
+    const t = setTimeout(() => setLento(true), AVISO_ARRANQUE_MS);
+    return () => {
+      clearTimeout(t);
+      setLento(false);
+    };
+  }, [pendiente]);
+
   useEffect(() => {
     const reducir = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     fin.current?.scrollIntoView({ behavior: reducir ? "auto" : "smooth", block: "end" });
@@ -48,6 +66,9 @@ export default function Chat() {
 
   async function enviar(pregunta: string, reintento = false) {
     setError(null);
+    setRespuestaNueva("");
+    // Elegir un ejemplo, pulsar Enviar o Reintentar no deben dejar el foco en el body
+    areaRef.current?.focus();
     // Al reintentar la pregunta ya está en el historial: no se duplica
     if (!reintento) fijar([...actual.current, { id: nuevoId(), rol: "usuario", texto: pregunta }]);
     setPendiente(true);
@@ -57,6 +78,7 @@ export default function Chat() {
         ...actual.current,
         { id: nuevoId(), rol: "asistente", texto: r.respuesta, tipo: r.tipo, fuentes: r.fuentes },
       ]);
+      setRespuestaNueva(r.respuesta);
     } catch (e) {
       const mensaje = e instanceof ErrorApi ? e.message : new ErrorApi("interno").message;
       setError({ mensaje, pregunta });
@@ -70,7 +92,18 @@ export default function Chat() {
     actual.current = [];
     setMensajes([]);
     setError(null);
+    setRespuestaNueva("");
+    areaRef.current?.focus();
   }
+
+  // Una sola región viva fuera del hilo: así cada cambio se anuncia una vez
+  const anuncio = error
+    ? error.mensaje
+    : pendiente
+      ? lento
+        ? TEXTO_ARRANQUE
+        : TEXTO_BUSCANDO
+      : respuestaNueva;
 
   return (
     <div className={styles.app}>
@@ -96,17 +129,14 @@ export default function Chat() {
       <main className={styles.principal}>
         <div className={styles.columna}>
           {mensajes.length === 0 && !pendiente && !error && <EstadoVacio onElegir={enviar} />}
-          <div
-            role="log"
-            aria-live="polite"
-            aria-busy={pendiente}
-            aria-label="Conversación"
-            className={styles.hilo}
-          >
+          <p role="status" className="solo-lectores">
+            {anuncio}
+          </p>
+          <div aria-label="Conversación" className={styles.hilo}>
             {mensajes.map((m) => (
               <Mensaje key={m.id} mensaje={m} />
             ))}
-            {pendiente && <Cargando />}
+            {pendiente && <Cargando lento={lento} />}
             {error && (
               <ErrorMensaje mensaje={error.mensaje} onReintentar={() => enviar(error.pregunta, true)} />
             )}
@@ -116,7 +146,7 @@ export default function Chat() {
       </main>
 
       <footer className={styles.pie}>
-        <CajaPregunta onEnviar={enviar} deshabilitada={pendiente} />
+        <CajaPregunta onEnviar={enviar} deshabilitada={pendiente} areaRef={areaRef} />
       </footer>
     </div>
   );

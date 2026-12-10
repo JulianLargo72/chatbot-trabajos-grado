@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Cargando from "@/components/Cargando";
 import ErrorMensaje from "@/components/ErrorMensaje";
@@ -15,35 +15,31 @@ vi.mock("@/lib/api", async (original) => ({
 const enviar = vi.mocked(enviarPregunta);
 const despertar = vi.mocked(despertarBackend);
 
-describe("Cargando", () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+const aviso = /Estamos activando el asistente\. La primera consulta puede tardar hasta un minuto\./;
+const reintentar = () => screen.queryByRole("button", { name: "Reintentar" });
+// La única región viva de la pantalla, fuera del hilo
+const region = () => screen.getByRole("status");
 
-  it("muestra un indicador accesible", () => {
-    render(<Cargando />);
-    expect(screen.getByRole("status")).toHaveTextContent("Buscando en los formatos");
+describe("Cargando", () => {
+  it("muestra el texto de espera sin ser una región viva propia", () => {
+    render(<Cargando lento={false} />);
+    expect(screen.getByText(/Buscando en los formatos/)).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByText(aviso)).not.toBeInTheDocument();
   });
 
-  it("agrega el aviso de arranque después de 8 s", () => {
-    render(<Cargando />);
-    const aviso = /Estamos activando el asistente\. La primera consulta puede tardar hasta un minuto\./;
-    expect(screen.queryByText(aviso)).not.toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(7_999);
-    });
-    expect(screen.queryByText(aviso)).not.toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(1);
-    });
+  it("agrega el aviso de arranque cuando está lento", () => {
+    render(<Cargando lento />);
     expect(screen.getByText(aviso)).toBeInTheDocument();
   });
 });
 
 describe("ErrorMensaje", () => {
-  it("muestra el mensaje como alerta y reintenta al pulsar el botón", async () => {
+  it("muestra el mensaje sin ser una alerta y reintenta al pulsar el botón", async () => {
     const onReintentar = vi.fn();
     render(<ErrorMensaje mensaje="Algo falló." onReintentar={onReintentar} />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Algo falló.");
+    expect(screen.getByText("Algo falló.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(onReintentar).toHaveBeenCalledOnce();
   });
@@ -54,6 +50,7 @@ describe("Chat: estados de carga y error", () => {
     enviar.mockReset();
     despertar.mockClear();
   });
+  afterEach(() => vi.useRealTimers());
 
   async function preguntar(texto: string) {
     await userEvent.type(screen.getByRole("textbox", { name: /pregunta/i }), `${texto}{Enter}`);
@@ -64,25 +61,31 @@ describe("Chat: estados de carga y error", () => {
     enviar.mockReturnValue(new Promise((r) => (resolver = r)));
     render(<Chat />);
     await preguntar("una pregunta");
-    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.getAllByText(/Buscando en los formatos/)).toHaveLength(2); // burbuja + región viva
+    expect(region()).toHaveTextContent("Buscando en los formatos…");
     await act(async () => resolver({ respuesta: "listo", fuentes: [], tipo: "respondida" }));
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    expect(screen.getByText("listo")).toBeInTheDocument();
+    expect(screen.queryByText(/Buscando en los formatos/)).not.toBeInTheDocument();
+    expect(screen.getByText("listo", { selector: "p:not([role])" })).toBeInTheDocument();
   });
 
-  it("muestra el aviso de arranque tras 8 s sin respuesta", async () => {
+  it("anuncia el texto de la respuesta al llegar", async () => {
+    enviar.mockResolvedValue({ respuesta: "Son 250 palabras", fuentes: [], tipo: "respondida" });
+    render(<Chat />);
+    await preguntar("una pregunta");
+    await waitFor(() => expect(region()).toHaveTextContent("Son 250 palabras"));
+  });
+
+  it("muestra el aviso de arranque tras 8 s sin respuesta, también en la región viva", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      enviar.mockReturnValue(new Promise(() => {}));
-      render(<Chat />);
-      await preguntar("una pregunta");
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(8_000);
-      });
-      expect(screen.getByText(/Estamos activando el asistente/)).toBeInTheDocument();
-    } finally {
-      vi.useRealTimers();
-    }
+    enviar.mockReturnValue(new Promise(() => {}));
+    render(<Chat />);
+    await preguntar("una pregunta");
+    expect(region()).not.toHaveTextContent("Estamos activando");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(8_000);
+    });
+    expect(screen.getAllByText(aviso, { exact: false }).length).toBeGreaterThan(0);
+    expect(region()).toHaveTextContent("Estamos activando el asistente");
   });
 
   it("muestra el error en el hilo y Reintentar reenvía la misma pregunta sin duplicarla", async () => {
@@ -91,15 +94,15 @@ describe("Chat: estados de carga y error", () => {
       .mockResolvedValueOnce({ respuesta: "ahora sí", fuentes: [], tipo: "respondida" });
     render(<Chat />);
     await preguntar("¿Cuánto mide el resumen?");
-    expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos conectar con el asistente");
+    await waitFor(() => expect(region()).toHaveTextContent("No pudimos conectar con el asistente"));
     // La pregunta queda en el historial
     expect(screen.getAllByText("¿Cuánto mide el resumen?")).toHaveLength(1);
 
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-    expect(await screen.findByText("ahora sí")).toBeInTheDocument();
+    expect(await screen.findByText("ahora sí", { selector: "p:not([role])" })).toBeInTheDocument();
     expect(enviar).toHaveBeenCalledTimes(2);
-    expect(enviar).toHaveBeenLastCalledWith("¿Cuánto mide el resumen?");
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(enviar.mock.calls[1][0]).toBe("¿Cuánto mide el resumen?");
+    expect(reintentar()).not.toBeInTheDocument();
     expect(screen.getAllByText("¿Cuánto mide el resumen?")).toHaveLength(1);
   });
 
@@ -109,17 +112,17 @@ describe("Chat: estados de carga y error", () => {
       .mockRejectedValueOnce(new ErrorApi("cuota"));
     render(<Chat />);
     await preguntar("primera");
-    await screen.findByText("primera respuesta");
+    await screen.findByText("primera respuesta", { selector: "p:not([role])" });
     await preguntar("segunda");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Hay muchas consultas");
-    expect(screen.getByText("primera respuesta")).toBeInTheDocument();
+    await waitFor(() => expect(region()).toHaveTextContent("Hay muchas consultas"));
+    expect(screen.getByText("primera respuesta", { selector: "p:not([role])" })).toBeInTheDocument();
   });
 
   it("no guarda el error en la sesión: al recargar solo quedan los mensajes reales", async () => {
     enviar.mockRejectedValue(new ErrorApi("interno"));
     render(<Chat />);
     await preguntar("una pregunta");
-    await screen.findByRole("alert");
+    await screen.findByRole("button", { name: "Reintentar" });
     expect(leerHistorial()).toEqual([expect.objectContaining({ rol: "usuario", texto: "una pregunta" })]);
   });
 
@@ -127,23 +130,24 @@ describe("Chat: estados de carga y error", () => {
     enviar.mockRejectedValue(new Error("boom"));
     render(<Chat />);
     await preguntar("una pregunta");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Ocurrió un error inesperado");
+    await waitFor(() => expect(region()).toHaveTextContent("Ocurrió un error inesperado"));
   });
 
   it("al empezar una conversación nueva desaparece el error", async () => {
     enviar.mockRejectedValue(new ErrorApi("red"));
     render(<Chat />);
     await preguntar("una pregunta");
-    await screen.findByRole("alert");
+    await screen.findByRole("button", { name: "Reintentar" });
     await userEvent.click(screen.getByRole("button", { name: /nueva conversación/i }));
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(reintentar()).not.toBeInTheDocument();
+    expect(region()).toBeEmptyDOMElement();
   });
 
   it("despierta el backend al montar sin bloquear ni mostrar error si falla", async () => {
     despertar.mockRejectedValueOnce(new Error("sin red"));
     render(<Chat />);
     expect(despertar).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(reintentar()).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: /pregunta/i })).toBeEnabled();
   });
 });

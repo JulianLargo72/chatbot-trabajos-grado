@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import styles from "./CajaPregunta.module.css";
 
 const MIN = 3;
@@ -10,12 +10,15 @@ const MOSTRAR_CONTADOR_DESDE = 900;
 type Props = {
   onEnviar: (pregunta: string) => void;
   deshabilitada: boolean;
+  // Permite al padre devolver el foco a la caja tras enviar, reintentar o elegir un ejemplo
+  areaRef?: RefObject<HTMLTextAreaElement | null>;
 };
 
-export default function CajaPregunta({ onEnviar, deshabilitada }: Props) {
+export default function CajaPregunta({ onEnviar, deshabilitada, areaRef: externa }: Props) {
   const [texto, setTexto] = useState("");
   const [aviso, setAviso] = useState("");
-  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const interna = useRef<HTMLTextAreaElement>(null);
+  const areaRef = externa ?? interna;
 
   const largo = texto.trim().length;
   const excedido = texto.length > MAX;
@@ -68,7 +71,7 @@ export default function CajaPregunta({ onEnviar, deshabilitada }: Props) {
           rows={1}
           value={texto}
           readOnly={deshabilitada}
-          placeholder="Escribe tu pregunta sobre el formato"
+          placeholder="Escribe tu pregunta"
           aria-describedby={mensaje ? "pregunta-mensaje" : undefined}
           aria-invalid={excedido || !!aviso}
           onChange={(e) => {
@@ -78,12 +81,18 @@ export default function CajaPregunta({ onEnviar, deshabilitada }: Props) {
           }}
           onKeyDown={alPulsarTecla}
         />
-        <button type="submit" className={styles.boton} disabled={deshabilitada || excedido}>
+        {/* aria-disabled (no disabled) al esperar: el botón no pierde el foco; enviar() ya bloquea */}
+        <button
+          type="submit"
+          className={styles.boton}
+          disabled={excedido}
+          aria-disabled={deshabilitada || undefined}
+        >
           Enviar
         </button>
       </div>
       <div className={styles.pie}>
-        <p id="pregunta-mensaje" role={mensaje ? "alert" : undefined} className={styles.mensaje}>
+        <p id="pregunta-mensaje" aria-live="polite" className={styles.mensaje}>
           {mensaje}
         </p>
         {texto.length >= MOSTRAR_CONTADOR_DESDE && (
