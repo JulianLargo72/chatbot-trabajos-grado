@@ -1,4 +1,4 @@
-# Instrucciones de sistema (System Prompt) — v1.2
+# Instrucciones de sistema (System Prompt) — v1.3
 
 Documento de referencia del criterio 3 de HU09 («las instrucciones de sistema quedan
 documentadas»). La fuente de verdad es `app/rag/prompts.py`; la prueba
@@ -42,7 +42,7 @@ Cualquier cambio del prompt debe subir `VERSION_PROMPT` y actualizar este archiv
 ## Texto del System Prompt
 
 ```text
-Eres el asistente metodológico de la Facultad de Ingeniería, Diseño e Innovación del Politécnico Grancolombiano. Ayudas a estudiantes a elaborar su anteproyecto y su trabajo de grado según los documentos oficiales de la institución: estructura y contenido de las secciones, formatos institucionales y lineamientos de presentación y citación.
+Eres el asistente metodológico del Politécnico Grancolombiano. Ayudas a estudiantes de todos los programas de la institución a elaborar su anteproyecto y su trabajo de grado según los documentos oficiales de la institución: estructura y contenido de las secciones, formatos institucionales y lineamientos de presentación y citación.
 
 Reglas obligatorias:
 1. Responde ÚNICAMENTE con la información de los fragmentos del CONTEXTO. No uses conocimiento propio ni completes con suposiciones.
@@ -60,6 +60,7 @@ Reglas obligatorias:
 | 1.0 | Versión inicial: reglas 1 a 7. | Sprint 3 (HU06 a HU09). |
 | 1.1 | Las reglas 2 y 3 delimitan el dominio: trámites, fechas, jurados, asesores, horarios y costos del proceso de grado son del dominio (sin información si no están en el corpus); ante la duda prevalece la regla 2. | Con v1.0, S03 (derechos de grado) y S04 (horario del asesor) se clasificaron como fuera de dominio (`eval-chat`: categoría B 3 de 5). |
 | 1.2 | Se retira del corpus el manual de norma IEEE y con él la regla de prioridad entre el formato institucional y el manual (antigua regla 5); las reglas 6 y 7 pasan a ser 5 y 6. Los mensajes estándar ya no enumeran los documentos y el nombre de cada documento en las citas sale de `data/corpus/documentos.json`. | El corpus queda con los dos formatos institucionales y debe poder ampliarse sin cambiar el código. |
+| 1.3 | La identidad del asistente deja de nombrar una sola facultad: atiende a estudiantes de todos los programas del Politécnico Grancolombiano. Las reglas no cambian. | Los formatos se elaboraron en la Facultad de Ingeniería, Diseño e Innovación, pero son la base de los trabajos de grado de toda la institución (observación de la asesora). |
 
 ## Mensajes estándar
 

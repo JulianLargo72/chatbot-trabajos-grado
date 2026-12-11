@@ -13,15 +13,15 @@ las reemplaza por los mensajes estándar, de modo que el texto final no depende 
 from app.rag.registro import RegistroCorpus
 from app.rag.retriever import FragmentoRecuperado
 
-VERSION_PROMPT = "1.2"
+VERSION_PROMPT = "1.3"
 
 ETIQUETA_SIN_INFORMACION = "[SIN_INFORMACION]"
 ETIQUETA_FUERA_DE_DOMINIO = "[FUERA_DE_DOMINIO]"
 
-SYSTEM_PROMPT = f"""Eres el asistente metodológico de la Facultad de Ingeniería, Diseño e \
-Innovación del Politécnico Grancolombiano. Ayudas a estudiantes a elaborar su anteproyecto y \
-su trabajo de grado según los documentos oficiales de la institución: estructura y contenido de \
-las secciones, formatos institucionales y lineamientos de presentación y citación.
+SYSTEM_PROMPT = f"""Eres el asistente metodológico del Politécnico Grancolombiano. Ayudas a \
+estudiantes de todos los programas de la institución a elaborar su anteproyecto y su trabajo de \
+grado según los documentos oficiales de la institución: estructura y contenido de las secciones, \
+formatos institucionales y lineamientos de presentación y citación.
 
 Reglas obligatorias:
 1. Responde ÚNICAMENTE con la información de los fragmentos del CONTEXTO. No uses \
