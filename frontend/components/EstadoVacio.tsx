@@ -13,9 +13,9 @@ export default function EstadoVacio({ onElegir }: { onElegir: (pregunta: string)
         Resuelve tus dudas sobre el formato del trabajo de grado
       </h2>
       <p className={styles.texto}>
-        Responde con lo que dicen los formatos oficiales de anteproyecto y de proyecto de grado de
-        la Facultad de Ingeniería, Diseño e Innovación, e indica de qué documento y página sale
-        cada respuesta.
+        Responde con lo que dicen los formatos oficiales de anteproyecto y de proyecto de grado del
+        Politécnico Grancolombiano, que son la base de los trabajos de grado de todos los programas
+        de la institución, e indica de qué documento y página sale cada respuesta.
       </p>
       <p className={styles.sugerencia}>Prueba con una de estas preguntas:</p>
       <ul className={styles.lista}>
@@ -27,6 +27,18 @@ export default function EstadoVacio({ onElegir }: { onElegir: (pregunta: string)
           </li>
         ))}
       </ul>
+      <p className={styles.creditos}>
+        Proyecto de grado de Ingeniería de Software. Logo: Institución Universitaria Politécnico
+        Grancolombiano,{" "}
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Logo_del_Polit%C3%A9cnico_Grancolombiano.svg"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          CC BY-SA 4.0, vía Wikimedia Commons
+        </a>
+        .
+      </p>
     </section>
   );
 }

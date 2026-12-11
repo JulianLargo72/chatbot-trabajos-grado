@@ -29,8 +29,15 @@ describe("Chat", () => {
 
   it("conserva el nombre del encabezado y el placeholder corto", () => {
     render(<Chat />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Politécnico Grancolombiano · Asistente de trabajos de grado",
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Politécnico Grancolombiano Asistente de trabajos de grado",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Politécnico Grancolombiano" })).toHaveAttribute(
+      "src",
+      "/logo-politecnico-grancolombiano.svg",
     );
     expect(screen.getByPlaceholderText("Escribe tu pregunta")).toBeInTheDocument();
   });

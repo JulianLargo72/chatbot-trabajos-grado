@@ -49,3 +49,14 @@
   border-color: var(--azul-principal);
   background: #f6f9fc;
 }
+
+.creditos {
+  margin: 2rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+.creditos a {
+  color: var(--azul-enlace);
+}

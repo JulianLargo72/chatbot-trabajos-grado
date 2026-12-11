@@ -22,10 +22,29 @@
 }
 
 .titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-width: 0;
   margin: 0;
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.3;
+}
+
+.placa {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0.3125rem 0.625rem;
+  background: var(--superficie);
+  border-radius: 0.5rem;
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 2.25rem;
 }
 
 .subtitulo {
@@ -89,22 +108,21 @@
     gap: 0.75rem;
   }
 
-  .marca,
-  .subtitulo {
-    display: block;
+  .titulo {
+    gap: 0.625rem;
   }
 
-  .marca {
-    font-size: 0.75rem;
-    line-height: 1.2;
+  .placa {
+    padding: 0.25rem 0.5rem;
   }
 
-  .punto {
-    display: none;
+  .logo {
+    height: 1.75rem;
   }
 
   .subtitulo {
     font-size: 0.875rem;
+    line-height: 1.25;
   }
 
   .nueva {

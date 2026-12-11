@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ErrorApi, despertarBackend, enviarPregunta } from "@/lib/api";
 import { borrarHistorial, guardarHistorial, leerHistorial } from "@/lib/historial";
@@ -10,6 +11,10 @@ import ErrorMensaje from "./ErrorMensaje";
 import EstadoVacio from "./EstadoVacio";
 import Mensaje from "./Mensaje";
 import styles from "./Chat.module.css";
+
+// Logo oficial (Wikimedia Commons, CC BY-SA 4.0); la atribución está en el estado vacío y en
+// frontend/public/ATRIBUCIONES.md. Ancho y alto solo fijan la proporción: el tamaño lo da el CSS.
+export const LOGO = { src: "/logo-politecnico-grancolombiano.svg", ancho: 220, alto: 64 };
 
 const AVISO_ARRANQUE_MS = 8_000;
 const TEXTO_BUSCANDO = "Buscando en los formatos…";
@@ -137,10 +142,19 @@ export default function Chat() {
       <header className={styles.encabezado}>
         <div className={styles.encabezadoInterno}>
           <h1 className={styles.titulo}>
-            <span className={styles.marca}>Politécnico Grancolombiano</span>{" "}
-            <span aria-hidden="true" className={styles.punto}>
-              ·
+            {/* Placa blanca: el logo conserva sus colores y su contraste sobre el azul del encabezado */}
+            <span className={styles.placa}>
+              <Image
+                src={LOGO.src}
+                alt="Politécnico Grancolombiano"
+                width={LOGO.ancho}
+                height={LOGO.alto}
+                className={styles.logo}
+                unoptimized
+                priority
+              />
             </span>{" "}
+            {/* El espacio separa las palabras en el nombre accesible; en flex no ocupa lugar */}
             <span className={styles.subtitulo}>Asistente de trabajos de grado</span>
           </h1>
           {mensajes.length > 0 && (

@@ -18,7 +18,7 @@ const openSans = Open_Sans({
 export const metadata: Metadata = {
   title: "Asistente de trabajos de grado · Politécnico Grancolombiano",
   description:
-    "Consulta los formatos de anteproyecto y de proyecto de grado de la Facultad de Ingeniería, Diseño e Innovación.",
+    "Consulta los formatos oficiales de anteproyecto y de proyecto de grado del Politécnico Grancolombiano, base de los trabajos de grado de toda la institución.",
 };
 
 export const viewport: Viewport = {
