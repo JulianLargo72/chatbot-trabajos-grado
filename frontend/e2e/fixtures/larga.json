@@ -1,0 +1,27 @@
+{
+  "pregunta": "¿Qué estructura debe tener el proyecto de grado y qué debe incluir cada parte?",
+  "respuesta": {
+    "respuesta": "Según los documentos institucionales, la estructura del proyecto de grado y el contenido de cada parte es el siguiente:\n\n* **Resumen:** Indica el propósito del trabajo, el método, principales resultados, hallazgos y conclusiones. Extensión máxima de 300 palabras (Formato de proyecto de grado, p. 1).\n* **1. Introducción:** Contiene motivación, antecedentes, justificación, sistematización, alcance, planteamiento del problema, indicadores, situación actual, objetivo central y objetivos específicos (Formato de proyecto de grado, p. 1).\n* **2. Revisión de literatura / Antecedentes:** Contiene los contenidos teóricos que aportan a la solución del problema (Formato de proyecto de grado, pp. 1-2).\n* **Desarrollo e implementación:** Presenta y explica las herramientas utilizadas, normas o procesos estándar y particularidades de la implementación (Formato de proyecto de grado, p. 2).\n* **4. Resultados:** Contiene los productos y entregables derivados de la metodología, preferiblemente en el orden de los objetivos específicos (Formato de proyecto de grado, p. 2).\n* **5. Discusión y conclusiones:** Incluye la contrastación de resultados, nivel de cumplimiento de objetivos, limitaciones, reflexiones de aprendizaje, recomendaciones y trabajo futuro (Formato de proyecto de grado, p. 3).\n* **Referencias:** Textos a los que efectivamente se hizo referencia, bajo el formato IEEE más reciente (Formato de proyecto de grado, p. 3).",
+    "fuentes": [
+      {
+        "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+        "nombre": "Formato de proyecto de grado",
+        "pagina": "1",
+        "puntaje": 0.752
+      },
+      {
+        "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+        "nombre": "Formato de proyecto de grado",
+        "pagina": "2",
+        "puntaje": 0.738
+      },
+      {
+        "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+        "nombre": "Formato de proyecto de grado",
+        "pagina": "3",
+        "puntaje": 0.722
+      }
+    ],
+    "tipo": "respondida"
+  }
+}

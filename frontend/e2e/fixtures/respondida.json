@@ -1,0 +1,15 @@
+{
+  "pregunta": "¿Cuál es la extensión máxima del resumen?",
+  "respuesta": {
+    "respuesta": "La extensión máxima del resumen es de 300 palabras (Formato de proyecto de grado, p. 1).",
+    "fuentes": [
+      {
+        "documento": "Formato_Proyecto_de_Grado_ETIC_2026_limpio.pdf",
+        "nombre": "Formato de proyecto de grado",
+        "pagina": "1",
+        "puntaje": 0.701
+      }
+    ],
+    "tipo": "respondida"
+  }
+}

@@ -221,6 +221,8 @@ copy .env.example .env.local   # NEXT_PUBLIC_API_URL: URL del backend (por defec
 npm run dev                    # http://localhost:3000
 npm run lint ; npm run typecheck
 npm test                       # Vitest con cobertura (mínimo 80 %)
+npx playwright install chromium webkit   # una sola vez
+npm run test:e2e               # E2E con Playwright en 7 dispositivos (la API se simula)
 ```
 
 `NEXT_PUBLIC_API_URL` es una URL pública, no un secreto: las claves viven solo en el backend.
