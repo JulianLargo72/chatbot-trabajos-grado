@@ -6,11 +6,11 @@ Asistente conversacional que responde preguntas sobre las normas de presentació
 (formato de proyecto de grado y formato de anteproyecto del Politécnico Grancolombiano). Usa *Retrieval-Augmented Generation*:
 recupera fragmentos de los documentos oficiales y genera la respuesta con Gemini, citando documento y página.
 
-> Estado: **v0.3.1 – corpus revisado** (se retiró el manual de norma IEEE y se agregó el registro de documentos). Siguiente: Sprint 4, interfaz web en Next.js.
+> Estado: **v0.4.0 – interfaz web y URL pública**. Aplicación: https://chatbot-trabajos-grado-frontend.vercel.app · API: https://chatbot-trabajos-grado-api.onrender.com/docs (el servicio gratuito se duerme tras 15 min sin tráfico y la primera consulta puede tardar cerca de un minuto). Siguiente: Sprint 5, validación.
 
 ## Resultados
 
-Cifras con el corpus revisado de la v0.3.1 (2 documentos, banco de 33 preguntas). Los resultados de la
+Cifras con el corpus revisado de la v0.3.1 (retrieval y comportamiento no cambian en la v0.4.0) (2 documentos, banco de 33 preguntas). Los resultados de la
 v0.3.0 quedan en el [`CHANGELOG.md`](CHANGELOG.md).
 
 | Historia | Criterio verificado | Resultado | Evidencia |
@@ -20,11 +20,16 @@ v0.3.0 quedan en el [`CHANGELOG.md`](CHANGELOG.md).
 | HU05 Calidad de recuperación | Hit rate top-3 ≥ 80 % y reporte | **100 %** (23/23), @1 91,3 %, MRR 0,957; umbral 0,67 (sugerido 0,66) | `eval/reports/hit_rate_20261209T212219_cs512.md` |
 | HU06 API de chat | 200 con respuesta y fuentes; documentado en `/docs` | `POST /api/chat` | Swagger, `tests/integration/` |
 | HU07 Fuentes | Documento y página de los fragmentos usados | Fuentes = contexto enviado al LLM | `tests/unit/test_chat_service.py` |
-| HU08 Sin información | Mensaje estándar en las 5 preguntas B | **5 de 5** (System Prompt v1.2) | `eval/reports/comportamiento_20261209T212503.md` |
+| HU08 Sin información | Mensaje estándar en las 5 preguntas B | **5 de 5** (System Prompt v1.2 y v1.3) | `eval/reports/comportamiento_20261209T212503.md`, `eval/reports/comportamiento_20261211T233936.md` |
 | HU09 Fuera de dominio | Rechazo en las 5 preguntas C; prompt documentado | **5 de 5** | `docs/system_prompt.md` |
+| HU10 Chat web | Preguntar y leer la respuesta en el navegador | Interfaz Next.js con historial de sesión | `frontend/`, `npm test` |
+| HU11 Fuentes en pantalla | Documento y página visibles en cada respuesta | Etiqueta `nombre · p. X` | `frontend/components/` |
+| HU12 Estados y errores | Carga, errores claros y Reintentar | Aviso a los ~8 s con el backend dormido | `frontend/lib/api.ts` |
+| HU13 URL pública | Frontend y backend en la nube, sin instalar nada | Vercel + Render | URLs del encabezado, `/health` |
 
-Pruebas: 124 automatizadas (unitarias e integración) con LLM y embeddings simulados; cobertura mínima
-exigida 90 % (`pytest --cov`). Historial de cambios en [`CHANGELOG.md`](CHANGELOG.md).
+Pruebas: 140 del backend (cobertura 97,17 %, mínimo exigido 90 %, `pytest --cov`) y 77 del frontend
+(98,97 % de sentencias, mínimo 80 %), con LLM y embeddings simulados. Ambas corren en GitHub Actions
+en cada PR. Historial de cambios en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Arquitectura
 

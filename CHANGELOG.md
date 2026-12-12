@@ -4,13 +4,40 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
-### Agregado
+## [0.4.0] – 2026-12-12 · Interfaz web y URL pública
+
+### Agregado (integración continua)
 - Integración continua con GitHub Actions: `backend.yml` (ruff, formato y `pytest --cov` con mínimo
   90 %) y `frontend.yml` (lint, tipos, `npm test` con mínimo 80 % y build). Corren en cada PR y en
   cada push a `main`.
 - Dependabot semanal para pip y npm, y mensual para Docker y GitHub Actions.
 - Plantilla de PR con la lista de verificación del proyecto.
 - Script `npm run typecheck` en el frontend.
+
+### Agregado (interfaz web, HU10 a HU12)
+- Frontend en `frontend/` (Next.js 16, TypeScript): chat con historial de sesión, estado vacío con
+  preguntas de ejemplo, Enter para enviar y Shift+Enter para salto de línea, respuestas en Markdown
+  seguro (sin HTML crudo ni imágenes) y logo del Politécnico con su atribución (CC BY-SA 4.0).
+- Fuentes con nombre legible y página en cada respuesta, y presentación distinta para
+  `respondida`, `sin_informacion` y `fuera_de_dominio` (HU11).
+- Indicador de carga, aviso de arranque ("Estamos activando el asistente…") y errores con
+  Reintentar; el frontend despierta el backend al abrir la página (HU12).
+- 77 pruebas del frontend con 98,97 % de cobertura de sentencias (mínimo 80 %).
+
+### Agregado (despliegue, HU13)
+- `Dockerfile` y blueprint `render.yaml` para el backend en Render; la ingesta se ejecuta en cada
+  arranque y el servicio de chat se precalienta.
+- Frontend en Vercel con `NEXT_PUBLIC_API_URL` apuntando al backend.
+- Los dos PDF del corpus se versionan, porque Render construye la imagen desde Git.
+- Flujo de cierre automatizado: `smoke.yml` verifica el servicio público después de cada push a
+  `main` y `release.yml` comprueba las versiones y publica el release al subir una etiqueta `v*`.
+
+### Corregido
+- CORS: las cabeceras se conservan en los errores 500 y los orígenes de `CORS_ORIGINS` se normalizan.
+- `/health` solo informa `indice_existe` cuando el índice tiene vectores; el 503 del servicio de chat
+  no expone detalles internos.
+- El tiempo de espera y los reintentos se aplican también a los embeddings; la cuota agotada de
+  Gemini se distingue con `Retry-After`.
 
 ### Cambiado
 - System Prompt v1.3: la identidad del asistente cubre a los estudiantes de todos los programas

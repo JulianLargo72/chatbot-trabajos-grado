@@ -1,0 +1,41 @@
+name: Verificación del despliegue
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  API: https://chatbot-trabajos-grado-api.onrender.com
+  WEB: https://chatbot-trabajos-grado-frontend.vercel.app
+
+jobs:
+  smoke:
+    name: Servicio público sano
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Esperar a que Render termine de desplegar
+        if: github.event_name == 'push'
+        run: sleep 120
+      - name: /health con índice (tolera el arranque en frío)
+        run: |
+          for i in $(seq 1 30); do
+            r=$(curl -s -m 60 "$API/health" || true)
+            echo "intento $i: $r"
+            echo "$r" | grep -q '"indice_existe":true' && echo "$r" | grep -q '"clave_gemini_configurada":true' && exit 0
+            sleep 30
+          done
+          echo "::error::El backend no responde con índice y clave configurada"; exit 1
+      - name: CORS permite el origen del frontend
+        run: |
+          h=$(curl -s -m 60 -D - -o /dev/null -X OPTIONS "$API/api/chat" \
+            -H "Origin: $WEB" -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: content-type")
+          echo "$h"
+          echo "$h" | grep -qi "^access-control-allow-origin: $WEB" || { echo "::error::CORS no permite $WEB"; exit 1; }
+      - name: El frontend responde
+        run: curl -fsS -m 60 -o /dev/null "$WEB/"
