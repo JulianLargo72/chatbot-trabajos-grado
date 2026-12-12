@@ -203,6 +203,28 @@ Todos los parámetros están en `app/core/config.py` y se leen desde `.env` (pla
 | `SIMILARITY_THRESHOLD` | `0.67` | Por debajo se responde «sin información» (HU08) |
 | `LOG_JSON` | `true` | Logs en JSON (evidencia) o texto legible |
 
+## Frontend (HU10, HU11, HU12)
+
+Interfaz web de chat en `frontend/` (Next.js, App Router, TypeScript). Requiere Node 22.
+
+```powershell
+cd frontend
+npm install
+copy .env.example .env.local   # NEXT_PUBLIC_API_URL: URL del backend (por defecto http://localhost:8000)
+npm run dev                    # http://localhost:3000
+npm run lint ; npx tsc --noEmit
+npm test                       # Vitest con cobertura (mínimo 80 %)
+```
+
+`NEXT_PUBLIC_API_URL` es una URL pública, no un secreto: las claves viven solo en el backend.
+El historial de la conversación se guarda en el `sessionStorage` del navegador y se borra al
+cerrar la pestaña.
+
+El encabezado muestra el logo oficial del Politécnico Grancolombiano
+(`frontend/public/logo-politecnico-grancolombiano.png`), tomado de Wikimedia Commons con licencia
+CC BY-SA 4.0. Va sobre una placa blanca para conservar sus colores sobre el azul del encabezado, y
+la atribución aparece en la pantalla inicial y en `frontend/public/ATRIBUCIONES.md`.
+
 ## Flujo de trabajo con Git
 
 - Rama principal: `main` (siempre estable).
