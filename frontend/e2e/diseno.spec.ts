@@ -6,7 +6,15 @@ import { abrir, esperarRespuesta, fixture, medirDiseno, preguntar, simularApi } 
 //
 // Los dispositivos de las listas fallan hoy; `test.fail` mantiene el CI en verde y obliga a quitar
 // el marcador cuando la Fase 1 (fix/movil-scroll-teclado) corrija el error.
-const FALLA_M1 = ["iphone-se", "iphone-15", "celular-horizontal"];
+//
+// M1 depende de la altura del contenido, y esa depende de las fuentes del sistema: en Linux (el
+// entorno del CI) el Galaxy S8 también falla; en Windows todavía cabe justo.
+const FALLA_M1 = [
+  "iphone-se",
+  "iphone-15",
+  "celular-horizontal",
+  ...(process.platform === "linux" ? ["galaxy-s8"] : []),
+];
 const FALLA_M2 = ["iphone-se", "iphone-15", "galaxy-s8", "celular-horizontal"];
 
 test("estado vacío: la página no se desplaza (M1)", async ({ page }, info) => {
