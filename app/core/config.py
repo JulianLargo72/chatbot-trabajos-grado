@@ -61,6 +61,11 @@ class Settings(BaseSettings):
     # --- API ---
     admin_api_key: SecretStr | None = None
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+    # Vistas previas de Vercel (una URL por rama o commit): solo las del proyecto de este frontend.
+    # CORS_ORIGIN_REGEX vacío la desactiva.
+    cors_origin_regex: str | None = (
+        r"^https://chatbot-trabajos-grado-frontend-[a-z0-9-]+-juliancito2\.vercel\.app$"
+    )
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -70,6 +75,13 @@ class Settings(BaseSettings):
         if isinstance(valor, str):
             origenes = [origen.strip().rstrip("/") for origen in valor.split(",")]
             return [origen for origen in origenes if origen]
+        return valor
+
+    @field_validator("cors_origin_regex", mode="before")
+    @classmethod
+    def _regex_vacia_es_none(cls, valor: object) -> object:
+        if isinstance(valor, str) and not valor.strip():
+            return None
         return valor
 
     @field_validator("llm_temperature", "llm_thinking_level", mode="before")
