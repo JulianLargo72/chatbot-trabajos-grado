@@ -1,0 +1,27 @@
+# Decisiones técnicas y configuración
+
+## Decisiones técnicas
+
+| Decisión | Elección | Motivo |
+|---|---|---|
+| Arquitectura | Monolito modular | Una configuración y un mismo modelo de embeddings en ingesta y consulta |
+| Orquestación | LlamaIndex | Lectura, fragmentación, índice y recuperación integrados |
+| Base vectorial | ChromaDB local persistente | Sin servidor adicional |
+| LLM y embeddings | `gemini-3.5-flash-lite` + `gemini-embedding-001` (plan gratuito) | Configurables en `.env`. `gemini-2.5-flash` ya no se ofrece a usuarios nuevos y `gemini-3.8-flash` tiene ~20 solicitudes/día gratis; `text-embedding-004` fue retirado el 14-01-2026 |
+| API | FastAPI | Documentación Swagger automática en `/docs` |
+
+## Configuración
+
+Todos los parámetros están en `app/core/config.py` y se leen desde `.env` (plantilla en `.env.example`).
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `GEMINI_LLM_MODEL` | `gemini-3.5-flash-lite` | Modelo que redacta las respuestas (cuota gratuita amplia) |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | Debe ser el mismo en ingesta y consulta |
+| `LLM_TEMPERATURE` | *(vacío)* | Gemini 3.x usa su valor por defecto; la fidelidad se controla con el System Prompt y el umbral |
+| `LLM_THINKING_LEVEL` | `low` | Razonamiento interno de Gemini 3.x (menor latencia y consumo) |
+| `LLM_MAX_OUTPUT_TOKENS` | `1024` | Longitud máxima de la respuesta |
+| `CHUNK_SIZE` / `CHUNK_OVERLAP` | `512` / `64` | Tamaño y solapamiento de fragmentos (tokens) |
+| `TOP_K` | `3` | Fragmentos recuperados por pregunta |
+| `SIMILARITY_THRESHOLD` | `0.67` | Por debajo se responde «sin información» (HU08) |
+| `LOG_JSON` | `true` | Logs en JSON (evidencia) o texto legible |

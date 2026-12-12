@@ -1,0 +1,86 @@
+# Despliegue y operación
+
+Aplicación: https://chatbot-trabajos-grado-frontend.vercel.app (Vercel) · API: https://chatbot-trabajos-grado-api.onrender.com (Render, plan gratuito).
+
+## Frontend en Vercel
+
+Se despliega desde `frontend/` en cada fusión a `main`. Cada rama y cada PR generan una vista previa; el
+backend acepta por CORS las vistas previas de este proyecto (`CORS_ORIGIN_REGEX`). La única variable es
+`NEXT_PUBLIC_API_URL` (la URL pública de la API; no es un secreto).
+
+## Backend en Render (HU13)
+
+El backend se despliega como servicio web con Docker (`Dockerfile` y blueprint `render.yaml`). El comando de
+arranque ejecuta primero `python -m app.cli ingest` y después `uvicorn` con un solo worker, porque el servicio
+de chat vive en memoria por proceso. Se reindexa en cada arranque porque el disco del plan gratuito es
+efímero y el corpus es pequeño (9 fragmentos, unos 2 s). Si la ingesta falla (cuota o red), queda un aviso
+en el log y el servicio arranca igual: `/health` indica `indice_existe: false` y `/api/chat` responde 503
+hasta que se reindexe con `POST /api/admin/ingest`. Al arrancar también se precalienta el servicio de chat.
+
+Variables de entorno (se cargan en el panel de Render, no en el repositorio):
+
+| Variable | Uso |
+|---|---|
+| `GOOGLE_API_KEY` | Clave de Gemini (obligatoria) |
+| `ADMIN_API_KEY` | Protege `POST /api/admin/ingest`; sin ella el endpoint queda deshabilitado |
+| `CORS_ORIGINS` | Orígenes permitidos del frontend, separados por comas (sin `*`) |
+| `CORS_ORIGIN_REGEX` | Vistas previas de Vercel permitidas; por defecto solo las de este proyecto. Vacío la desactiva |
+| `PORT` | Lo define Render; en local el valor por defecto es 8000 |
+
+El resto de parámetros de la tabla de configuración también se pueden fijar como variables de entorno.
+Los dos PDF de `data/corpus/` sí se versionan: Render construye la imagen desde Git y la ingesta los necesita.
+
+Limitaciones del plan gratuito: el servicio se duerme tras 15 minutos sin tráfico y tarda cerca de un
+minuto en despertar (incluye la reindexación); tiene 512 MB de memoria (en local el contenedor usó unos
+200 MB tras una consulta).
+
+Prueba local con Docker:
+
+```powershell
+docker build -t chatbot-backend .
+docker run --rm -p 8000:8000 --env-file .env chatbot-backend
+```
+
+## Verificación automática
+
+Los flujos de `.github/workflows/` se ejecutan sin intervención:
+
+| Flujo | Cuándo | Qué comprueba |
+|---|---|---|
+| Backend | PR y `main` | Ruff, formato, mypy y pytest con cobertura mínima de 90 % |
+| Frontend | PR y `main` | Prettier, lint, tipos, pruebas con cobertura mínima de 80 %, build y E2E con Playwright (escritorio, iPad, iPhone y Android) |
+| Verificación del despliegue | `main` | `/health` con índice y clave, CORS del frontend y frontend en línea |
+| Release | etiqueta `v*` | Versiones iguales en `pyproject.toml`, `app/__init__.py` y `package.json`, y release de GitHub |
+| Auditoría de dependencias | semanal | `pip-audit` y `npm audit` |
+
+`main` exige los tres checks (Backend, Frontend y E2E), un PR y no admite *force push*. Dependabot propone
+actualizaciones semanales.
+
+Después de fusionar, la prueba de humo contra la aplicación publicada (consulta real) se corre así:
+
+```powershell
+cd frontend
+npm run test:e2e:prod -- --project=iphone-se --project=pixel-7 --project=escritorio
+```
+
+## Si algo falla en producción
+
+1. Volver atrás con Git, que es lo habitual: `git revert -m 1 <fusión>` en una rama nueva, PR y fusión. Vercel y
+   Render redesplegan solos.
+2. También se puede volver a un despliegue anterior desde el panel de cada servicio mientras llega el PR.
+3. Comprobar con `/health` y con la prueba de humo anterior.
+
+## Arranque en frío
+
+El servicio gratuito de Render se duerme tras 15 minutos sin tráfico. La primera consulta tarda cerca de un
+minuto (reindexación incluida). El frontend despierta el servicio al cargar la página y avisa si la espera se
+alarga.
+
+## Operación en local
+
+- Orden recomendado: `python -m app.cli check` → `python -m app.cli ingest` → `python -m app.cli eval` →
+  `uvicorn app.main:app --reload`.
+- Con la API en ejecución, reindexar con `POST /api/admin/ingest` (no con la CLI) para que el servicio de
+  chat recargue el índice automáticamente.
+- Plan gratuito de Gemini: cada consulta usa 1 embedding y 1 llamada al LLM; ante errores 429, usar
+  `--pausa` en `eval` y `eval-chat`. Las pruebas automáticas no consumen cuota.
