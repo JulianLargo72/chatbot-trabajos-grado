@@ -4,6 +4,18 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Seguridad y operación
+- Límite de 30 consultas por minuto y por IP en `POST /api/chat` (`LIMITE_CHAT_POR_MINUTO`, 0 lo
+  desactiva): responde 429 con `Retry-After`. La IP sale de `X-Forwarded-For` porque Render es un proxy.
+  Una prueba confirma que 10 consultas simultáneas de una IP pasan.
+- El CORS expone `Retry-After`: sin eso el navegador no podía leerlo entre Vercel y Render y una
+  cuota agotada se mostraba como "no disponible".
+- Encabezados de seguridad en el frontend: `Content-Security-Policy`, `X-Content-Type-Options`,
+  `Referrer-Policy` y `Permissions-Policy`, con una prueba E2E que falla si algo se bloquea.
+- Lighthouse CI en el flujo del frontend (accesibilidad y buenas prácticas, mínimo 95; el
+  rendimiento solo avisa). Corrige un contraste de 4,01:1 en los enlaces de `/creditos`.
+- La imagen base de Docker se fija por digest.
+
 ### Documentación
 - README reescrito (de 300 a unas 120 líneas): qué es, captura, resultados, arquitectura (Mermaid),
   ejecución local, calidad, despliegue y estructura. El detalle por historia se movió a `docs/`

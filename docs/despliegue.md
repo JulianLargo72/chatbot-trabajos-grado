@@ -25,6 +25,7 @@ Variables de entorno (se cargan en el panel de Render, no en el repositorio):
 | `ADMIN_API_KEY` | Protege `POST /api/admin/ingest`; sin ella el endpoint queda deshabilitado |
 | `CORS_ORIGINS` | Orígenes permitidos del frontend, separados por comas (sin `*`) |
 | `CORS_ORIGIN_REGEX` | Vistas previas de Vercel permitidas; por defecto solo las de este proyecto. Vacío la desactiva |
+| `LIMITE_CHAT_POR_MINUTO` | Consultas por minuto y por IP en `/api/chat` (30 por defecto; 0 lo desactiva) |
 | `PORT` | Lo define Render; en local el valor por defecto es 8000 |
 
 El resto de parámetros de la tabla de configuración también se pueden fijar como variables de entorno.
@@ -41,6 +42,16 @@ docker build -t chatbot-backend .
 docker run --rm -p 8000:8000 --env-file .env chatbot-backend
 ```
 
+## Seguridad
+
+- **Frontend:** `next.config.ts` envía `Content-Security-Policy` (`connect-src` limitado al propio sitio y a
+  la API; sin marcos ni `object`), `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`.
+  Una prueba E2E falla si la política bloquea algo en un recorrido completo.
+- **Backend:** límite de consultas por IP para proteger la cuota de Gemini. Detrás del proxy de Render se toma
+  la IP de `X-Forwarded-For`; quien la falsee solo esquiva su propio límite. El CORS expone `Retry-After`
+  para que el navegador pueda leerlo.
+- **Imagen Docker:** la base se fija por digest y Dependabot propone las actualizaciones.
+
 ## Verificación automática
 
 Los flujos de `.github/workflows/` se ejecutan sin intervención:
@@ -48,7 +59,7 @@ Los flujos de `.github/workflows/` se ejecutan sin intervención:
 | Flujo | Cuándo | Qué comprueba |
 |---|---|---|
 | Backend | PR y `main` | Ruff, formato, mypy y pytest con cobertura mínima de 90 % |
-| Frontend | PR y `main` | Prettier, lint, tipos, pruebas con cobertura mínima de 80 %, build y E2E con Playwright (escritorio, iPad, iPhone y Android) |
+| Frontend | PR y `main` | Prettier, lint, tipos, pruebas con cobertura mínima de 80 %, build, Lighthouse (accesibilidad y buenas prácticas, mínimo 95) y E2E con Playwright (escritorio, iPad, iPhone y Android) |
 | Verificación del despliegue | `main` | `/health` con índice y clave, CORS del frontend y frontend en línea |
 | Release | etiqueta `v*` | Versiones iguales en `pyproject.toml`, `app/__init__.py` y `package.json`, y release de GitHub |
 | Auditoría de dependencias | semanal | `pip-audit` y `npm audit` |
