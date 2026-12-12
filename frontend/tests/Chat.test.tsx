@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Chat from "@/components/Chat";
@@ -60,23 +60,20 @@ describe("Chat", () => {
     expect(await screen.findByText("Respuesta", { selector: "p:not([role])" })).toBeInTheDocument();
   });
 
-  it("marca el envío como no disponible mientras espera, sin perder el foco", async () => {
+  it("mientras espera, el botón es Detener y vuelve a Enviar al responder", async () => {
     let resolver!: (v: Awaited<ReturnType<typeof enviarPregunta>>) => void;
     enviar.mockReturnValue(new Promise((r) => (resolver = r)));
     render(<Chat />);
     await preguntar("una pregunta");
-    expect(screen.getByRole("button", { name: "Enviar" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Detener" })).toBeInTheDocument();
     resolver({ respuesta: "ok", fuentes: [], tipo: "respondida" });
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Enviar" })).not.toHaveAttribute("aria-disabled"),
-    );
+    expect(await screen.findByRole("button", { name: "Enviar" })).toBeInTheDocument();
   });
 
-  it("el hilo no es una región viva y hay una sola región de estado", () => {
+  it("el hilo es una región con nombre, no es una región viva y hay una sola región de estado", () => {
     render(<Chat />);
-    const hilo = screen.getByLabelText("Conversación");
+    const hilo = screen.getByRole("region", { name: "Conversación" });
     expect(hilo).not.toHaveAttribute("aria-live");
-    expect(hilo).not.toHaveAttribute("role");
     expect(screen.getAllByRole("status")).toHaveLength(1);
   });
 
@@ -150,19 +147,94 @@ describe("Chat", () => {
     expect(screen.getByRole("button", { name: /extensión máxima del resumen/i })).toBeInTheDocument();
   });
 
-  it("desplaza al final con la carga y al inicio del mensaje cuando llega la respuesta", async () => {
-    const espia = vi.spyOn(Element.prototype, "scrollIntoView");
-    let resolver!: (v: Awaited<ReturnType<typeof enviarPregunta>>) => void;
-    enviar.mockReturnValue(new Promise((r) => (resolver = r)));
+  describe("desplazamiento", () => {
+    it("no desplaza nada en el estado vacío", () => {
+      const espia = vi.spyOn(Element.prototype, "scrollTo");
+      render(<Chat />);
+      expect(espia).not.toHaveBeenCalled();
+      espia.mockRestore();
+    });
+
+    it("desplaza solo `main`: al final con la carga y al inicio del mensaje cuando llega la respuesta", async () => {
+      const espia = vi.spyOn(Element.prototype, "scrollTo");
+      let resolver!: (v: Awaited<ReturnType<typeof enviarPregunta>>) => void;
+      enviar.mockReturnValue(new Promise((r) => (resolver = r)));
+      render(<Chat />);
+      await preguntar("una pregunta");
+      expect(espia).toHaveBeenCalled();
+      expect(espia.mock.contexts.at(-1)).toBe(screen.getByRole("main"));
+      resolver({ respuesta: "ok", fuentes: [], tipo: "respondida" });
+      await screen.findByText("ok", { selector: "p:not([role])" });
+      expect(espia.mock.contexts.at(-1)).toBe(screen.getByRole("main"));
+      espia.mockRestore();
+    });
+  });
+
+  it("Nueva conversación devuelve main al inicio", async () => {
+    guardarHistorial([
+      { id: "1", rol: "usuario", texto: "pregunta previa" },
+      { id: "2", rol: "asistente", texto: "respuesta previa", tipo: "respondida", fuentes: [] },
+    ]);
     render(<Chat />);
-    await preguntar("una pregunta");
-    expect(espia).toHaveBeenLastCalledWith(expect.objectContaining({ block: "end" }));
-    resolver({ respuesta: "ok", fuentes: [], tipo: "respondida" });
-    await screen.findByText("ok", { selector: "p:not([role])" });
-    expect(espia).toHaveBeenLastCalledWith(expect.objectContaining({ block: "start" }));
-    // El elemento desplazado es el mensaje del asistente
-    expect(espia.mock.contexts.at(-1)).toHaveTextContent("ok");
-    espia.mockRestore();
+    const principal = screen.getByRole("main");
+    await screen.findByText("respuesta previa");
+    principal.scrollTop = 300;
+    await userEvent.click(screen.getByRole("button", { name: /nueva conversación/i }));
+    expect(principal.scrollTop).toBe(0);
+  });
+
+  describe("detener", () => {
+    it("Detener cancela la consulta y ofrece reintentarla sin duplicar la pregunta", async () => {
+      let senal!: AbortSignal;
+      enviar.mockImplementationOnce((_p, s) => {
+        senal = s as AbortSignal;
+        return new Promise((_res, rej) =>
+          s?.addEventListener("abort", () => rej(new DOMException("Cancelada", "AbortError"))),
+        );
+      });
+      render(<Chat />);
+      await preguntar("una pregunta");
+      await userEvent.click(screen.getByRole("button", { name: "Detener" }));
+      expect(senal.aborted).toBe(true);
+      expect(await screen.findAllByText("Detuviste la consulta. Puedes reintentarla.")).toHaveLength(2);
+      expect(screen.getByRole("button", { name: "Enviar" })).toBeInTheDocument();
+      enviar.mockResolvedValue({ respuesta: "ya", fuentes: [], tipo: "respondida" });
+      await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+      expect(enviar.mock.calls[1][0]).toBe("una pregunta");
+      expect(await screen.findByText("ya", { selector: "p:not([role])" })).toBeInTheDocument();
+      expect(screen.getAllByText("una pregunta")).toHaveLength(1);
+    });
+  });
+
+  describe("pantalla táctil", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(pointer: coarse)" }));
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("al enviar con el botón el teclado se cierra: la caja pierde el foco y pasa a la conversación", async () => {
+      enviar.mockResolvedValue({ respuesta: "ok", fuentes: [], tipo: "respondida" });
+      render(<Chat />);
+      const caja = screen.getByRole("textbox", { name: /pregunta/i });
+      await userEvent.type(caja, "una pregunta");
+      await userEvent.click(screen.getByRole("button", { name: "Enviar" }));
+      expect(caja).not.toHaveFocus();
+      expect(screen.getByRole("region", { name: "Conversación" })).toHaveFocus();
+    });
+
+    it("al elegir un ejemplo no abre el teclado", async () => {
+      enviar.mockResolvedValue({ respuesta: "ok", fuentes: [], tipo: "respondida" });
+      render(<Chat />);
+      await userEvent.click(screen.getByRole("button", { name: /extensión máxima del resumen/i }));
+      expect(screen.getByRole("textbox", { name: /pregunta/i })).not.toHaveFocus();
+    });
+  });
+
+  it("enlaza los créditos desde el pie", () => {
+    render(<Chat />);
+    expect(screen.getByRole("link", { name: "Créditos" })).toHaveAttribute("href", "/creditos");
   });
 
   describe("pregunta sin respuesta", () => {

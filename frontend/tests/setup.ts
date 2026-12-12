@@ -7,5 +7,5 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-// jsdom no implementa scrollIntoView
-Element.prototype.scrollIntoView = () => {};
+// jsdom no implementa el desplazamiento de elementos
+Element.prototype.scrollTo = () => {};

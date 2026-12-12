@@ -1,20 +1,19 @@
 "use client";
 
-import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ErrorApi, despertarBackend, enviarPregunta } from "@/lib/api";
 import { borrarHistorial, guardarHistorial, leerHistorial } from "@/lib/historial";
+import { esTactil } from "@/lib/tactil";
 import type { MensajeChat } from "@/lib/tipos";
+import { useAltoVisible } from "@/lib/useAltoVisible";
 import Cargando from "./Cargando";
 import CajaPregunta from "./CajaPregunta";
+import Encabezado from "./Encabezado";
 import ErrorMensaje from "./ErrorMensaje";
 import EstadoVacio from "./EstadoVacio";
 import Mensaje from "./Mensaje";
 import styles from "./Chat.module.css";
-
-// Logo oficial (Wikimedia Commons, CC BY-SA 4.0); la atribución está en el estado vacío y en
-// frontend/public/ATRIBUCIONES.md. Ancho y alto solo fijan la proporción: el tamaño lo da el CSS.
-export const LOGO = { src: "/logo-politecnico-grancolombiano.png", ancho: 1280, alto: 728 };
 
 const AVISO_ARRANQUE_MS = 8_000;
 const TEXTO_BUSCANDO = "Buscando en los formatos…";
@@ -29,11 +28,12 @@ export default function Chat() {
   const [error, setError] = useState<{ mensaje: string; pregunta: string } | null>(null);
   // La ref evita perder mensajes cuando la respuesta llega después de otro render
   const actual = useRef<MensajeChat[]>([]);
-  const fin = useRef<HTMLDivElement>(null);
+  const principal = useRef<HTMLElement>(null);
   const hilo = useRef<HTMLDivElement>(null);
   const abortar = useRef<AbortController | null>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const [lento, setLento] = useState(false);
+  const { compacto } = useAltoVisible();
   // Texto de la última respuesta recién llegada; al restaurar la sesión no se anuncia el historial
   const [respuestaNueva, setRespuestaNueva] = useState("");
 
@@ -69,13 +69,32 @@ export default function Chat() {
   }, [pendiente]);
 
   useEffect(() => {
+    const contenedor = principal.current;
+    if (!contenedor) return;
+    // El estado vacío empieza arriba, también tras "Nueva conversación"
+    if (mensajes.length === 0 && !pendiente && !error) {
+      contenedor.scrollTop = 0;
+      return;
+    }
     const reducir = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const comportamiento = reducir ? "auto" : "smooth";
-    // Una respuesta nueva se lee desde su primera línea; la carga y el error, al final
+    // Una respuesta nueva se lee desde su primera línea; la carga y el error, al final.
+    // Se desplaza solo `main`: scrollIntoView movería también la página.
     const alInicio = mensajes.at(-1)?.rol === "asistente" && !pendiente && !error;
-    if (alInicio) hilo.current?.lastElementChild?.scrollIntoView({ behavior: comportamiento, block: "start" });
-    else fin.current?.scrollIntoView({ behavior: comportamiento, block: "end" });
+    const ultimo = hilo.current?.lastElementChild;
+    // offsetTop ignora la animación de entrada del mensaje (translateY); main es su offsetParent
+    const top = alInicio && ultimo instanceof HTMLElement ? ultimo.offsetTop : contenedor.scrollHeight;
+    contenedor.scrollTo({ top, behavior: reducir ? "auto" : "smooth" });
   }, [mensajes, pendiente, error]);
+
+  // En pantallas táctiles el teclado se cierra al enviar: el foco pasa a la conversación
+  function devolverFoco() {
+    if (esTactil()) {
+      areaRef.current?.blur();
+      hilo.current?.focus({ preventScroll: true });
+    } else {
+      areaRef.current?.focus();
+    }
+  }
 
   function fijar(siguiente: MensajeChat[]) {
     actual.current = siguiente;
@@ -87,7 +106,7 @@ export default function Chat() {
     setError(null);
     setRespuestaNueva("");
     // Elegir un ejemplo, pulsar Enviar o Reintentar no deben dejar el foco en el body
-    areaRef.current?.focus();
+    devolverFoco();
     // Al reintentar la pregunta ya está en el historial: no se duplica. Si se envía otra, una
     // pregunta anterior sin respuesta (último mensaje del usuario) se descarta para no dejarla colgando.
     if (!reintento) {
@@ -117,6 +136,15 @@ export default function Chat() {
     }
   }
 
+  function detener() {
+    abortar.current?.abort();
+    setPendiente(false);
+    const ultimo = actual.current.at(-1);
+    if (ultimo?.rol === "usuario") {
+      setError({ mensaje: "Detuviste la consulta. Puedes reintentarla.", pregunta: ultimo.texto });
+    }
+  }
+
   function nuevaConversacion() {
     abortar.current?.abort();
     setPendiente(false);
@@ -125,7 +153,7 @@ export default function Chat() {
     setMensajes([]);
     setError(null);
     setRespuestaNueva("");
-    areaRef.current?.focus();
+    devolverFoco();
   }
 
   // Una sola región viva fuera del hilo: así cada cambio se anuncia una vez
@@ -139,41 +167,15 @@ export default function Chat() {
 
   return (
     <div className={styles.app}>
-      <header className={styles.encabezado}>
-        <div className={styles.encabezadoInterno}>
-          <h1 className={styles.titulo}>
-            {/* Placa blanca: el logo conserva sus colores y su contraste sobre el azul del encabezado */}
-            <span className={styles.placa}>
-              <Image
-                src={LOGO.src}
-                alt="Politécnico Grancolombiano"
-                width={LOGO.ancho}
-                height={LOGO.alto}
-                className={styles.logo}
-                unoptimized
-                priority
-              />
-            </span>{" "}
-            {/* El espacio separa las palabras en el nombre accesible; en flex no ocupa lugar */}
-            <span className={styles.subtitulo}>Asistente de trabajos de grado</span>
-          </h1>
-          {mensajes.length > 0 && (
-            // Habilitado al esperar: así es la única forma de abandonar una consulta lenta
-            <button type="button" className={styles.nueva} onClick={nuevaConversacion}>
-              {/* En móvil se oculta "conversación" solo a la vista: el nombre accesible no cambia */}
-              Nueva <span className={styles.resto}>conversación</span>
-            </button>
-          )}
-        </div>
-      </header>
+      <Encabezado compacto={compacto} onNueva={mensajes.length > 0 ? nuevaConversacion : undefined} />
 
-      <main className={styles.principal}>
+      <main ref={principal} className={styles.principal}>
         <div className={styles.columna}>
           {mensajes.length === 0 && !pendiente && !error && <EstadoVacio onElegir={enviar} />}
           <p role="status" className="solo-lectores">
             {anuncio}
           </p>
-          <div ref={hilo} aria-label="Conversación" className={styles.hilo}>
+          <div ref={hilo} role="region" aria-label="Conversación" tabIndex={-1} className={styles.hilo}>
             {mensajes.map((m) => (
               <Mensaje key={m.id} mensaje={m} />
             ))}
@@ -182,12 +184,14 @@ export default function Chat() {
               <ErrorMensaje mensaje={error.mensaje} onReintentar={() => enviar(error.pregunta, true)} />
             )}
           </div>
-          <div ref={fin} />
         </div>
       </main>
 
       <footer className={styles.pie}>
-        <CajaPregunta onEnviar={enviar} deshabilitada={pendiente} areaRef={areaRef} />
+        <CajaPregunta onEnviar={enviar} onDetener={detener} deshabilitada={pendiente} areaRef={areaRef} />
+        <p className={styles.creditos}>
+          <Link href="/creditos">Créditos</Link>
+        </p>
       </footer>
     </div>
   );
