@@ -148,10 +148,10 @@ describe("Chat", () => {
   });
 
   describe("desplazamiento", () => {
-    it("no desplaza nada en el estado vacío", () => {
+    it("en el estado vacío solo lo deja arriba", () => {
       const espia = vi.spyOn(Element.prototype, "scrollTo");
       render(<Chat />);
-      expect(espia).not.toHaveBeenCalled();
+      expect(espia.mock.calls.every(([o]) => (o as ScrollToOptions).top === 0)).toBe(true);
       espia.mockRestore();
     });
 

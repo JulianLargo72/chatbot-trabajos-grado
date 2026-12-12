@@ -73,17 +73,18 @@ export default function Chat() {
     if (!contenedor) return;
     // El estado vacío empieza arriba, también tras "Nueva conversación"
     if (mensajes.length === 0 && !pendiente && !error) {
-      contenedor.scrollTop = 0;
+      contenedor.scrollTo({ top: 0 });
       return;
     }
-    const reducir = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     // Una respuesta nueva se lee desde su primera línea; la carga y el error, al final.
     // Se desplaza solo `main`: scrollIntoView movería también la página.
     const alInicio = mensajes.at(-1)?.rol === "asistente" && !pendiente && !error;
     const ultimo = hilo.current?.lastElementChild;
     // offsetTop ignora la animación de entrada del mensaje (translateY); main es su offsetParent
     const top = alInicio && ultimo instanceof HTMLElement ? ultimo.offsetTop : contenedor.scrollHeight;
-    contenedor.scrollTo({ top, behavior: reducir ? "auto" : "smooth" });
+    // Sin animación: un desplazamiento suave en curso no se cancela y deja a main fuera de lugar si la
+    // conversación cambia antes de que termine (por ejemplo, al pulsar "Nueva conversación")
+    contenedor.scrollTo({ top });
   }, [mensajes, pendiente, error]);
 
   // En pantallas táctiles el teclado se cierra al enviar: el foco pasa a la conversación

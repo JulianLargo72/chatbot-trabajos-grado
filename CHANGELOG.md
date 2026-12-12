@@ -12,6 +12,9 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
   `scrollTo` sobre `main` en lugar de `scrollIntoView`, que movía también la página.
 - La respuesta nueva se alinea con el borde superior usando `offsetTop`: la animación de entrada del
   mensaje (`translateY`) hacía que quedara 6 px por encima.
+- El desplazamiento de `main` es instantáneo. Un desplazamiento suave en curso no se cancela y,
+  si el estudiante pulsaba "Nueva conversación" justo después de una respuesta, dejaba el estado
+  vacío desplazado (reproducido en Linux con Playwright).
 - En pantallas táctiles el teclado se cierra al enviar. El foco pasa a `main` en lugar de quedar en el `body`.
 - Con el teclado abierto en Safari (iOS) la caja de escritura ya no queda tapada: `useAltoVisible`
   fija `--alto-visible` con `visualViewport`. El `viewport` declara `interactiveWidget: "resizes-content"`
