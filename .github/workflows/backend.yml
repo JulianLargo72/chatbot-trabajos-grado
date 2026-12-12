@@ -26,6 +26,11 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Instalar dependencias
         run: pip install -e ".[dev]"
+      - name: Permisos de la caché de NLTK
+        # NLTK rechaza cargar datos de un directorio escribible por otros usuarios
+        run: |
+          cache=$(python -c "import os, llama_index.core as m; print(os.path.join(os.path.dirname(m.__file__), '_static', 'nltk_cache'))")
+          chmod -R go-w "$cache"
       - name: Ruff (lint)
         run: ruff check .
       - name: Ruff (formato)
