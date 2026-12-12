@@ -78,3 +78,20 @@ test("Nueva conversación vuelve a mostrar el estado vacío desde arriba", async
   const m = await medirDiseno(page);
   expect(m.scrollMain).toBe(0);
 });
+
+test("el botón del encabezado separa Nueva de conversación", async ({ page }) => {
+  const ancho = page.viewportSize()?.width ?? 0;
+  test.skip(ancho <= 480, "En pantallas estrechas solo se ve la primera palabra");
+  await simularApi(page, ["larga"]);
+  await abrir(page);
+  await preguntar(page, fixture("larga").pregunta);
+  await esperarRespuesta(page, "larga");
+  const boton = page.getByRole("button", { name: "Nueva conversación" });
+  const separacion = await boton.evaluate((el) => {
+    const texto = document.createRange();
+    texto.selectNodeContents(el.firstChild!);
+    const resto = el.querySelector("span")!.getBoundingClientRect();
+    return resto.left - texto.getBoundingClientRect().right;
+  });
+  expect(separacion).toBeGreaterThanOrEqual(3);
+});

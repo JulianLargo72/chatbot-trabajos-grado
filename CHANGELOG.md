@@ -18,6 +18,8 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 - `npm run test:e2e:prod`: prueba de humo de Playwright contra la aplicación publicada.
 
 ### Corregido (celular)
+- El botón del encabezado se leía "Nuevaconversación" en escritorio: en un contenedor flex se descarta el
+  espacio entre el texto y el `span`. Se repone con `gap` y una prueba E2E mide la separación.
 - La página ya no se desplaza como documento: solo `main` hace scroll (`html` y `body` sin overflow,
   `main` posicionado y con `overscroll-behavior: contain`). Antes la región viva, posicionada de
   forma absoluta sin ancestro, estiraba el documento (849 px en 568 px en el iPhone SE).
