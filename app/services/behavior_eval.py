@@ -72,6 +72,7 @@ def evaluar_comportamiento(
         if progreso:
             progreso(n, len(preguntas), p.id)
         esperado = TIPO_ESPERADO[p.categoria]
+        tipo: str
         try:
             r = servicio.responder(p.pregunta)
             tipo, texto, ms = r.tipo, r.respuesta, r.ms

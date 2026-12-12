@@ -22,7 +22,9 @@ from app.core.config import Settings
 def crear_config_generacion(settings: Settings) -> types.GenerateContentConfig:
     """Parámetros de generación que se envían a Gemini en cada llamada."""
     thinking = (
-        types.ThinkingConfig(thinking_level=settings.llm_thinking_level.upper())
+        types.ThinkingConfig(
+            thinking_level=types.ThinkingLevel(settings.llm_thinking_level.upper())
+        )
         if settings.llm_thinking_level
         else None
     )

@@ -141,6 +141,7 @@ class ChatService:
             # Sin contexto no hay respuesta sustentada posible (protección anti-alucinación).
             tipo = "sin_informacion"
 
+        fuentes: list[FuenteUsada]
         if tipo == "sin_informacion":
             texto, fuentes = prompts.MENSAJE_SIN_INFORMACION, []
         elif tipo == "fuera_de_dominio":
