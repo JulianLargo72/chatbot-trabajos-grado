@@ -4,4 +4,6 @@
 !README.md
 !app/
 !data/corpus/
+# Los PDF no se hornean en la imagen: en Render llegan como archivos secretos
+data/corpus/*.pdf
 **/__pycache__

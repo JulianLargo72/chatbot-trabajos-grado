@@ -260,8 +260,9 @@ Variables de entorno (se cargan en el panel de Render, no en el repositorio):
 | `PORT` | Lo define Render; en local el valor por defecto es 8000 |
 
 El resto de parámetros de la tabla de configuración también se pueden fijar como variables de entorno.
-Los PDF de `data/corpus/` no se versionan (`.gitignore`), así que la imagen que construye Render
-desde Git no los incluye hasta que se agreguen al repositorio.
+Los PDF de `data/corpus/` no se versionan (`.gitignore`) ni entran en la imagen (`.dockerignore`). En Render se
+cargan en *Environment → Secret Files* con el mismo nombre que tienen en `documentos.json`; Render los deja en
+`/etc/secrets/` y el comando de arranque los copia a `data/corpus/` antes de indexar.
 
 Limitaciones del plan gratuito: el servicio se duerme tras 15 minutos sin tráfico y tarda cerca de un
 minuto en despertar (incluye la reindexación); tiene 512 MB de memoria (en local el contenedor usó unos
@@ -271,8 +272,10 @@ Prueba local con Docker:
 
 ```powershell
 docker build -t chatbot-backend .
-docker run --rm -p 8000:8000 --env-file .env chatbot-backend
+docker run --rm -p 8000:8000 --env-file .env -v "${PWD}/data/corpus:/etc/secrets:ro" chatbot-backend
 ```
+
+El volumen reproduce los archivos secretos de Render; sin él la imagen arranca sin índice.
 
 ## Seguridad
 
