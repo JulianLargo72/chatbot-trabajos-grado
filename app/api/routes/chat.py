@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import obtener_servicio_chat
+from app.api.deps import limitar_consultas, obtener_servicio_chat
 from app.schemas.chat import ChatRequest, ChatResponse, Fuente
 from app.services.chat import ChatService, CuotaAgotadaError, ServicioNoDisponibleError
 
@@ -19,9 +19,11 @@ REINTENTAR_DESPUES_S = 60
 @router.post(
     "/chat",
     response_model=ChatResponse,
+    dependencies=[Depends(limitar_consultas)],
     summary="Responde una pregunta con base en los documentos oficiales",
     responses={
         422: {"description": "Pregunta vacía o demasiado larga"},
+        429: {"description": "Demasiadas consultas desde la misma IP (ver Retry-After)"},
         503: {"description": "Gemini o el índice no están disponibles (reintentar)"},
     },
 )
