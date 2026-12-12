@@ -4,6 +4,12 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Documentación
+- README reescrito (de 300 a unas 120 líneas): qué es, captura, resultados, arquitectura (Mermaid),
+  ejecución local, calidad, despliegue y estructura. El detalle por historia se movió a `docs/`
+  (`ingesta-e-indice.md`, `evaluacion.md`, `api.md`, `decisiones.md`, `despliegue.md`) sin perder contenido.
+- Insignias de Backend, Frontend, Verificación del despliegue y versión.
+
 ### Calidad del código
 - Funciones del backend en español: `crear_app`, `obtener_configuracion`, `crear_llm`,
   `crear_modelo_embeddings`, `crear_divisor`, `crear_config_generacion`, `configurar_logging` y
