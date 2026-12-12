@@ -10,7 +10,7 @@ export function fixture(nombre: Fixture): Respuesta {
   return JSON.parse(readFileSync(path.join(__dirname, "fixtures", `${nombre}.json`), "utf-8"));
 }
 
-type Paso = Fixture | "caida";
+type Paso = Fixture | "caida" | "lenta";
 
 /** Simula el backend: cada consulta consume un paso; sin pasos, devuelve `respondida`. */
 export async function simularApi(page: Page, pasos: Paso[] = []) {
@@ -22,6 +22,10 @@ export async function simularApi(page: Page, pasos: Paso[] = []) {
     const paso = pasos[estado.consultas] ?? "respondida";
     estado.consultas += 1;
     if (paso === "caida") return ruta.abort("failed");
+    if (paso === "lenta") {
+      await new Promise((r) => setTimeout(r, 4_000));
+      return ruta.fulfill({ json: fixture("respondida").respuesta }).catch(() => {});
+    }
     return ruta.fulfill({ json: fixture(paso).respuesta });
   });
   return estado;

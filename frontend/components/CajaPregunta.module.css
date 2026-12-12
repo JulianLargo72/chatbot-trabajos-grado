@@ -64,14 +64,24 @@
   transition: background-color 150ms var(--ease-salida);
 }
 
-.boton:hover:not(:disabled, [aria-disabled="true"]) {
+.boton:hover:not(:disabled, [data-detener]) {
   background: var(--azul-principal-hover);
 }
 
-.boton:disabled,
-.boton[aria-disabled="true"] {
+.boton:disabled {
   background: #6b7f92;
   cursor: not-allowed;
+}
+
+/* Detener: botón de contorno, para que no se confunda con Enviar */
+.boton[data-detener] {
+  background: var(--superficie);
+  color: var(--azul-principal);
+  border: 1px solid var(--azul-principal);
+}
+
+.boton[data-detener]:hover {
+  background: var(--nota-fondo);
 }
 
 .pie {
@@ -106,8 +116,8 @@
   color: var(--texto-suave);
 }
 
-@media (max-width: 600px) {
-  /* En celular no hay Shift+Enter útil */
+@media (pointer: coarse) {
+  /* En pantallas táctiles Enter hace salto de línea: la ayuda del teclado no aplica */
   .ayuda {
     display: none;
   }

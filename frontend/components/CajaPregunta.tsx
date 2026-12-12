@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { esTactil } from "@/lib/tactil";
 import styles from "./CajaPregunta.module.css";
 
 const MIN = 3;
@@ -9,18 +10,29 @@ const MOSTRAR_CONTADOR_DESDE = 900;
 
 type Props = {
   onEnviar: (pregunta: string) => void;
+  onDetener: () => void;
   deshabilitada: boolean;
   // Permite al padre devolver el foco a la caja tras enviar, reintentar o elegir un ejemplo
   areaRef?: RefObject<HTMLTextAreaElement | null>;
 };
 
-export default function CajaPregunta({ onEnviar, deshabilitada, areaRef: externa }: Props) {
+export default function CajaPregunta({ onEnviar, onDetener, deshabilitada, areaRef: externa }: Props) {
   const [texto, setTexto] = useState("");
   const [aviso, setAviso] = useState("");
   const interna = useRef<HTMLTextAreaElement>(null);
   const areaRef = externa ?? interna;
 
-  const largo = texto.trim().length;
+  // El textarea no es controlado: si el estudiante escribe antes de que React hidrate, React no
+  // le borra el texto. El estado solo lo refleja (validación y contador).
+  useEffect(() => {
+    const previo = areaRef.current?.value ?? "";
+    if (previo) {
+      setTexto(previo);
+      ajustarAltura();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar
+  }, []);
+
   const excedido = texto.length > MAX;
   const mensaje = excedido ? `La pregunta no puede pasar de ${MAX} caracteres.` : aviso;
 
@@ -33,11 +45,14 @@ export default function CajaPregunta({ onEnviar, deshabilitada, areaRef: externa
 
   function enviar() {
     if (deshabilitada || excedido) return;
-    if (largo < MIN) {
+    // El valor del DOM es la fuente de verdad: el navegador puede restaurarlo sin pasar por React
+    const valor = (areaRef.current?.value ?? texto).trim();
+    if (valor.length < MIN) {
       setAviso(`Escribe al menos ${MIN} caracteres para enviar tu pregunta.`);
       return;
     }
-    onEnviar(texto.trim());
+    onEnviar(valor);
+    if (areaRef.current) areaRef.current.value = "";
     setTexto("");
     setAviso("");
     // El textarea ya vacío vuelve a su altura mínima en el siguiente pintado
@@ -45,8 +60,9 @@ export default function CajaPregunta({ onEnviar, deshabilitada, areaRef: externa
   }
 
   function alPulsarTecla(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    // isComposing evita enviar al confirmar una tilde o un teclado con IME
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+    // isComposing evita enviar al confirmar una tilde o un teclado con IME. En pantallas táctiles
+    // Enter hace salto de línea y se envía con el botón.
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !esTactil()) {
       e.preventDefault();
       enviar();
     }
@@ -69,7 +85,6 @@ export default function CajaPregunta({ onEnviar, deshabilitada, areaRef: externa
           ref={areaRef}
           className={styles.area}
           rows={1}
-          value={texto}
           readOnly={deshabilitada}
           placeholder="Escribe tu pregunta"
           aria-describedby={mensaje ? "pregunta-mensaje" : undefined}
@@ -81,14 +96,15 @@ export default function CajaPregunta({ onEnviar, deshabilitada, areaRef: externa
           }}
           onKeyDown={alPulsarTecla}
         />
-        {/* aria-disabled (no disabled) al esperar: el botón no pierde el foco; enviar() ya bloquea */}
+        {/* Un solo botón: al esperar pasa a Detener sin perder el foco */}
         <button
-          type="submit"
+          type={deshabilitada ? "button" : "submit"}
           className={styles.boton}
-          disabled={excedido}
-          aria-disabled={deshabilitada || undefined}
+          data-detener={deshabilitada || undefined}
+          disabled={excedido && !deshabilitada}
+          onClick={deshabilitada ? onDetener : undefined}
         >
-          Enviar
+          {deshabilitada ? "Detener" : "Enviar"}
         </button>
       </div>
       <div className={styles.pie}>

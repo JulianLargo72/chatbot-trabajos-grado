@@ -11,11 +11,10 @@ describe("EstadoVacio", () => {
     );
   });
 
-  it("atribuye el logo con su licencia y abre la fuente en otra pestaña", () => {
+  it("no lleva la atribución del logo: vive en la página de créditos", () => {
     render(<EstadoVacio onElegir={() => {}} />);
-    const enlace = screen.getByRole("link", { name: /CC BY-SA 4.0, vía Wikimedia Commons/ });
-    expect(enlace).toHaveAttribute("href", expect.stringContaining("commons.wikimedia.org"));
-    expect(enlace).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByText(/CC BY-SA/)).not.toBeInTheDocument();
   });
 
   it("ofrece tres preguntas de ejemplo que se envían al pulsarlas", async () => {

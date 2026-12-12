@@ -1,77 +1,8 @@
 .app {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-}
-
-.encabezado {
-  flex-shrink: 0;
-  background: var(--azul-principal);
-  color: #fff;
-  border-bottom: 3px solid var(--cian-decorativo);
-}
-
-.encabezadoInterno {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  max-width: calc(var(--columna) + 2rem);
-  margin: 0 auto;
-  padding: 0.75rem 1rem;
-}
-
-.titulo {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  min-width: 0;
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.placa {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  padding: 0.3125rem 0.625rem;
-  background: var(--superficie);
-  border-radius: 0.5rem;
-}
-
-.logo {
-  display: block;
-  width: auto;
-  height: 2.25rem;
-}
-
-.subtitulo {
-  font-weight: 600;
-}
-
-.nueva {
-  flex-shrink: 0;
-  min-height: 2.5rem;
-  padding: 0 0.875rem;
-  font: inherit;
-  font-size: 0.875rem;
-  color: #fff;
-  background: transparent;
-  border: 1px solid rgb(255 255 255 / 0.6);
-  border-radius: 0.5rem;
-  cursor: pointer;
-  transition: background-color 150ms var(--ease-salida);
-}
-
-.nueva:hover {
-  background: var(--azul-principal-hover);
-  border-color: #fff;
-}
-
-.nueva:focus-visible {
-  outline-color: #fff;
+  /* --alto-visible la fija useAltoVisible: Safari en iOS no reduce dvh al abrir el teclado */
+  height: var(--alto-visible, 100dvh);
 }
 
 .principal {
@@ -81,7 +12,12 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* Contiene lo posicionado (la región viva) y evita que el rebote arrastre la página */
+  position: relative;
+  overscroll-behavior: contain;
 }
+
+
 
 .columna {
   max-width: calc(var(--columna) + 2rem);
@@ -95,47 +31,30 @@
   gap: 0.875rem;
 }
 
+/* Recibe el foco al enviar en pantallas táctiles (cierra el teclado); no es un control */
+.hilo:focus {
+  outline: none;
+}
+
 .pie {
   flex-shrink: 0;
-  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  padding: 0.75rem max(1rem, env(safe-area-inset-right)) calc(0.5rem + env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
   background: var(--fondo);
   border-top: 1px solid var(--borde);
 }
 
-/* En pantallas estrechas el nombre se apila en dos niveles y el botón se compacta */
-@media (max-width: 480px) {
-  .encabezadoInterno {
-    gap: 0.75rem;
-  }
+.creditos {
+  max-width: var(--columna);
+  margin: 0 auto;
+  font-size: 0.75rem;
+  text-align: right;
+}
 
-  .titulo {
-    gap: 0.625rem;
-  }
-
-  .placa {
-    padding: 0.25rem 0.5rem;
-  }
-
-  .logo {
-    height: 1.75rem;
-  }
-
-  .subtitulo {
-    font-size: 0.875rem;
-    line-height: 1.25;
-  }
-
-  .nueva {
-    padding: 0 0.625rem;
-    font-size: 0.8125rem;
-  }
-
-  .resto {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.creditos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding-inline: 0.25rem;
+  color: var(--texto-suave);
 }
