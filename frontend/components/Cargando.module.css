@@ -1,0 +1,54 @@
+.fila {
+  display: flex;
+}
+
+.burbuja {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: min(100%, 44rem);
+  padding: 0.75rem 1rem;
+  color: var(--texto-suave);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 0.875rem;
+  border-bottom-left-radius: 0.25rem;
+}
+
+.aviso {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--texto);
+}
+
+.puntos {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding-top: 0.65rem;
+}
+
+.puntos span {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--azul-enlace);
+  animation: pulso 1.2s var(--ease-salida) infinite;
+}
+
+.puntos span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.puntos span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes pulso {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}

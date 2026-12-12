@@ -2,6 +2,13 @@
 
 Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
+## [Sin publicar]
+
+### Cambiado
+- System Prompt v1.3: la identidad del asistente cubre a los estudiantes de todos los programas
+  del Politécnico Grancolombiano y no solo a una facultad. Las reglas 1 a 6 no cambian.
+  Antes de publicar se repite `eval-chat` (categorías B y C).
+
 ## [0.3.1] – 2026-12-09 · Corpus revisado
 
 ### Cambiado
