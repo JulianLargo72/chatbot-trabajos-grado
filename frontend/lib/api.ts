@@ -1,4 +1,4 @@
-import type { RespuestaChat } from "./tipos";
+import type { RespuestaChat, TipoRespuesta } from "./tipos";
 
 const configurada = process.env.NEXT_PUBLIC_API_URL;
 const enProduccion = process.env.NODE_ENV === "production";
@@ -24,12 +24,37 @@ const MENSAJES: Record<TipoError, string> = {
   tiempo: "El asistente tardó demasiado en responder. Intenta de nuevo.",
 };
 
-// El mensaje ya está redactado para el estudiante: la interfaz solo lo muestra
+/** El mensaje ya está redactado para el estudiante: la interfaz solo lo muestra. */
 export class ErrorApi extends Error {
   constructor(public readonly tipo: TipoError) {
     super(MENSAJES[tipo]);
     this.name = "ErrorApi";
   }
+}
+
+const TIPOS: readonly TipoRespuesta[] = ["respondida", "sin_informacion", "fuera_de_dominio"];
+
+function esFuente(dato: unknown): boolean {
+  if (typeof dato !== "object" || dato === null) return false;
+  const f = dato as Record<string, unknown>;
+  return (
+    typeof f.documento === "string" &&
+    typeof f.nombre === "string" &&
+    typeof f.pagina === "string" &&
+    typeof f.puntaje === "number"
+  );
+}
+
+/** Confirma la forma de la respuesta del servidor antes de mostrarla: no se confía en el JSON a ciegas. */
+export function esRespuestaChat(dato: unknown): dato is RespuestaChat {
+  if (typeof dato !== "object" || dato === null) return false;
+  const r = dato as Record<string, unknown>;
+  return (
+    typeof r.respuesta === "string" &&
+    TIPOS.includes(r.tipo as TipoRespuesta) &&
+    Array.isArray(r.fuentes) &&
+    r.fuentes.every(esFuente)
+  );
 }
 
 function tipoPorEstado(res: Response): TipoError {
@@ -40,7 +65,7 @@ function tipoPorEstado(res: Response): TipoError {
   return "interno";
 }
 
-// `cancelar` es la cancelación voluntaria del usuario (distinta del tiempo agotado)
+/** `cancelar` es la cancelación voluntaria del usuario, distinta del tiempo agotado. */
 export async function enviarPregunta(pregunta: string, cancelar?: AbortSignal): Promise<RespuestaChat> {
   const control = new AbortController();
   let agotado = false;
@@ -60,11 +85,9 @@ export async function enviarPregunta(pregunta: string, cancelar?: AbortSignal): 
       signal: control.signal,
     });
     if (!res.ok) throw new ErrorApi(tipoPorEstado(res));
-    try {
-      return (await res.json()) as RespuestaChat;
-    } catch {
-      throw new ErrorApi("interno");
-    }
+    const dato: unknown = await res.json().catch(() => null);
+    if (!esRespuestaChat(dato)) throw new ErrorApi("interno");
+    return dato;
   } catch (e) {
     if (e instanceof ErrorApi) throw e;
     if (cancelar?.aborted) throw new DOMException("Cancelada", "AbortError");
@@ -75,12 +98,11 @@ export async function enviarPregunta(pregunta: string, cancelar?: AbortSignal): 
   }
 }
 
-// Despierta el servicio gratuito (se duerme sin uso). Si falla no se avisa: el error
-// real, si lo hay, aparecerá al preguntar.
+/** Despierta el servicio gratuito (se duerme sin uso). Si falla no avisa: el error real saldrá al preguntar. */
 export async function despertarBackend(): Promise<void> {
   try {
     await fetch(`${API_URL}/health`);
   } catch {
-    // Silencioso a propósito
+    // Sin aviso: ver el docstring
   }
 }

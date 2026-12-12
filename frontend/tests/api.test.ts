@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { API_URL, ErrorApi, despertarBackend, enviarPregunta } from "@/lib/api";
+import { API_URL, ErrorApi, despertarBackend, enviarPregunta, esRespuestaChat } from "@/lib/api";
 import type { RespuestaChat } from "@/lib/tipos";
 
 const ok: RespuestaChat = {
@@ -54,7 +54,9 @@ describe("enviarPregunta", () => {
     fetchSimulado.mockResolvedValue(respuesta(503, { detail: "x" }));
     const e = await falla();
     expect(e.tipo).toBe("no_disponible");
-    expect(e.message).toBe("El asistente no está disponible en este momento. Intenta de nuevo en unos minutos.");
+    expect(e.message).toBe(
+      "El asistente no está disponible en este momento. Intenta de nuevo en unos minutos.",
+    );
   });
 
   it.each([500, 502, 504])("%i es error interno", async (estado) => {
@@ -78,6 +80,18 @@ describe("enviarPregunta", () => {
 
   it("una respuesta 200 con cuerpo inválido es error interno", async () => {
     fetchSimulado.mockResolvedValue(new Response("no es json", { status: 200 }));
+    expect((await falla()).tipo).toBe("interno");
+  });
+
+  it.each([
+    ["sin fuentes", { respuesta: "x", tipo: "respondida" }],
+    ["con un tipo desconocido", { ...ok, tipo: "otra" }],
+    ["con la respuesta numérica", { ...ok, respuesta: 3 }],
+    ["con una fuente incompleta", { ...ok, fuentes: [{ documento: "a.pdf" }] }],
+    ["que es null", null],
+    ["que es una lista", []],
+  ])("una respuesta 200 %s es error interno", async (_caso, cuerpo) => {
+    fetchSimulado.mockResolvedValue(respuesta(200, cuerpo));
     expect((await falla()).tipo).toBe("interno");
   });
 
@@ -181,5 +195,20 @@ describe("despertarBackend", () => {
   it("nunca lanza error aunque falle", async () => {
     fetchSimulado.mockRejectedValue(new TypeError("Failed to fetch"));
     await expect(despertarBackend()).resolves.toBeUndefined();
+  });
+});
+
+describe("esRespuestaChat", () => {
+  it("acepta cada tipo de respuesta válido, con y sin fuentes", () => {
+    expect(esRespuestaChat(ok)).toBe(true);
+    expect(esRespuestaChat({ respuesta: "x", fuentes: [], tipo: "sin_informacion" })).toBe(true);
+    expect(esRespuestaChat({ respuesta: "x", fuentes: [], tipo: "fuera_de_dominio" })).toBe(true);
+  });
+
+  it("rechaza lo que no tiene la forma esperada", () => {
+    expect(esRespuestaChat(undefined)).toBe(false);
+    expect(esRespuestaChat("texto")).toBe(false);
+    expect(esRespuestaChat({ ...ok, fuentes: [null] })).toBe(false);
+    expect(esRespuestaChat({ ...ok, fuentes: [{ ...ok.fuentes[0], puntaje: "0.8" }] })).toBe(false);
   });
 });
