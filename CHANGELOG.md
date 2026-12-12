@@ -4,6 +4,31 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Corregido (celular)
+- La página ya no se desplaza como documento: solo `main` hace scroll (`html` y `body` sin overflow,
+  `main` posicionado y con `overscroll-behavior: contain`). Antes la región viva, posicionada de
+  forma absoluta sin ancestro, estiraba el documento (849 px en 568 px en el iPhone SE).
+- El estado vacío empieza arriba: ya no se desplaza cuando no hay mensajes, y el desplazamiento usa
+  `scrollTo` sobre `main` en lugar de `scrollIntoView`, que movía también la página.
+- La respuesta nueva se alinea con el borde superior usando `offsetTop`: la animación de entrada del
+  mensaje (`translateY`) hacía que quedara 6 px por encima.
+- En pantallas táctiles el teclado se cierra al enviar. El foco pasa a `main` en lugar de quedar en el `body`.
+- Con el teclado abierto en Safari (iOS) la caja de escritura ya no queda tapada: `useAltoVisible`
+  fija `--alto-visible` con `visualViewport`. El `viewport` declara `interactiveWidget: "resizes-content"`
+  y `viewportFit: "cover"`, y el encabezado se compacta con menos de 500 px de alto y respeta las
+  áreas seguras.
+- El texto escrito antes de que la página hidrate ya no se pierde: el `textarea` dejó de ser controlado.
+
+### Cambiado
+- En pantallas táctiles (`pointer: coarse`) Enter hace salto de línea y se envía con el botón; en
+  escritorio no cambia. La ayuda de teclado se oculta en esas pantallas.
+- El botón Enviar pasa a **Detener** mientras se espera la respuesta; al detener se ofrece
+  Reintentar. Antes la única salida era "Nueva conversación", que borra el historial.
+- La atribución del logo salió del estado vacío y vive en la página `/creditos`, enlazada con
+  "Créditos" en el pie. `frontend/public/ATRIBUCIONES.md` se mantiene.
+- El backend acepta por CORS las vistas previas de Vercel del proyecto (`CORS_ORIGIN_REGEX`, con un valor
+  por defecto limitado a este proyecto; vacío la desactiva).
+
 ### Agregado
 - Pruebas E2E con Playwright en `frontend/e2e/` y job `E2E (Playwright)` en `frontend.yml`. Cubren
   7 dispositivos (escritorio, iPad Mini, iPhone SE, iPhone 15, Pixel 7, Galaxy S8 y celular

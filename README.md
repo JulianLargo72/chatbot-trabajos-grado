@@ -266,6 +266,7 @@ Variables de entorno (se cargan en el panel de Render, no en el repositorio):
 | `GOOGLE_API_KEY` | Clave de Gemini (obligatoria) |
 | `ADMIN_API_KEY` | Protege `POST /api/admin/ingest`; sin ella el endpoint queda deshabilitado |
 | `CORS_ORIGINS` | Orígenes permitidos del frontend, separados por comas (sin `*`) |
+| `CORS_ORIGIN_REGEX` | Vistas previas de Vercel permitidas; por defecto solo las de este proyecto. Vacío la desactiva |
 | `PORT` | Lo define Render; en local el valor por defecto es 8000 |
 
 El resto de parámetros de la tabla de configuración también se pueden fijar como variables de entorno.
