@@ -16,7 +16,9 @@ test("una pregunta se responde con su fuente", async ({ page }) => {
   await abrir(page);
   await preguntar(page, fixture("respondida").pregunta);
   await esperarRespuesta(page, "respondida");
-  await expect(page.getByLabel("Fuentes", { exact: true })).toContainText("Formato de proyecto de grado · p. 1");
+  await expect(page.getByLabel("Fuentes", { exact: true })).toContainText(
+    "Formato de proyecto de grado · p. 1",
+  );
 });
 
 test("una pregunta fuera del tema se responde sin fuentes", async ({ page }) => {
@@ -85,7 +87,10 @@ test("Detener cancela la consulta y permite reintentarla", async ({ page }) => {
   await esperarRespuesta(page, "respondida");
 });
 
-test("en pantallas táctiles Enter hace salto de línea y enviar cierra el teclado", async ({ page, hasTouch }) => {
+test("en pantallas táctiles Enter hace salto de línea y enviar cierra el teclado", async ({
+  page,
+  hasTouch,
+}) => {
   test.skip(!hasTouch, "Solo aplica a pantallas táctiles");
   const api = await simularApi(page, ["respondida"]);
   await abrir(page);

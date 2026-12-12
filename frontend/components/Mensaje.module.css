@@ -17,7 +17,7 @@
 
 .usuario {
   max-width: min(88%, 36rem);
-  background: #e6effd;
+  background: var(--burbuja-usuario);
   color: var(--azul-principal);
   border-bottom-right-radius: 0.25rem;
 }
@@ -72,7 +72,7 @@
   padding: 0.75rem 1rem;
   background: var(--nota-fondo);
   color: var(--texto);
-  border: 1px dashed #8a97a5;
+  border: 1px dashed var(--borde-punteado);
   border-radius: 0.875rem;
   border-bottom-left-radius: 0.25rem;
   overflow-wrap: anywhere;

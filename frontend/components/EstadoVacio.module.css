@@ -42,10 +42,12 @@
   border: 1px solid var(--borde);
   border-radius: 0.5rem;
   cursor: pointer;
-  transition: border-color 150ms var(--ease-salida), background-color 150ms var(--ease-salida);
+  transition:
+    border-color 150ms var(--ease-salida),
+    background-color 150ms var(--ease-salida);
 }
 
 .ejemplo:hover {
   border-color: var(--azul-principal);
-  background: #f6f9fc;
+  background: var(--superficie-suave);
 }

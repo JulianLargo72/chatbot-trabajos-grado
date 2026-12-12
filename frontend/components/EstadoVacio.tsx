@@ -14,8 +14,8 @@ export default function EstadoVacio({ onElegir }: { onElegir: (pregunta: string)
       </h2>
       <p className={styles.texto}>
         Responde con lo que dicen los formatos oficiales de anteproyecto y de proyecto de grado del
-        Politécnico Grancolombiano, que son la base de los trabajos de grado de todos los programas
-        de la institución, e indica de qué documento y página sale cada respuesta.
+        Politécnico Grancolombiano, que son la base de los trabajos de grado de todos los programas de la
+        institución, e indica de qué documento y página sale cada respuesta.
       </p>
       <p className={styles.sugerencia}>Prueba con una de estas preguntas:</p>
       <ul className={styles.lista}>

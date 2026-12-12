@@ -25,8 +25,7 @@ export default function Mensaje({ mensaje }: { mensaje: MensajeChat }) {
         components={{
           a: ({ href, children }) => (
             <a href={href} target="_blank" rel="noopener noreferrer">
-              {children}{" "}
-              <span className="solo-lectores">(se abre en otra pestaña)</span>
+              {children} <span className="solo-lectores">(se abre en otra pestaña)</span>
             </a>
           ),
         }}

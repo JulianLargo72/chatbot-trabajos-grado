@@ -24,9 +24,8 @@ const nuevoId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 export default function Chat() {
   const [mensajes, setMensajes] = useState<MensajeChat[]>([]);
   const [pendiente, setPendiente] = useState(false);
-  // El error vive solo en memoria: no se guarda en la sesión para no romper el historial al recargar
   const [error, setError] = useState<{ mensaje: string; pregunta: string } | null>(null);
-  // La ref evita perder mensajes cuando la respuesta llega después de otro render
+  // Espejo de `mensajes` para que una respuesta tardía parta de la lista vigente, no de una vieja
   const actual = useRef<MensajeChat[]>([]);
   const principal = useRef<HTMLElement>(null);
   const hilo = useRef<HTMLDivElement>(null);
@@ -34,7 +33,6 @@ export default function Chat() {
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const [lento, setLento] = useState(false);
   const { compacto } = useAltoVisible();
-  // Texto de la última respuesta recién llegada; al restaurar la sesión no se anuncia el historial
   const [respuestaNueva, setRespuestaNueva] = useState("");
 
   // El historial se lee tras montar: en el servidor no hay sessionStorage
@@ -43,17 +41,14 @@ export default function Chat() {
     actual.current = guardado;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza con sessionStorage, solo disponible en el navegador
     setMensajes(guardado);
-    // Si se recargó con una pregunta sin respuesta, no queda colgando: se ofrece reintentarla
     const ultimo = guardado.at(-1);
     if (ultimo?.rol === "usuario") {
       setError({ mensaje: "Tu última pregunta no alcanzó a responderse.", pregunta: ultimo.texto });
     }
   }, []);
 
-  // Al salir de la pantalla se cancela la consulta en curso
   useEffect(() => () => abortar.current?.abort(), []);
 
-  // Despierta el servicio gratuito sin bloquear la interfaz
   useEffect(() => {
     void despertarBackend();
   }, []);
@@ -71,23 +66,20 @@ export default function Chat() {
   useEffect(() => {
     const contenedor = principal.current;
     if (!contenedor) return;
-    // El estado vacío empieza arriba, también tras "Nueva conversación"
     if (mensajes.length === 0 && !pendiente && !error) {
       contenedor.scrollTo({ top: 0 });
       return;
     }
-    // Una respuesta nueva se lee desde su primera línea; la carga y el error, al final.
-    // Se desplaza solo `main`: scrollIntoView movería también la página.
+    // Se desplaza solo `main` (scrollIntoView movería también la página), sin animación (un
+    // desplazamiento suave en curso no se cancela y deja `main` fuera de lugar) y con offsetTop, que
+    // ignora el translateY de la animación de entrada del mensaje.
     const alInicio = mensajes.at(-1)?.rol === "asistente" && !pendiente && !error;
     const ultimo = hilo.current?.lastElementChild;
-    // offsetTop ignora la animación de entrada del mensaje (translateY); main es su offsetParent
     const top = alInicio && ultimo instanceof HTMLElement ? ultimo.offsetTop : contenedor.scrollHeight;
-    // Sin animación: un desplazamiento suave en curso no se cancela y deja a main fuera de lugar si la
-    // conversación cambia antes de que termine (por ejemplo, al pulsar "Nueva conversación")
     contenedor.scrollTo({ top });
   }, [mensajes, pendiente, error]);
 
-  // En pantallas táctiles el teclado se cierra al enviar: el foco pasa a la conversación
+  // En pantallas táctiles el foco sale de la caja para cerrar el teclado
   function devolverFoco() {
     if (esTactil()) {
       areaRef.current?.blur();
@@ -106,10 +98,8 @@ export default function Chat() {
   async function enviar(pregunta: string, reintento = false) {
     setError(null);
     setRespuestaNueva("");
-    // Elegir un ejemplo, pulsar Enviar o Reintentar no deben dejar el foco en el body
     devolverFoco();
-    // Al reintentar la pregunta ya está en el historial: no se duplica. Si se envía otra, una
-    // pregunta anterior sin respuesta (último mensaje del usuario) se descarta para no dejarla colgando.
+    // Al reintentar la pregunta ya está en el historial; si se envía otra, la anterior sin respuesta se descarta
     if (!reintento) {
       const previos = actual.current;
       const base = previos.at(-1)?.rol === "usuario" ? previos.slice(0, -1) : previos;
@@ -127,12 +117,11 @@ export default function Chat() {
       ]);
       setRespuestaNueva(r.respuesta);
     } catch (e) {
-      // Cancelada a propósito (nueva conversación o salida): no es un error para el estudiante
       if (control.signal.aborted) return;
       const mensaje = e instanceof ErrorApi ? e.message : new ErrorApi("interno").message;
       setError({ mensaje, pregunta });
     } finally {
-      // Una consulta cancelada no debe apagar el indicador de otra posterior
+      // Una consulta cancelada no debe apagar el indicador de la siguiente
       if (abortar.current === control) setPendiente(false);
     }
   }

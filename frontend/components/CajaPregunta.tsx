@@ -12,7 +12,6 @@ type Props = {
   onEnviar: (pregunta: string) => void;
   onDetener: () => void;
   deshabilitada: boolean;
-  // Permite al padre devolver el foco a la caja tras enviar, reintentar o elegir un ejemplo
   areaRef?: RefObject<HTMLTextAreaElement | null>;
 };
 
@@ -55,7 +54,6 @@ export default function CajaPregunta({ onEnviar, onDetener, deshabilitada, areaR
     if (areaRef.current) areaRef.current.value = "";
     setTexto("");
     setAviso("");
-    // El textarea ya vacío vuelve a su altura mínima en el siguiente pintado
     requestAnimationFrame(ajustarAltura);
   }
 
@@ -77,7 +75,7 @@ export default function CajaPregunta({ onEnviar, onDetener, deshabilitada, areaR
       }}
     >
       <div className={styles.campo}>
-        <label htmlFor="pregunta" className={styles.etiqueta}>
+        <label htmlFor="pregunta" className="solo-lectores">
           Tu pregunta
         </label>
         <textarea
@@ -96,7 +94,6 @@ export default function CajaPregunta({ onEnviar, onDetener, deshabilitada, areaR
           }}
           onKeyDown={alPulsarTecla}
         />
-        {/* Un solo botón: al esperar pasa a Detener sin perder el foco */}
         <button
           type={deshabilitada ? "button" : "submit"}
           className={styles.boton}

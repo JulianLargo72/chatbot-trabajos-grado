@@ -1,7 +1,7 @@
 .encabezado {
   flex-shrink: 0;
   background: var(--azul-principal);
-  color: #fff;
+  color: var(--superficie);
   border-bottom: 3px solid var(--cian-decorativo);
   padding-top: env(safe-area-inset-top);
 }
@@ -54,7 +54,7 @@
   padding: 0 0.875rem;
   font: inherit;
   font-size: 0.875rem;
-  color: #fff;
+  color: var(--superficie);
   text-decoration: none;
   background: transparent;
   border: 1px solid rgb(255 255 255 / 0.6);
@@ -65,11 +65,11 @@
 
 .accion:hover {
   background: var(--azul-principal-hover);
-  border-color: #fff;
+  border-color: var(--superficie);
 }
 
 .accion:focus-visible {
-  outline-color: #fff;
+  outline-color: var(--superficie);
 }
 
 /* En pantallas estrechas el nombre se apila en dos niveles y el botón se compacta */
