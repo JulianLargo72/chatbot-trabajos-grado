@@ -27,18 +27,6 @@ export default function EstadoVacio({ onElegir }: { onElegir: (pregunta: string)
           </li>
         ))}
       </ul>
-      <p className={styles.creditos}>
-        Proyecto de grado de Ingeniería de Software. Logo: Institución Universitaria Politécnico
-        Grancolombiano,{" "}
-        <a
-          href="https://commons.wikimedia.org/wiki/File:Logo_del_Polit%C3%A9cnico_Grancolombiano.svg"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          CC BY-SA 4.0, vía Wikimedia Commons
-        </a>
-        .
-      </p>
     </section>
   );
 }

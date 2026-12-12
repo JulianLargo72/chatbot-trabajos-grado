@@ -8,3 +8,4 @@
 - Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - Atribución: Institución Universitaria Politécnico Grancolombiano, CC BY-SA 4.0, vía Wikimedia Commons.
 - Cambios: ninguno; se usa sin modificar.
+- Dónde se muestra: página `/creditos` de la aplicación, enlazada desde el pie.
