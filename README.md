@@ -1,5 +1,7 @@
 # Chatbot de trabajos de grado (RAG)
 
+[![Backend](https://github.com/JulianLargo72/chatbot-trabajos-grado/actions/workflows/backend.yml/badge.svg)](https://github.com/JulianLargo72/chatbot-trabajos-grado/actions/workflows/backend.yml) [![Frontend](https://github.com/JulianLargo72/chatbot-trabajos-grado/actions/workflows/frontend.yml/badge.svg)](https://github.com/JulianLargo72/chatbot-trabajos-grado/actions/workflows/frontend.yml)
+
 Asistente conversacional que responde preguntas sobre las normas de presentación de trabajos de grado
 (formato de proyecto de grado y formato de anteproyecto del Politécnico Grancolombiano). Usa *Retrieval-Augmented Generation*:
 recupera fragmentos de los documentos oficiales y genera la respuesta con Gemini, citando documento y página.
@@ -212,7 +214,7 @@ cd frontend
 npm install
 copy .env.example .env.local   # NEXT_PUBLIC_API_URL: URL del backend (por defecto http://localhost:8000)
 npm run dev                    # http://localhost:3000
-npm run lint ; npx tsc --noEmit
+npm run lint ; npm run typecheck
 npm test                       # Vitest con cobertura (mínimo 80 %)
 ```
 

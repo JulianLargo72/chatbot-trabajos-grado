@@ -4,6 +4,14 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Agregado
+- Integración continua con GitHub Actions: `backend.yml` (ruff, formato y `pytest --cov` con mínimo
+  90 %) y `frontend.yml` (lint, tipos, `npm test` con mínimo 80 % y build). Corren en cada PR y en
+  cada push a `main`.
+- Dependabot semanal para pip y npm, y mensual para Docker y GitHub Actions.
+- Plantilla de PR con la lista de verificación del proyecto.
+- Script `npm run typecheck` en el frontend.
+
 ### Cambiado
 - System Prompt v1.3: la identidad del asistente cubre a los estudiantes de todos los programas
   del Politécnico Grancolombiano y no solo a una facultad. Las reglas 1 a 6 no cambian.
