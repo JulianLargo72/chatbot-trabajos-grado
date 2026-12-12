@@ -50,6 +50,8 @@
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
+  /* En un contenedor flex el espacio entre el texto y el span se descarta: el gap lo repone */
+  gap: 0.25em;
   min-height: 2.5rem;
   padding: 0 0.875rem;
   font: inherit;
