@@ -4,6 +4,14 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Agregado
+- Pruebas E2E con Playwright en `frontend/e2e/` y job `E2E (Playwright)` en `frontend.yml`. Cubren
+  7 dispositivos (escritorio, iPad Mini, iPhone SE, iPhone 15, Pixel 7, Galaxy S8 y celular
+  horizontal) con la API simulada y respuestas reales del backend como datos de prueba, así que no
+  consumen cuota de Gemini. Miden que la página no se desplace, que no haya scroll horizontal y que
+  el estado vacío empiece arriba. Las invariantes que hoy fallan en celular (M1 y M2 del plan de
+  calidad) quedan marcadas con `test.fail` hasta corregirlas.
+
 ## [0.4.0] – 2026-12-12 · Interfaz web y URL pública
 
 ### Agregado (integración continua)
