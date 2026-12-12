@@ -2,35 +2,22 @@ import { expect, test } from "@playwright/test";
 import { abrir, esperarRespuesta, fixture, medirDiseno, preguntar, simularApi } from "./ayudas";
 
 // Invariantes de la interfaz en cualquier pantalla: la app no se desplaza como página (solo
-// `main`), no hay scroll horizontal y el estado vacío empieza arriba.
-//
-// Los dispositivos de las listas fallan hoy; `test.fail` mantiene el CI en verde y obliga a quitar
-// el marcador cuando la Fase 1 (fix/movil-scroll-teclado) corrija el error.
-//
-// M1 depende de la altura del contenido, y esa depende de las fuentes del sistema: en Linux (el
-// entorno del CI) el Galaxy S8 también falla; en Windows todavía cabe justo.
-const FALLA_M1 = [
-  "iphone-se",
-  "iphone-15",
-  "celular-horizontal",
-  ...(process.platform === "linux" ? ["galaxy-s8"] : []),
-];
-const FALLA_M2 = ["iphone-se", "iphone-15", "galaxy-s8", "celular-horizontal"];
+// `main`), no hay scroll horizontal, el estado vacío empieza arriba y la caja de escritura
+// queda siempre a la vista.
 
-test("estado vacío: la página no se desplaza (M1)", async ({ page }, info) => {
-  test.fail(FALLA_M1.includes(info.project.name), "M1: el <p role=status> absoluto estira el documento");
+test("estado vacío: la página no se desplaza", async ({ page }) => {
   await simularApi(page);
   await abrir(page);
   const m = await medirDiseno(page);
   expect(m.altoDocumento).toBeLessThanOrEqual(m.altoVentana + 1);
 });
 
-test("estado vacío: main empieza arriba (M2)", async ({ page }, info) => {
-  test.fail(FALLA_M2.includes(info.project.name), "M2: scrollIntoView desplaza el estado vacío");
+test("estado vacío: main empieza arriba y el título se ve", async ({ page }) => {
   await simularApi(page);
   await abrir(page);
   const m = await medirDiseno(page);
   expect(m.scrollMain).toBe(0);
+  await expect(page.getByRole("heading", { level: 2 })).toBeInViewport();
 });
 
 test("estado vacío: sin scroll horizontal", async ({ page }) => {
@@ -48,4 +35,46 @@ test("con conversación: sin scroll de página ni horizontal", async ({ page }) 
   const m = await medirDiseno(page);
   expect(m.altoDocumento).toBeLessThanOrEqual(m.altoVentana + 1);
   expect(m.anchoDocumento).toBeLessThanOrEqual(m.anchoVentana);
+});
+
+test("la caja de escritura y el botón quedan dentro de la pantalla", async ({ page }) => {
+  await simularApi(page, ["larga"]);
+  await abrir(page);
+  await expect(page.getByRole("textbox", { name: "Tu pregunta" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeInViewport();
+  await preguntar(page, fixture("larga").pregunta);
+  await esperarRespuesta(page, "larga");
+  await expect(page.getByRole("textbox", { name: "Tu pregunta" })).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Créditos" })).toBeInViewport();
+});
+
+test("la respuesta nueva empieza en el borde superior de la conversación", async ({ page }) => {
+  await simularApi(page, ["larga"]);
+  await abrir(page);
+  await preguntar(page, fixture("larga").pregunta);
+  await esperarRespuesta(page, "larga");
+  const mensaje = page.getByLabel("Conversación").locator(":scope > *").last();
+  // Contra el borde de `main`, esperando a que termine la animación de entrada del mensaje. Si la
+  // conversación cabe entera (pantallas grandes) no hay nada que desplazar y basta con no poder bajar más.
+  await expect
+    .poll(() =>
+      mensaje.evaluate((el) => {
+        const main = document.querySelector("main")!;
+        const alineado = Math.abs(el.getBoundingClientRect().top - main.getBoundingClientRect().top) <= 1;
+        const alFinal = main.scrollTop + main.clientHeight >= main.scrollHeight - 1;
+        return alineado || alFinal;
+      }),
+    )
+    .toBe(true);
+});
+
+test("Nueva conversación vuelve a mostrar el estado vacío desde arriba", async ({ page }) => {
+  await simularApi(page, ["larga"]);
+  await abrir(page);
+  await preguntar(page, fixture("larga").pregunta);
+  await esperarRespuesta(page, "larga");
+  await page.getByRole("button", { name: "Nueva conversación" }).click();
+  await expect(page.getByRole("heading", { level: 2 })).toBeInViewport();
+  const m = await medirDiseno(page);
+  expect(m.scrollMain).toBe(0);
 });
