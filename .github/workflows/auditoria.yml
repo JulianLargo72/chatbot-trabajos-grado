@@ -1,0 +1,42 @@
+name: Auditoría de dependencias
+
+# Busca vulnerabilidades conocidas una vez por semana, aunque nadie haya tocado el código.
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: pip-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Instalar el proyecto y pip-audit
+        run: pip install . pip-audit
+      - name: Auditar dependencias instaladas
+        # Informativo: hay avisos de chromadb y orjson sin versión corregida publicada
+        continue-on-error: true
+        run: pip-audit --skip-editable
+
+  frontend:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev

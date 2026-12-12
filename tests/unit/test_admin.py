@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.routes import admin
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, obtener_configuracion
 from app.main import app
 from tests.fakes import EmbeddingFalso
 from tests.pdf_utils import crear_pdf
@@ -24,8 +24,8 @@ def cliente_admin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         admin_api_key="clave-admin",
         google_api_key="x",
     )
-    monkeypatch.setattr("app.rag.models.build_embed_model", lambda _s: EmbeddingFalso())
-    app.dependency_overrides[get_settings] = lambda: settings
+    monkeypatch.setattr("app.rag.models.crear_modelo_embeddings", lambda _s: EmbeddingFalso())
+    app.dependency_overrides[obtener_configuracion] = lambda: settings
     with TestClient(app) as cliente:
         yield cliente, settings
     app.dependency_overrides.clear()
@@ -49,7 +49,7 @@ def test_con_clave_indexa(cliente_admin) -> None:
 
 def test_sin_admin_key_configurada_responde_503(cliente_admin) -> None:
     cliente, settings = cliente_admin
-    app.dependency_overrides[get_settings] = lambda: settings.model_copy(
+    app.dependency_overrides[obtener_configuracion] = lambda: settings.model_copy(
         update={"admin_api_key": None}
     )
     r = cliente.post("/api/admin/ingest", headers={"X-Admin-Key": "clave-admin"})

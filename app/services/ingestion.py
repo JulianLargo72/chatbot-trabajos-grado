@@ -136,9 +136,9 @@ def ingestar(
     sin cambios no llama a la API de Gemini.
     """
     if embed_model_factory is None:
-        from app.rag.models import build_embed_model
+        from app.rag.models import crear_modelo_embeddings
 
-        embed_model_factory = build_embed_model
+        embed_model_factory = crear_modelo_embeddings
 
     registro = cargar_registro(settings.corpus_dir)  # falla antes de tocar el índice si es inválido
     inicio = time.perf_counter()

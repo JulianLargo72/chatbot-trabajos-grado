@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, obtener_configuracion
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def client(settings):
 
     from app.main import app
 
-    app.dependency_overrides[get_settings] = lambda: settings
+    app.dependency_overrides[obtener_configuracion] = lambda: settings
     with TestClient(app) as cliente:
         yield cliente
     app.dependency_overrides.clear()

@@ -40,7 +40,7 @@ def test_exportar_fragmentos_jsonl(tmp_path: Path) -> None:
 
 def test_cli_ingest_solo_fragmentar(tmp_path: Path, monkeypatch, capsys) -> None:
     settings = _corpus(tmp_path)
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli, "obtener_configuracion", lambda: settings)
     assert cli.main(["ingest", "--solo-fragmentar"]) == 0
     salida = capsys.readouterr().out
     assert "Documentos: 2 | Páginas: 3 | Fragmentos: 3" in salida
@@ -51,8 +51,8 @@ def test_cli_ingest_indice_y_buscar(tmp_path: Path, monkeypatch, capsys) -> None
     settings = _corpus(tmp_path).model_copy(
         update={"chroma_dir": tmp_path / "chroma", "google_api_key": None}
     )
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
-    monkeypatch.setattr("app.rag.models.build_embed_model", lambda _s: EmbeddingFalso())
+    monkeypatch.setattr(cli, "obtener_configuracion", lambda: settings)
+    monkeypatch.setattr("app.rag.models.crear_modelo_embeddings", lambda _s: EmbeddingFalso())
 
     assert cli.main(["ingest"]) == 0
     salida = capsys.readouterr().out
@@ -69,13 +69,15 @@ def test_cli_ingest_indice_y_buscar(tmp_path: Path, monkeypatch, capsys) -> None
 def test_cli_ingest_corpus_vacio_devuelve_1(tmp_path: Path, monkeypatch) -> None:
     vacio = tmp_path / "vacio"
     vacio.mkdir()
-    monkeypatch.setattr(cli, "get_settings", lambda: Settings(_env_file=None, corpus_dir=vacio))
+    monkeypatch.setattr(
+        cli, "obtener_configuracion", lambda: Settings(_env_file=None, corpus_dir=vacio)
+    )
     assert cli.main(["ingest", "--solo-fragmentar"]) == 1
 
 
 def test_cli_ingest_corpus_inexistente_devuelve_1(tmp_path: Path, monkeypatch) -> None:
     falta = Settings(_env_file=None, corpus_dir=tmp_path / "no")
-    monkeypatch.setattr(cli, "get_settings", lambda: falta)
+    monkeypatch.setattr(cli, "obtener_configuracion", lambda: falta)
     assert cli.main(["ingest"]) == 1
 
 
@@ -86,7 +88,7 @@ def test_ingesta_reporta_pdf_sin_registro(tmp_path: Path, monkeypatch, capsys) -
         encoding="utf-8",
     )
     assert procesar_corpus(settings).sin_registro == ["ieee.pdf"]
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli, "obtener_configuracion", lambda: settings)
     assert cli.main(["ingest", "--solo-fragmentar"]) == 0
     assert "no tienen entrada en data/corpus/documentos.json" in capsys.readouterr().out
 
@@ -94,5 +96,5 @@ def test_ingesta_reporta_pdf_sin_registro(tmp_path: Path, monkeypatch, capsys) -
 def test_cli_ingest_con_registro_invalido_devuelve_1(tmp_path: Path, monkeypatch) -> None:
     settings = _corpus(tmp_path)
     (settings.corpus_dir / "documentos.json").write_text("{roto", encoding="utf-8")
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli, "obtener_configuracion", lambda: settings)
     assert cli.main(["ingest", "--solo-fragmentar"]) == 1

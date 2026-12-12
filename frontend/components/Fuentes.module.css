@@ -28,7 +28,7 @@
   font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--azul-principal);
-  background: #e6effd;
-  border: 1px solid #b9cfee;
+  background: var(--burbuja-usuario);
+  border: 1px solid var(--borde-fuente);
   border-radius: 999px;
 }

@@ -9,9 +9,24 @@ const apiRespondida: RespuestaChat = {
   respuesta: "- El resumen tiene **250 palabras**.",
   tipo: "respondida",
   fuentes: [
-    { documento: "Formato_anteproyecto_limpio.pdf", nombre: "Formato de anteproyecto", pagina: "2", puntaje: 0.81 },
-    { documento: "Formato_proyecto_limpio.pdf", nombre: "Formato de proyecto de grado", pagina: "4", puntaje: 0.74 },
-    { documento: "Formato_anteproyecto_limpio.pdf", nombre: "Formato de anteproyecto", pagina: "3", puntaje: 0.7 },
+    {
+      documento: "Formato_anteproyecto_limpio.pdf",
+      nombre: "Formato de anteproyecto",
+      pagina: "2",
+      puntaje: 0.81,
+    },
+    {
+      documento: "Formato_proyecto_limpio.pdf",
+      nombre: "Formato de proyecto de grado",
+      pagina: "4",
+      puntaje: 0.74,
+    },
+    {
+      documento: "Formato_anteproyecto_limpio.pdf",
+      nombre: "Formato de anteproyecto",
+      pagina: "3",
+      puntaje: 0.7,
+    },
   ],
 };
 

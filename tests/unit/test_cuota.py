@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from google.genai.errors import ClientError
 
 from app.api import deps
-from app.core.config import get_settings
+from app.core.config import obtener_configuracion
 from app.main import app
 from app.services.chat import ChatService, CuotaAgotadaError
 from tests.fakes import LLMFalso
@@ -40,7 +40,7 @@ class LLMCuota(LLMFalso):
 def cliente_con():
     def _crear(servicio: ChatService) -> TestClient:
         app.dependency_overrides[deps.obtener_servicio_chat] = lambda: servicio
-        app.dependency_overrides[get_settings] = get_settings
+        app.dependency_overrides[obtener_configuracion] = obtener_configuracion
         return TestClient(app)
 
     yield _crear

@@ -223,6 +223,7 @@ npm run lint ; npm run typecheck
 npm test                       # Vitest con cobertura (mínimo 80 %)
 npx playwright install chromium webkit   # una sola vez
 npm run test:e2e               # E2E con Playwright en 7 dispositivos (la API se simula)
+npm run test:e2e:prod -- --project=escritorio   # prueba de humo contra la aplicación publicada (consulta real)
 ```
 
 `NEXT_PUBLIC_API_URL` es una URL pública, no un secreto: las claves viven solo en el backend.

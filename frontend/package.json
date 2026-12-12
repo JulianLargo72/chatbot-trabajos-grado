@@ -9,7 +9,10 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:prod": "playwright test -c playwright.prod.config.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "next": "16.5.1",
@@ -31,6 +34,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

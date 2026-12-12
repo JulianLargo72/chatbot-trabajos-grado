@@ -17,8 +17,8 @@ export default function Creditos() {
 
           <h3 className={styles.subtitulo}>Logo</h3>
           <p>
-            Logo del Politécnico Grancolombiano. Autor: Institución Universitaria Politécnico
-            Grancolombiano. Fuente:{" "}
+            Logo del Politécnico Grancolombiano. Autor: Institución Universitaria Politécnico Grancolombiano.
+            Fuente:{" "}
             <a
               href="https://commons.wikimedia.org/wiki/File:Logo_del_Polit%C3%A9cnico_Grancolombiano.svg"
               target="_blank"

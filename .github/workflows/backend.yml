@@ -35,5 +35,7 @@ jobs:
         run: ruff check .
       - name: Ruff (formato)
         run: ruff format --check .
+      - name: Tipos (mypy)
+        run: mypy
       - name: Pruebas con cobertura (mínimo 90 %)
         run: pytest --cov

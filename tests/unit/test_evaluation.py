@@ -184,8 +184,8 @@ def test_recuperador_filtra_por_umbral(mini) -> None:
 
 def test_cli_eval(mini, monkeypatch, capsys) -> None:
     settings, modelo, ruta, tmp = mini
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
-    monkeypatch.setattr("app.rag.models.build_embed_model", lambda _s: modelo)
+    monkeypatch.setattr(cli, "obtener_configuracion", lambda: settings)
+    monkeypatch.setattr("app.rag.models.crear_modelo_embeddings", lambda _s: modelo)
     codigo = cli.main(["eval", "--banco", str(ruta), "--salida", str(tmp / "r"), "--max-k", "3"])
     salida = capsys.readouterr().out
     assert codigo == 0

@@ -26,6 +26,8 @@ dev = [
     "pytest>=9.2,<10.0",
     "pytest-cov>=7.1,<8.0",
     "pre-commit>=4.7,<5.0",
+    "mypy>=1.20,<2.0",
+    "pip-audit>=2.9,<3.0",
     "httpx>=0.28,<1.0",  # cliente de pruebas de FastAPI
 ]
 
@@ -52,10 +54,22 @@ select = [
     "UP",  # sintaxis moderna de Python
     "SIM", # simplificaciones
     "N",   # nombres PEP 8
+    "C90", # complejidad ciclomática
+    "RUF", # reglas propias de ruff
 ]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
 
 [tool.ruff.format]
 quote-style = "double"
+
+# ---------------------------------------------------------------- Mypy
+[tool.mypy]
+python_version = "3.13"
+files = ["app"]
+ignore_missing_imports = true
+warn_unused_ignores = true
 
 # ---------------------------------------------------------------- Pytest
 [tool.pytest.ini_options]

@@ -2,13 +2,13 @@
 
 from fastapi.testclient import TestClient
 
-from app.main import create_app
+from app.main import crear_app
 
 ORIGEN = "http://localhost:3000"
 
 
 def test_error_500_incluye_cabecera_cors() -> None:
-    app = create_app()
+    app = crear_app()
 
     @app.get("/falla")
     def _falla() -> None:

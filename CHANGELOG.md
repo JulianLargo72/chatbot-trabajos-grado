@@ -4,6 +4,19 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Calidad del código
+- Funciones del backend en español: `crear_app`, `obtener_configuracion`, `crear_llm`,
+  `crear_modelo_embeddings`, `crear_divisor`, `crear_config_generacion`, `configurar_logging` y
+  `exigir_clave_google`. `app.main:app` no cambia, así que el despliegue no se toca.
+- `docs/convenciones.md` con las reglas de idioma, nombres, comentarios y docstrings.
+- El frontend valida la respuesta del servidor con `esRespuestaChat` en vez de confiar en un `as`;
+  una respuesta con otra forma se trata como error interno.
+- Comentarios solo con su porqué, y los colores sueltos del CSS pasan a variables. Se corrigió el
+  contraste del botón deshabilitado.
+- `mypy` sobre `app/` (pre-commit y CI), ruff con `C90` y `RUF`, Prettier en CI, reglas `jsx-a11y`
+  más estrictas y un job semanal de auditoría de dependencias.
+- `npm run test:e2e:prod`: prueba de humo de Playwright contra la aplicación publicada.
+
 ### Corregido (celular)
 - La página ya no se desplaza como documento: solo `main` hace scroll (`html` y `body` sin overflow,
   `main` posicionado y con `overscroll-behavior: contain`). Antes la región viva, posicionada de

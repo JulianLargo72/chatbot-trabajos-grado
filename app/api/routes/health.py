@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from app import __version__
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, obtener_configuracion
 from app.rag.index_store import indice_con_vectores
 
 router = APIRouter(tags=["salud"])
@@ -22,7 +22,7 @@ class HealthResponse(BaseModel):
 
 
 @router.get("/health", response_model=HealthResponse, summary="Estado del servicio")
-def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthResponse:
+def health(settings: Annotated[Settings, Depends(obtener_configuracion)]) -> HealthResponse:
     """No llama a Gemini: responde rápido y sin consumir cuota."""
     return HealthResponse(
         estado="ok",

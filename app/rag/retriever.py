@@ -53,8 +53,8 @@ class Recuperador:
 
 def crear_recuperador(settings: Settings, embed_model: BaseEmbedding | None = None) -> Recuperador:
     if embed_model is None:
-        from app.rag.models import build_embed_model
+        from app.rag.models import crear_modelo_embeddings
 
-        embed_model = build_embed_model(settings)
+        embed_model = crear_modelo_embeddings(settings)
     indice = index_store.cargar_indice(settings, embed_model)
     return Recuperador(indice, settings.top_k, settings.similarity_threshold)

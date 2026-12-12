@@ -16,22 +16,22 @@ import sys
 import time
 from pathlib import Path
 
-from app.core.config import get_settings
-from app.core.logging import configure_logging
+from app.core.config import obtener_configuracion
+from app.core.logging import configurar_logging
 
 logger = logging.getLogger("app.cli")
 
 
 def cmd_check() -> int:
     """Hace una llamada mínima a cada modelo para confirmar que la clave y los nombres sirven."""
-    from app.rag.models import build_embed_model, build_llm
+    from app.rag.models import crear_llm, crear_modelo_embeddings
 
-    settings = get_settings()
+    settings = obtener_configuracion()
     ok = True
 
     try:
         inicio = time.perf_counter()
-        vector = build_embed_model(settings).get_text_embedding("prueba de conexión")
+        vector = crear_modelo_embeddings(settings).get_text_embedding("prueba de conexión")
         logger.info(
             "Embeddings OK",
             extra={
@@ -49,7 +49,7 @@ def cmd_check() -> int:
 
     try:
         inicio = time.perf_counter()
-        respuesta = build_llm(settings).complete("Responde solo con la palabra: listo")
+        respuesta = crear_llm(settings).complete("Responde solo con la palabra: listo")
         logger.info(
             "LLM OK",
             extra={
@@ -111,7 +111,7 @@ def _imprimir_resumen(resultado) -> None:
 def cmd_ingest(exportar: Path | None, reset: bool, solo_fragmentar: bool) -> int:
     from app.services.ingestion import exportar_fragmentos, ingestar, procesar_corpus
 
-    settings = get_settings()
+    settings = obtener_configuracion()
     try:
         resultado = (
             procesar_corpus(settings) if solo_fragmentar else ingestar(settings, reset=reset)
@@ -140,7 +140,7 @@ def cmd_indice() -> int:
     """Abre el índice existente y muestra sus datos, sin leer los PDF ni llamar a Gemini."""
     from app.rag import index_store
 
-    settings = get_settings()
+    settings = obtener_configuracion()
     inicio = time.perf_counter()
     coleccion = index_store.obtener_coleccion(settings)
     archivos = index_store.archivos_indexados(coleccion)
@@ -166,7 +166,7 @@ def cmd_buscar(pregunta: str, top_k: int | None) -> int:
     """Recupera los fragmentos más parecidos a la pregunta (no usa el LLM)."""
     from app.rag.retriever import crear_recuperador
 
-    settings = get_settings()
+    settings = obtener_configuracion()
     recuperador = crear_recuperador(settings)
     fragmentos = recuperador.recuperar(pregunta, top_k=top_k)
     print(f"\nPregunta: {pregunta}\n")
@@ -181,7 +181,7 @@ def cmd_preguntar(pregunta: str) -> int:
     """Consulta completa desde la terminal: usa 1 embedding y 1 llamada al LLM."""
     from app.services.chat import ServicioNoDisponibleError, crear_servicio_chat
 
-    settings = get_settings()
+    settings = obtener_configuracion()
     servicio = crear_servicio_chat(settings)
     try:
         r = servicio.responder(pregunta)
@@ -203,7 +203,7 @@ def cmd_eval_chat(
     from app.services.chat import crear_servicio_chat
     from app.services.evaluation import cargar_banco
 
-    settings = get_settings()
+    settings = obtener_configuracion()
     servicio = crear_servicio_chat(settings)
 
     def progreso(n: int, total: int, pid: str) -> None:
@@ -246,7 +246,7 @@ def cmd_eval(banco: Path, salida: Path, max_k: int, solo_a: bool, pausa: float) 
     from app.rag.retriever import crear_recuperador
     from app.services.evaluation import cargar_banco, evaluar, guardar_reporte
 
-    settings = get_settings()
+    settings = obtener_configuracion()
     datos = cargar_banco(banco)
     recuperador = crear_recuperador(settings)
 
@@ -364,8 +364,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    settings = get_settings()
-    configure_logging(settings.log_level, json_format=False)
+    settings = obtener_configuracion()
+    configurar_logging(settings.log_level, json_format=False)
 
     try:
         if args.comando == "check":

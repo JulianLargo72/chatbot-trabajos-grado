@@ -14,6 +14,10 @@
   --error-texto: #8a1f11; /* 8,3:1 sobre --error-fondo */
   --error-borde: #e3a79e;
   --nota-fondo: #f3f5f7;
+  --superficie-suave: #f6f9fc;
+  --borde-fuente: #b9cfee;
+  --borde-punteado: #8a97a5;
+  --deshabilitado: #5a6e82; /* 5,2:1 con texto blanco */
 
   --fuente-titulo: var(--font-poppins), "Segoe UI", Arial, sans-serif;
   --fuente-texto: var(--font-open-sans), "Segoe UI", Arial, sans-serif;

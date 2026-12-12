@@ -51,12 +51,12 @@ def test_rangos_invalidos(campo: str, valor: float) -> None:
 def test_la_clave_no_se_imprime() -> None:
     s = Settings(_env_file=None, google_api_key="secreto-123")
     assert "secreto-123" not in repr(s)
-    assert s.require_google_api_key() == "secreto-123"
+    assert s.exigir_clave_google() == "secreto-123"
 
 
 def test_clave_faltante_da_mensaje_claro() -> None:
     with pytest.raises(RuntimeError, match="GOOGLE_API_KEY"):
-        Settings(_env_file=None).require_google_api_key()
+        Settings(_env_file=None).exigir_clave_google()
 
 
 def test_cors_origins_se_normalizan(monkeypatch: pytest.MonkeyPatch) -> None:
