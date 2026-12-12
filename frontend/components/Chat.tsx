@@ -14,7 +14,7 @@ import styles from "./Chat.module.css";
 
 // Logo oficial (Wikimedia Commons, CC BY-SA 4.0); la atribución está en el estado vacío y en
 // frontend/public/ATRIBUCIONES.md. Ancho y alto solo fijan la proporción: el tamaño lo da el CSS.
-export const LOGO = { src: "/logo-politecnico-grancolombiano.svg", ancho: 220, alto: 64 };
+export const LOGO = { src: "/logo-politecnico-grancolombiano.png", ancho: 1280, alto: 728 };
 
 const AVISO_ARRANQUE_MS = 8_000;
 const TEXTO_BUSCANDO = "Buscando en los formatos…";

@@ -221,7 +221,7 @@ El historial de la conversación se guarda en el `sessionStorage` del navegador 
 cerrar la pestaña.
 
 El encabezado muestra el logo oficial del Politécnico Grancolombiano
-(`frontend/public/logo-politecnico-grancolombiano.svg`), tomado de Wikimedia Commons con licencia
+(`frontend/public/logo-politecnico-grancolombiano.png`), tomado de Wikimedia Commons con licencia
 CC BY-SA 4.0. Va sobre una placa blanca para conservar sus colores sobre el azul del encabezado, y
 la atribución aparece en la pantalla inicial y en `frontend/public/ATRIBUCIONES.md`.
 

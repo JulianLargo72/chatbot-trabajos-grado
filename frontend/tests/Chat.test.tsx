@@ -37,7 +37,7 @@ describe("Chat", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Politécnico Grancolombiano" })).toHaveAttribute(
       "src",
-      "/logo-politecnico-grancolombiano.svg",
+      "/logo-politecnico-grancolombiano.png",
     );
     expect(screen.getByPlaceholderText("Escribe tu pregunta")).toBeInTheDocument();
   });
