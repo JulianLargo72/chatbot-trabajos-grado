@@ -26,8 +26,21 @@ def test_health_no_crea_el_indice_ni_lo_da_por_existente_si_esta_vacio(client, s
     assert client.get("/health").json()["indice_existe"] is False
 
 
-def test_health_no_crea_el_directorio(client, settings) -> None:
-    client.get("/health")
+def test_health_no_crea_el_directorio(settings, monkeypatch) -> None:
+    from fastapi.testclient import TestClient
+
+    from app.api import deps
+    from app.core.config import get_settings
+    from app.main import app
+
+    # sin precalentamiento: abrir el índice vacío en el arranque sí crea el directorio
+    monkeypatch.setattr(deps, "obtener_servicio_chat", lambda _settings: None)
+    app.dependency_overrides[get_settings] = lambda: settings
+    try:
+        with TestClient(app) as cliente:
+            cliente.get("/health")
+    finally:
+        app.dependency_overrides.clear()
     assert not settings.chroma_dir.exists()
 
 

@@ -25,3 +25,13 @@ def client(settings):
     with TestClient(app) as cliente:
         yield cliente
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def _sin_servicio_de_chat_cacheado():
+    # el arranque precalienta el servicio global: que no pase de una prueba a otra
+    from app.api import deps
+
+    deps.invalidar_servicio_chat()
+    yield
+    deps.invalidar_servicio_chat()

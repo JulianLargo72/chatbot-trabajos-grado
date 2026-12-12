@@ -1,0 +1,9 @@
+# Lista blanca: solo entra lo que copia el Dockerfile (nunca .env, .venv, data/chroma, tests)
+*
+!pyproject.toml
+!README.md
+!app/
+!data/corpus/
+# Los PDF no se hornean en la imagen: en Render llegan como archivos secretos
+data/corpus/*.pdf
+**/__pycache__
