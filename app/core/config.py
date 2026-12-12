@@ -104,7 +104,7 @@ class Settings(BaseSettings):
             raise ValueError("CHUNK_OVERLAP debe ser menor que CHUNK_SIZE")
         return self
 
-    def require_google_api_key(self) -> str:
+    def exigir_clave_google(self) -> str:
         """Devuelve la clave de Gemini o explica cómo configurarla."""
         if self.google_api_key is None or not self.google_api_key.get_secret_value().strip():
             raise RuntimeError(
@@ -114,6 +114,6 @@ class Settings(BaseSettings):
 
 
 @lru_cache
-def get_settings() -> Settings:
+def obtener_configuracion() -> Settings:
     """Devuelve una única instancia de ``Settings`` (se lee el ``.env`` una sola vez)."""
     return Settings()

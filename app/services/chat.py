@@ -171,9 +171,9 @@ class ChatService:
 
 def crear_servicio_chat(settings: Settings) -> ChatService:
     """Arma el servicio con el índice, el modelo de lenguaje y el registro del corpus."""
-    from app.rag.models import build_llm
+    from app.rag.models import crear_llm
     from app.rag.retriever import crear_recuperador
 
     return ChatService(
-        crear_recuperador(settings), build_llm(settings), cargar_registro(settings.corpus_dir)
+        crear_recuperador(settings), crear_llm(settings), cargar_registro(settings.corpus_dir)
     )

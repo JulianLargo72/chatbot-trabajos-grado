@@ -12,8 +12,8 @@ from fastapi.responses import JSONResponse
 from app import __version__
 from app.api import deps
 from app.api.routes import admin, chat, health
-from app.core.config import get_settings
-from app.core.logging import configure_logging
+from app.core.config import obtener_configuracion
+from app.core.logging import configurar_logging
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Respeta los overrides de las pruebas para no leer el .env ni el índice reales
-    settings = app.dependency_overrides.get(get_settings, get_settings)()
+    settings = app.dependency_overrides.get(obtener_configuracion, obtener_configuracion)()
     logger.info(
         "API iniciada",
         extra={
@@ -41,9 +41,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info("API detenida")
 
 
-def create_app() -> FastAPI:
-    settings = get_settings()
-    configure_logging(settings.log_level, settings.log_json)
+def crear_app() -> FastAPI:
+    settings = obtener_configuracion()
+    configurar_logging(settings.log_level, settings.log_json)
 
     app = FastAPI(
         title=settings.app_name,
@@ -77,4 +77,4 @@ def create_app() -> FastAPI:
     return app
 
 
-app = create_app()
+app = crear_app()

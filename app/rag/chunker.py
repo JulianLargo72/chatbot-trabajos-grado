@@ -12,7 +12,7 @@ from llama_index.core.schema import BaseNode
 from app.core.config import Settings
 
 
-def build_splitter(settings: Settings) -> SentenceSplitter:
+def crear_divisor(settings: Settings) -> SentenceSplitter:
     return SentenceSplitter(
         chunk_size=settings.chunk_size,
         chunk_overlap=settings.chunk_overlap,
@@ -27,7 +27,7 @@ def fragmentar(documentos: list[Document], settings: Settings) -> list[BaseNode]
     El identificador de cada fragmento es determinista (``<id de página>-c<n>``): procesar
     el mismo PDF dos veces produce los mismos IDs, lo que hace la ingesta idempotente.
     """
-    nodos = build_splitter(settings).get_nodes_from_documents(documentos)
+    nodos = crear_divisor(settings).get_nodes_from_documents(documentos)
     contador: dict[str, int] = {}
     for nodo in nodos:
         pagina = nodo.ref_doc_id or "doc"

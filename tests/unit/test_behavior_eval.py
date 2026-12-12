@@ -114,9 +114,9 @@ def _cli_con_fakes(monkeypatch, settings, llm) -> None:
 
     modelo = EmbeddingFalso()
     ingestion.ingestar(settings, lambda _s: modelo)
-    monkeypatch.setattr(cli, "get_settings", lambda: settings)
-    monkeypatch.setattr("app.rag.models.build_embed_model", lambda _s: modelo)
-    monkeypatch.setattr("app.rag.models.build_llm", lambda _s: llm)
+    monkeypatch.setattr(cli, "obtener_configuracion", lambda: settings)
+    monkeypatch.setattr("app.rag.models.crear_modelo_embeddings", lambda _s: modelo)
+    monkeypatch.setattr("app.rag.models.crear_llm", lambda _s: llm)
 
 
 def test_cli_preguntar(servicio, monkeypatch, capsys) -> None:

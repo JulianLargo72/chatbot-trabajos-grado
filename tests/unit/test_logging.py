@@ -3,7 +3,7 @@
 import json
 import logging
 
-from app.core.logging import JsonFormatter, TextFormatter, configure_logging
+from app.core.logging import JsonFormatter, TextFormatter, configurar_logging
 
 
 def test_formato_json_incluye_campos_extra() -> None:
@@ -19,8 +19,8 @@ def test_formato_json_incluye_campos_extra() -> None:
 
 
 def test_configure_logging_es_idempotente() -> None:
-    configure_logging("DEBUG")
-    configure_logging("WARNING")
+    configurar_logging("DEBUG")
+    configurar_logging("WARNING")
     raiz = logging.getLogger()
     assert len(raiz.handlers) == 1
     assert raiz.level == logging.WARNING

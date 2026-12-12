@@ -19,7 +19,7 @@ from llama_index.llms.google_genai import GoogleGenAI
 from app.core.config import Settings
 
 
-def build_generation_config(settings: Settings) -> types.GenerateContentConfig:
+def crear_config_generacion(settings: Settings) -> types.GenerateContentConfig:
     """Parámetros de generación que se envían a Gemini en cada llamada."""
     thinking = (
         types.ThinkingConfig(thinking_level=settings.llm_thinking_level.upper())
@@ -33,23 +33,23 @@ def build_generation_config(settings: Settings) -> types.GenerateContentConfig:
     )
 
 
-def build_llm(settings: Settings) -> GoogleGenAI:
+def crear_llm(settings: Settings) -> GoogleGenAI:
     return GoogleGenAI(
         model=settings.gemini_llm_model,
-        api_key=settings.require_google_api_key(),
+        api_key=settings.exigir_clave_google(),
         temperature=settings.llm_temperature,
         max_tokens=settings.llm_max_output_tokens,
         context_window=settings.llm_context_window,
         max_retries=settings.llm_max_retries,
-        generation_config=build_generation_config(settings),
+        generation_config=crear_config_generacion(settings),
         http_options=types.HttpOptions(timeout=settings.llm_timeout_seconds * 1000),
     )
 
 
-def build_embed_model(settings: Settings) -> GoogleGenAIEmbedding:
+def crear_modelo_embeddings(settings: Settings) -> GoogleGenAIEmbedding:
     return GoogleGenAIEmbedding(
         model_name=settings.gemini_embedding_model,
-        api_key=settings.require_google_api_key(),
+        api_key=settings.exigir_clave_google(),
         retries=settings.llm_max_retries,
         timeout=settings.llm_timeout_seconds,
         # La librería guarda `timeout` pero no lo aplica; el límite real va en http_options (ms).

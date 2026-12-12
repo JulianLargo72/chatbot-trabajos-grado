@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, status
 
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, obtener_configuracion
 
 logger = logging.getLogger(__name__)
 
@@ -15,7 +15,7 @@ MENSAJE_SERVICIO_NO_DISPONIBLE = (
     "El servicio no está disponible en este momento. Intenta de nuevo en unos minutos."
 )
 
-SettingsDep = Annotated[Settings, Depends(get_settings)]
+SettingsDep = Annotated[Settings, Depends(obtener_configuracion)]
 
 
 def verificar_admin(

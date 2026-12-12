@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api import deps
-from app.core.config import Settings, get_settings
+from app.core.config import Settings, obtener_configuracion
 from app.main import app
 from app.rag.retriever import crear_recuperador
 from app.services.chat import ChatService
@@ -38,7 +38,7 @@ def entorno(tmp_path: Path):
     ingestar(settings, lambda _s: modelo)
     llm = LLMFalso(respuesta="Máximo 300 palabras (Formato de proyecto de grado, p. 1).")
     servicio = ChatService(crear_recuperador(settings, modelo), llm)
-    app.dependency_overrides[get_settings] = lambda: settings
+    app.dependency_overrides[obtener_configuracion] = lambda: settings
     app.dependency_overrides[deps.obtener_servicio_chat] = lambda: servicio
     with TestClient(app) as cliente:
         yield cliente, llm, settings
@@ -98,7 +98,7 @@ def test_cors_permite_el_frontend(entorno) -> None:
 
 def test_sin_indice_responde_503(tmp_path: Path) -> None:
     vacio = Settings(_env_file=None, chroma_dir=tmp_path / "vacio", google_api_key="x")
-    app.dependency_overrides[get_settings] = lambda: vacio
+    app.dependency_overrides[obtener_configuracion] = lambda: vacio
     deps.invalidar_servicio_chat()
     try:
         with TestClient(app) as cliente:

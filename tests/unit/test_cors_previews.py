@@ -3,8 +3,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import Settings, get_settings
-from app.main import create_app
+from app.core.config import Settings, obtener_configuracion
+from app.main import crear_app
 
 PREVIEW = "https://chatbot-trabajos-grado-frontend-abc123xy-juliancito2.vercel.app"
 PREVIEW_DE_RAMA = "https://chatbot-trabajos-grado-frontend-git-fix-movil-juliancito2.vercel.app"
@@ -12,13 +12,13 @@ PREVIEW_DE_RAMA = "https://chatbot-trabajos-grado-frontend-git-fix-movil-julianc
 
 @pytest.fixture(autouse=True)
 def _limpiar_cache():
-    get_settings.cache_clear()
+    obtener_configuracion.cache_clear()
     yield
-    get_settings.cache_clear()
+    obtener_configuracion.cache_clear()
 
 
 def _preflight(origen: str) -> dict[str, str]:
-    with TestClient(create_app()) as cliente:
+    with TestClient(crear_app()) as cliente:
         r = cliente.options(
             "/api/chat",
             headers={

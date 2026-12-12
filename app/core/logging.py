@@ -53,7 +53,7 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(datos, ensure_ascii=False, default=str)
 
 
-def configure_logging(level: str = "INFO", json_format: bool = True) -> None:
+def configurar_logging(level: str = "INFO", json_format: bool = True) -> None:
     """Configura el logger raíz. Es idempotente: se puede llamar varias veces."""
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter() if json_format else TextFormatter())

@@ -30,12 +30,12 @@ def test_health_no_crea_el_directorio(settings, monkeypatch) -> None:
     from fastapi.testclient import TestClient
 
     from app.api import deps
-    from app.core.config import get_settings
+    from app.core.config import obtener_configuracion
     from app.main import app
 
     # sin precalentamiento: abrir el índice vacío en el arranque sí crea el directorio
     monkeypatch.setattr(deps, "obtener_servicio_chat", lambda _settings: None)
-    app.dependency_overrides[get_settings] = lambda: settings
+    app.dependency_overrides[obtener_configuracion] = lambda: settings
     try:
         with TestClient(app) as cliente:
             cliente.get("/health")
