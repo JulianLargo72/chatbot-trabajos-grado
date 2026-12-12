@@ -38,7 +38,7 @@ Un solo proyecto Python (monolito modular). La ingesta y la API comparten config
 
 ```
 app/            código de la aplicación (api, services, rag, core, schemas)
-data/corpus/    PDF oficiales (no se versionan)
+data/corpus/    PDF oficiales y documentos.json
 data/chroma/    índice vectorial persistente (no se versiona)
 docs/           System Prompt documentado
 eval/           banco de preguntas (JSON) y reportes de evaluación (reports/)
@@ -91,7 +91,7 @@ Copy-Item .env.example .env          # luego edita .env y pon tu GOOGLE_API_KEY
 
 ## Ingesta (HU03)
 
-1. Copiar los PDF oficiales en `data/corpus/` (no se suben al repositorio).
+1. Copiar los PDF oficiales en `data/corpus/` (los dos del corpus actual ya están en el repositorio).
 2. `python -m app.cli ingest` lee cada página con `pypdf`, conserva `file_name` y `page_label`
    (la etiqueta de página impresa del PDF), elimina
    encabezados/pies repetidos, números de página sueltos y viñetas de Word, y fragmenta con
@@ -260,9 +260,7 @@ Variables de entorno (se cargan en el panel de Render, no en el repositorio):
 | `PORT` | Lo define Render; en local el valor por defecto es 8000 |
 
 El resto de parámetros de la tabla de configuración también se pueden fijar como variables de entorno.
-Los PDF de `data/corpus/` no se versionan (`.gitignore`) ni entran en la imagen (`.dockerignore`). En Render se
-cargan en *Environment → Secret Files* con el mismo nombre que tienen en `documentos.json`; Render los deja en
-`/etc/secrets/` y el comando de arranque los copia a `data/corpus/` antes de indexar.
+Los dos PDF de `data/corpus/` sí se versionan: Render construye la imagen desde Git y la ingesta los necesita.
 
 Limitaciones del plan gratuito: el servicio se duerme tras 15 minutos sin tráfico y tarda cerca de un
 minuto en despertar (incluye la reindexación); tiene 512 MB de memoria (en local el contenedor usó unos
@@ -272,10 +270,8 @@ Prueba local con Docker:
 
 ```powershell
 docker build -t chatbot-backend .
-docker run --rm -p 8000:8000 --env-file .env -v "${PWD}/data/corpus:/etc/secrets:ro" chatbot-backend
+docker run --rm -p 8000:8000 --env-file .env chatbot-backend
 ```
-
-El volumen reproduce los archivos secretos de Render; sin él la imagen arranca sin índice.
 
 ## Seguridad
 

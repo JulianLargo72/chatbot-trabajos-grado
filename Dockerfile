@@ -12,8 +12,6 @@ COPY data/corpus/ data/corpus/
 RUN useradd --create-home app && mkdir -p data/chroma && chown -R app:app data
 USER app
 
-# Los PDF no están en Git: Render los entrega como archivos secretos en /etc/secrets y se
-# copian a data/corpus antes de indexar. El disco de Render es efímero: se reindexa en cada
-# arranque (9 fragmentos). Si la ingesta falla (cuota, red, faltan PDF), el servicio arranca
-# igual y /api/chat responde 503 hasta reindexar.
-CMD ["sh", "-c", "cp /etc/secrets/*.pdf data/corpus/ 2>/dev/null || true; python -m app.cli ingest || echo 'La ingesta falló; el servicio arranca sin índice' >&2; exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# El disco de Render es efímero: se reindexa en cada arranque (9 fragmentos). Si la ingesta
+# falla (cuota, red), el servicio arranca igual y /api/chat responde 503 hasta reindexar.
+CMD ["sh", "-c", "python -m app.cli ingest || echo 'La ingesta falló; el servicio arranca sin índice' >&2; exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
