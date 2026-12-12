@@ -1,0 +1,9 @@
+.next
+coverage
+node_modules
+test-results
+playwright-report
+package-lock.json
+next-env.d.ts
+tsconfig.tsbuildinfo
+e2e/fixtures
