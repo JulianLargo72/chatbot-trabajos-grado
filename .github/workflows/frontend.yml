@@ -42,6 +42,9 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_API_URL: http://localhost:8000
+      - name: Lighthouse (accesibilidad y buenas prácticas, mínimo 95)
+        # El rendimiento solo avisa. Sin API local, la consola registra un error que resta unos puntos
+        run: npx --yes @lhci/cli@0.15.x autorun
 
   e2e:
     name: E2E (Playwright)

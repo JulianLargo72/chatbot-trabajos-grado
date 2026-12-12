@@ -36,3 +36,4 @@ eval/reports/fragmentos.jsonl
 Thumbs.db
 desktop.ini
 .DS_Store
+frontend/.lighthouseci/
