@@ -19,6 +19,13 @@ El servicio gratuito de Render se duerme tras 15 minutos sin tráfico: la primer
   <img src="docs/img/interfaz-celular.png" alt="La misma interfaz en un celular" width="22%">
 </p>
 
+La vista `/admin`, protegida con la clave de administrador, muestra las calificaciones de los estudiantes (HU14) y
+permite reindexar los documentos. Captura con datos de prueba:
+
+<p>
+  <img src="docs/img/administracion.png" alt="Vista de administración con el resumen de calificaciones útiles y no útiles y la lista de preguntas calificadas" width="70%">
+</p>
+
 ## Resultados
 
 Corpus de 2 documentos y banco de 33 preguntas (23 del dominio, 5 sin información en el corpus y 5 fuera de dominio).
