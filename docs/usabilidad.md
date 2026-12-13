@@ -88,6 +88,21 @@ la tasa de éxito global y por tarea. Si hay menos de cinco participantes, o si 
 archivo, el reporte lo advierte y el comando termina con código 1. Si un valor está fuera de rango, se repite
 o falta, explica en qué fila.
 
+## Aplicación realizada (diciembre de 2026)
+
+La prueba se aplicó de forma remota y no moderada con un formulario de Google, enviado por mensaje a dos
+estudiantes que participaron de forma voluntaria y anónima (`P01` y `P02`). El formulario incluyó cuatro de las
+seis tareas (T1, T3, T4 y T5), con la respuesta del asistente copiada por cada participante como evidencia, y
+el SUS completo. No se aplicaron T2 ni T6 y no se midieron tiempos.
+
+Datos: [`sus_2026-12.csv`](../eval/usabilidad/sus_2026-12.csv) y
+[`tareas_2026-12.csv`](../eval/usabilidad/tareas_2026-12.csv). Reporte:
+[`usabilidad_20261213T133832.md`](../eval/reports/usabilidad_20261213T133832.md): SUS promedio 71,2 (P01 60,0;
+P02 82,5) y 100 % de éxito en las tareas (8 de 8). Con dos participantes no se cumple el mínimo de cinco del
+criterio y el resultado es solo orientativo. Las respuestas de P01 a las frases 3, 5 y 10 no concuerdan con su
+comentario ni con el resto de su cuestionario, lo que sugiere una confusión con la escala; se reportan tal como
+se registraron.
+
 ## Cómo se calcula el SUS
 
 Cada persona tiene una puntuación de 0 a 100:
