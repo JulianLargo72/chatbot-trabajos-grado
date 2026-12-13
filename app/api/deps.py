@@ -2,14 +2,17 @@
 
 import logging
 import secrets
+import sqlite3
 import threading
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, Request, status
+from fastapi import Depends, Header, HTTPException, Request, Response, status
 
 from app.core.config import Settings, obtener_configuracion
 from app.core.limite import LimitadorPorClave
+from app.services.calificaciones import AlmacenCalificaciones
 
 logger = logging.getLogger(__name__)
 
@@ -20,30 +23,19 @@ MENSAJE_SERVICIO_NO_DISPONIBLE = (
 SettingsDep = Annotated[Settings, Depends(obtener_configuracion)]
 
 
-def verificar_admin(
-    settings: SettingsDep,
-    x_admin_key: Annotated[str | None, Header(description="Clave de administrador")] = None,
-) -> None:
-    """Exige la cabecera ``X-Admin-Key`` con el valor de ``ADMIN_API_KEY``."""
-    if settings.admin_api_key is None or not settings.admin_api_key.get_secret_value():
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Endpoint administrativo deshabilitado: configure ADMIN_API_KEY.",
-        )
-    esperado = settings.admin_api_key.get_secret_value().encode()
-    if x_admin_key is None or not secrets.compare_digest(x_admin_key.encode(), esperado):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Clave de administrador inválida."
-        )
+MENSAJE_DEMASIADAS_CONSULTAS = (
+    "Hiciste muchas consultas seguidas. Espera un momento e intenta de nuevo."
+)
 
 
 @lru_cache
-def _limitador_chat(maximo: int) -> LimitadorPorClave:
+def _limitador(nombre: str, maximo: int) -> LimitadorPorClave:
+    """Un limitador por finalidad (chat, calificaciones, administración) con su propio tope."""
     return LimitadorPorClave(maximo)
 
 
-def reiniciar_limitador_chat() -> None:
-    _limitador_chat.cache_clear()
+def reiniciar_limitadores() -> None:
+    _limitador.cache_clear()
 
 
 def _ip_del_cliente(request: Request) -> str:
@@ -53,18 +45,74 @@ def _ip_del_cliente(request: Request) -> str:
     return reenviada or (request.client.host if request.client else "desconocida")
 
 
-def limitar_consultas(request: Request, settings: SettingsDep) -> None:
-    """Responde 429 con ``Retry-After`` si la IP supera las consultas por minuto permitidas."""
-    maximo = settings.limite_chat_por_minuto
+def _exigir_cupo(nombre: str, maximo: int, clave: str) -> None:
     if maximo == 0:
         return
-    espera = _limitador_chat(maximo).intentar(_ip_del_cliente(request))
+    espera = _limitador(nombre, maximo).intentar(clave)
     if espera is not None:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Hiciste muchas consultas seguidas. Espera un momento e intenta de nuevo.",
+            detail=MENSAJE_DEMASIADAS_CONSULTAS,
             headers={"Retry-After": str(espera)},
         )
+
+
+def limitar_consultas(request: Request, settings: SettingsDep) -> None:
+    """Responde 429 con ``Retry-After`` si la IP supera las consultas por minuto permitidas."""
+    _exigir_cupo("chat", settings.limite_chat_por_minuto, _ip_del_cliente(request))
+
+
+def limitar_calificaciones(request: Request, settings: SettingsDep) -> None:
+    _exigir_cupo(
+        "calificaciones", settings.limite_calificaciones_por_minuto, _ip_del_cliente(request)
+    )
+
+
+def verificar_admin(
+    settings: SettingsDep,
+    response: Response,
+    x_admin_key: Annotated[str | None, Header(description="Clave de administrador")] = None,
+) -> None:
+    """Exige la cabecera ``X-Admin-Key`` con el valor de ``ADMIN_API_KEY``.
+
+    Antes de comparar aplica un tope global de peticiones por minuto: adivinar la clave por
+    fuerza bruta deja de ser viable aunque el atacante cambie de IP. Las respuestas
+    administrativas nunca se guardan en caché.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    if settings.admin_api_key is None or not settings.admin_api_key.get_secret_value():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Endpoint administrativo deshabilitado: configure ADMIN_API_KEY.",
+        )
+    _exigir_cupo("admin", settings.limite_admin_por_minuto, "global")
+    esperado = settings.admin_api_key.get_secret_value().encode()
+    if x_admin_key is None or not secrets.compare_digest(x_admin_key.encode(), esperado):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Clave de administrador inválida."
+        )
+
+
+@lru_cache
+def _almacen_calificaciones(ruta: Path, max_filas: int) -> AlmacenCalificaciones:
+    return AlmacenCalificaciones(ruta, max_filas)
+
+
+def reiniciar_almacen_calificaciones() -> None:
+    _almacen_calificaciones.cache_clear()
+
+
+def obtener_almacen_calificaciones(settings: SettingsDep) -> AlmacenCalificaciones:
+    """Devuelve el almacén de calificaciones o responde 503 si el disco no permite escribir."""
+    try:
+        return _almacen_calificaciones(
+            settings.calificaciones_db, settings.calificaciones_max_filas
+        )
+    except (OSError, sqlite3.Error) as exc:
+        logger.error("No se pudo abrir el almacén de calificaciones", exc_info=True)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, MENSAJE_SERVICIO_NO_DISPONIBLE
+        ) from exc
 
 
 # ------------------------------------------------------------------ Servicio de chat

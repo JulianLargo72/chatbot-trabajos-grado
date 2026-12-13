@@ -1,13 +1,23 @@
-"""Rutas administrativas: reindexar el corpus sin reiniciar el servidor (HU04)."""
+"""Rutas administrativas: reindexar el corpus (HU04) y consultar las calificaciones (HU14)."""
 
 import logging
+import sqlite3
 import threading
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 
-from app.api.deps import SettingsDep, invalidar_servicio_chat, verificar_admin
+from app.api.deps import (
+    MENSAJE_SERVICIO_NO_DISPONIBLE,
+    SettingsDep,
+    invalidar_servicio_chat,
+    obtener_almacen_calificaciones,
+    verificar_admin,
+)
 from app.rag.index_store import ModeloEmbeddingsDistintoError
+from app.schemas.calificacion import ListaCalificaciones
+from app.services.calificaciones import AlmacenCalificaciones
 from app.services.ingestion import ingestar
 
 logger = logging.getLogger(__name__)
@@ -45,6 +55,7 @@ class IngestaResponse(BaseModel):
     dependencies=[Depends(verificar_admin)],
     responses={
         401: {"description": "Clave inválida"},
+        429: {"description": "Demasiadas peticiones administrativas (ver Retry-After)"},
         409: {"description": "Ingesta en curso"},
         422: {"description": "Registro de documentos inválido"},
     },
@@ -69,3 +80,28 @@ def ingest(settings: SettingsDep, reset: bool = False) -> IngestaResponse:
     return IngestaResponse(
         **{k: v for k, v in resultado.como_dict().items() if k in IngestaResponse.model_fields}
     )
+
+
+@router.get(
+    "/calificaciones",
+    response_model=ListaCalificaciones,
+    summary="Lista las calificaciones de los estudiantes, las más recientes primero",
+    dependencies=[Depends(verificar_admin)],
+    responses={
+        401: {"description": "Clave inválida"},
+        429: {"description": "Demasiadas peticiones administrativas (ver Retry-After)"},
+        503: {"description": "No se pudo leer el almacén de calificaciones"},
+    },
+)
+def listar_calificaciones(
+    almacen: Annotated[AlmacenCalificaciones, Depends(obtener_almacen_calificaciones)],
+    limite: Annotated[int, Query(ge=1, le=100)] = 50,
+    desplazamiento: Annotated[int, Query(ge=0, le=100_000)] = 0,
+) -> ListaCalificaciones:
+    try:
+        return almacen.listar(limite, desplazamiento)
+    except sqlite3.Error as exc:
+        logger.error("No se pudieron leer las calificaciones", exc_info=True)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, MENSAJE_SERVICIO_NO_DISPONIBLE
+        ) from exc
