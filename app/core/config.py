@@ -70,8 +70,11 @@ class Settings(BaseSettings):
     # Claves de administrador incorrectas por minuto, contadas en conjunto y no por IP. Al pasarlo,
     # las siguientes incorrectas responden 429; la clave correcta nunca se bloquea. 0 lo desactiva.
     limite_admin_fallos_por_minuto: int = Field(default=10, ge=0)
-    # Calificaciones guardadas (HU14); al superar el máximo se descartan las más antiguas.
-    calificaciones_db: Path = Path("data/calificaciones.sqlite3")
+    # Base de Turso donde se guardan las calificaciones (HU14). Sin ellas, calificar y consultar
+    # las calificaciones responden 503; el chat sigue funcionando.
+    turso_database_url: str | None = None
+    turso_auth_token: SecretStr | None = None
+    # Al superar el máximo se descartan las calificaciones más antiguas.
     calificaciones_max_filas: int = Field(default=5000, ge=1)
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     # Vistas previas de Vercel (una URL por rama o commit): solo las del proyecto de este frontend.
@@ -88,6 +91,18 @@ class Settings(BaseSettings):
         if isinstance(valor, str):
             origenes = [origen.strip().rstrip("/") for origen in valor.split(",")]
             return [origen for origen in origenes if origen]
+        return valor
+
+    @field_validator("turso_database_url", mode="before")
+    @classmethod
+    def _validar_url_de_turso(cls, valor: object) -> object:
+        """Vacío es «sin configurar». Solo se admiten conexiones cifradas: el token viaja en cada
+        petición y por ``http://`` quedaría a la vista."""
+        if not isinstance(valor, str) or not valor.strip():
+            return None
+        valor = valor.strip()
+        if not valor.startswith(("libsql://", "https://")):
+            raise ValueError("TURSO_DATABASE_URL debe empezar por libsql:// o https://")
         return valor
 
     @field_validator("cors_origin_regex", mode="before")

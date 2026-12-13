@@ -2,10 +2,8 @@
 
 import logging
 import secrets
-import sqlite3
 import threading
 from functools import lru_cache
-from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, Request, Response, status
@@ -13,6 +11,7 @@ from fastapi import Depends, Header, HTTPException, Request, Response, status
 from app.core.config import Settings, obtener_configuracion
 from app.core.limite import LimitadorPorClave
 from app.services.calificaciones import AlmacenCalificaciones
+from app.services.turso import ClienteTurso
 
 logger = logging.getLogger(__name__)
 
@@ -101,8 +100,8 @@ def verificar_admin(
 
 
 @lru_cache
-def _almacen_calificaciones(ruta: Path, max_filas: int) -> AlmacenCalificaciones:
-    return AlmacenCalificaciones(ruta, max_filas)
+def _almacen_calificaciones(url: str, token: str, max_filas: int) -> AlmacenCalificaciones:
+    return AlmacenCalificaciones(ClienteTurso(url, token), max_filas)
 
 
 def reiniciar_almacen_calificaciones() -> None:
@@ -110,16 +109,15 @@ def reiniciar_almacen_calificaciones() -> None:
 
 
 def obtener_almacen_calificaciones(settings: SettingsDep) -> AlmacenCalificaciones:
-    """Devuelve el almacén de calificaciones o responde 503 si el disco no permite escribir."""
-    try:
-        return _almacen_calificaciones(
-            settings.calificaciones_db, settings.calificaciones_max_filas
-        )
-    except (OSError, sqlite3.Error) as exc:
-        logger.error("No se pudo abrir el almacén de calificaciones", exc_info=True)
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, MENSAJE_SERVICIO_NO_DISPONIBLE
-        ) from exc
+    """Devuelve el almacén de calificaciones o responde 503 si Turso no está configurado."""
+    if settings.turso_database_url is None or settings.turso_auth_token is None:
+        logger.error("Faltan TURSO_DATABASE_URL o TURSO_AUTH_TOKEN: no se guardan calificaciones")
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, MENSAJE_SERVICIO_NO_DISPONIBLE)
+    return _almacen_calificaciones(
+        settings.turso_database_url,
+        settings.turso_auth_token.get_secret_value(),
+        settings.calificaciones_max_filas,
+    )
 
 
 # ------------------------------------------------------------------ Servicio de chat

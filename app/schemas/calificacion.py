@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.chat import TipoRespuesta
 
-# Topes de tamaño: el endpoint es público y lo que recibe se guarda en disco.
+# Topes de tamaño: el endpoint es público y lo que recibe se guarda en la base de datos.
 MAX_PREGUNTA = 1000
 MAX_RESPUESTA = 8000
 MAX_FUENTES = 10

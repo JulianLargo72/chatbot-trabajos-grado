@@ -24,6 +24,8 @@ Variables de entorno (se cargan en el panel de Render, no en el repositorio):
 | `GOOGLE_API_KEY` | Clave de Gemini (obligatoria) |
 | `ADMIN_API_KEY` | Protege `POST /api/admin/ingest`; sin ella el endpoint queda deshabilitado |
 | `CORS_ORIGINS` | Orígenes permitidos del frontend, separados por comas (sin `*`) |
+| `TURSO_DATABASE_URL` | URL de la base de Turso (`libsql://...`) donde se guardan las calificaciones |
+| `TURSO_AUTH_TOKEN` | Token de esa base; solo en este panel y en el `.env` local |
 | `CORS_ORIGIN_REGEX` | Vistas previas de Vercel permitidas; por defecto solo las de este proyecto. Vacío la desactiva |
 | `LIMITE_CHAT_POR_MINUTO` | Consultas por minuto y por IP en `/api/chat` (30 por defecto; 0 lo desactiva) |
 | `PORT` | Lo define Render; en local el valor por defecto es 8000 |
@@ -54,8 +56,8 @@ docker run --rm -p 8000:8000 --env-file .env chatbot-backend
 - **Administración:** `/api/admin/*` exige `ADMIN_API_KEY` (de 32 caracteres o más, aleatoria, solo en las variables de
   Render; el arranque avisa si es más corta), con tope global de intentos incorrectos que nunca bloquea la clave
   correcta, comparación en tiempo constante y `Cache-Control: no-store`. Los logs
-  ocultan las claves de Google y de administración. Las calificaciones se guardan en SQLite sobre el disco
-  efímero de Render: se pierden al dormirse o redesplegar el servicio.
+  ocultan las claves de Google, de administración y de Turso. Las calificaciones van en Turso por HTTPS (la URL
+  `http://` se rechaza al arrancar), con los valores siempre como argumentos de la consulta y errores sin detalles internos.
 - **Imagen Docker:** la base se fija por digest y Dependabot propone las actualizaciones.
 
 ## Verificación automática

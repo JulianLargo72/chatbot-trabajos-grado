@@ -4,6 +4,15 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Calificaciones en Turso (HU14)
+- Las calificaciones pasan de un archivo local a una base externa de Turso (plan gratuito, sin tarjeta):
+  ya no se pierden cuando el disco efímero de Render se reinicia. Cliente propio sobre `httpx`, sin
+  dependencias nuevas; la tabla se crea sola en la primera operación.
+- Variables nuevas `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`, solo en `.env` y en Render; se rechaza una URL
+  que no sea `libsql://` o `https://` y los logs ocultan el token. Sin ellas, calificar y consultar las
+  calificaciones responden 503 (el chat no se afecta) y el arranque avisa.
+- Se eliminan `CALIFICACIONES_DB` y el uso de `sqlite3`.
+
 ## [0.5.0] – 2026-12-12 · Calificaciones, administración y evaluaciones del Sprint 5
 
 ### Evaluaciones del Sprint 5 (HU15, HU17)

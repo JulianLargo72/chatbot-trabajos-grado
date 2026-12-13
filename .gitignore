@@ -25,7 +25,6 @@ htmlcov/
 # --- Datos (el índice no se versiona; los PDF del corpus sí, para el despliegue) ---
 data/chroma/*
 !data/chroma/.gitkeep
-data/*.sqlite3
 
 # --- Reportes generados (se conservan solo los que se suban a propósito) ---
 eval/reports/*.tmp

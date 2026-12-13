@@ -1,9 +1,11 @@
 """Dobles de prueba sin red: modelo de embeddings determinista y LLM simulado."""
 
 import hashlib
+import json
 import math
 import re
 
+import httpx
 from llama_index.core.base.embeddings.base import BaseEmbedding
 from llama_index.core.base.llms.types import (
     ChatMessage,
@@ -80,3 +82,89 @@ class LLMFalso(CustomLLM):
 
     def stream_complete(self, prompt: str, formatted: bool = False, **kwargs):
         yield CompletionResponse(text=self.respuesta, delta=self.respuesta)
+
+
+class TursoFalso:
+    """Servidor de Turso en memoria, sin red: entiende solo las sentencias de las calificaciones.
+
+    Se conecta al cliente real con ``transporte``, así las pruebas cubren la codificación de los
+    argumentos y la lectura de las respuestas. ``peticiones`` guarda lo que recibió, para revisar
+    qué se envía y que los valores nunca viajan dentro del texto SQL.
+    """
+
+    def __init__(self) -> None:
+        self.filas: list[dict[str, object]] = []
+        self.peticiones: list[httpx.Request] = []
+        self.estado = 200
+        self.rechazar_sql = False
+        self._siguiente_id = 1
+        self.transporte = httpx.MockTransport(self._atender)
+
+    def _atender(self, peticion: httpx.Request) -> httpx.Response:
+        self.peticiones.append(peticion)
+        if self.estado != 200:
+            return httpx.Response(self.estado, text="detalle interno: /srv/secreto")
+        resultados = []
+        for pedido in json.loads(peticion.content)["requests"]:
+            if pedido["type"] != "execute":
+                resultados.append({"type": "ok", "response": {"type": pedido["type"]}})
+            elif self.rechazar_sql:
+                resultados.append({"type": "error", "error": {"message": "SQL: /srv/secreto"}})
+            else:
+                sql = pedido["stmt"]["sql"]
+                args = [a.get("value") for a in pedido["stmt"]["args"]]
+                filas = self._ejecutar(" ".join(sql.split()), args)
+                resultados.append(
+                    {"type": "ok", "response": {"type": "execute", "result": {"rows": filas}}}
+                )
+        return httpx.Response(200, json={"results": resultados})
+
+    @staticmethod
+    def _entero(valor: object) -> dict[str, str]:
+        return {"type": "integer", "value": str(valor)}
+
+    @staticmethod
+    def _texto(valor: object) -> dict[str, str]:
+        return {"type": "text", "value": str(valor)}
+
+    def _ejecutar(self, sql: str, args: list[object]) -> list[list[dict[str, str]]]:
+        if sql.startswith("CREATE TABLE IF NOT EXISTS calificaciones"):
+            return []
+        if sql.startswith("INSERT INTO calificaciones"):
+            creada_en, pregunta, respuesta, fuentes, tipo, util = args
+            self.filas.append(
+                {
+                    "id": self._siguiente_id,
+                    "creada_en": creada_en,
+                    "pregunta": pregunta,
+                    "respuesta": respuesta,
+                    "fuentes": fuentes,
+                    "tipo": tipo,
+                    "util": int(str(util)),
+                }
+            )
+            self._siguiente_id += 1
+            return []
+        if sql.startswith("DELETE FROM calificaciones"):
+            corte = self._siguiente_id - 1 - int(str(args[0]))
+            self.filas = [f for f in self.filas if int(str(f["id"])) > corte]
+            return []
+        if sql.startswith("SELECT COUNT(*)"):
+            utiles = sum(int(str(f["util"])) for f in self.filas)
+            return [[self._entero(len(self.filas)), self._entero(utiles)]]
+        if sql.startswith("SELECT id, creada_en"):
+            limite, desplazamiento = int(str(args[0])), int(str(args[1]))
+            recientes = sorted(self.filas, key=lambda f: -int(str(f["id"])))
+            return [
+                [
+                    self._entero(f["id"]),
+                    self._texto(f["creada_en"]),
+                    self._texto(f["pregunta"]),
+                    self._texto(f["respuesta"]),
+                    self._texto(f["fuentes"]),
+                    self._texto(f["tipo"]),
+                    self._entero(f["util"]),
+                ]
+                for f in recientes[desplazamiento : desplazamiento + limite]
+            ]
+        raise AssertionError(f"Sentencia no prevista en la prueba: {sql}")

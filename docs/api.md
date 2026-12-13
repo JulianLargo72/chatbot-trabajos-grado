@@ -31,7 +31,7 @@ Documentación interactiva en `/docs` (Swagger). Otras rutas: `GET /health`, `PO
 
 `POST /api/feedback` guarda la valoración de una respuesta. Cuerpo: `pregunta` (3 a 1000 caracteres), `respuesta` (hasta 8000), `fuentes` (hasta 10), `tipo` y `util` (`true` o `false`). Responde 204. No acepta campos adicionales, no llama a Gemini y no guarda la IP ni otro dato del estudiante. Se limita a 10 por minuto y por IP (`LIMITE_CALIFICACIONES_POR_MINUTO`); al pasarse responde 429 con `Retry-After`. Antes de guardar se tapan los correos y los números de 7 o más dígitos de la pregunta y la respuesta (`[correo]`, `[número]`).
 
-Se guardan en SQLite (`CALIFICACIONES_DB`), hasta `CALIFICACIONES_MAX_FILAS` (5000): al superarlas se descartan las más antiguas. El disco gratuito de Render es efímero, así que se pierden cuando el servicio se duerme o se redespliega.
+Se guardan en Turso (`TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`), hasta `CALIFICACIONES_MAX_FILAS` (5000): al superarlas se descartan las más antiguas. Si Turso no está configurado o no responde, calificar y consultar las calificaciones responden 503 con un mensaje genérico (el detalle queda solo en el log).
 
 ## Administración
 

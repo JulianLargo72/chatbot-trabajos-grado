@@ -1,7 +1,6 @@
 """Rutas administrativas: reindexar el corpus (HU04) y consultar las calificaciones (HU14)."""
 
 import logging
-import sqlite3
 import threading
 from typing import Annotated
 
@@ -19,6 +18,7 @@ from app.rag.index_store import ModeloEmbeddingsDistintoError
 from app.schemas.calificacion import ListaCalificaciones
 from app.services.calificaciones import AlmacenCalificaciones
 from app.services.ingestion import ingestar
+from app.services.turso import TursoError
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/admin", tags=["administración"])
@@ -100,7 +100,7 @@ def listar_calificaciones(
 ) -> ListaCalificaciones:
     try:
         return almacen.listar(limite, desplazamiento)
-    except sqlite3.Error as exc:
+    except TursoError as exc:
         logger.error("No se pudieron leer las calificaciones", exc_info=True)
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, MENSAJE_SERVICIO_NO_DISPONIBLE
