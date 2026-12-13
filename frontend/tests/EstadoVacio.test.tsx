@@ -4,11 +4,16 @@ import userEvent from "@testing-library/user-event";
 import EstadoVacio from "@/components/EstadoVacio";
 
 describe("EstadoVacio", () => {
-  it("explica que los formatos son la base de los trabajos de grado de toda la institución", () => {
+  it("habla de los formatos de la institución, sin limitarlos a una facultad", () => {
     render(<EstadoVacio onElegir={() => {}} />);
-    expect(screen.getByText(/formatos oficiales de anteproyecto/i)).toHaveTextContent(
-      /todos los programas de la institución/,
-    );
+    const texto = screen.getByText(/formatos oficiales de anteproyecto/i);
+    expect(texto).toHaveTextContent(/Politécnico Grancolombiano/);
+    expect(texto).not.toHaveTextContent(/facultad/i);
+  });
+
+  it("la lista de ejemplos tiene nombre propio aunque la frase se oculte", () => {
+    render(<EstadoVacio onElegir={() => {}} />);
+    expect(screen.getByRole("list", { name: /Prueba con una de estas preguntas/ })).toBeInTheDocument();
   });
 
   it("no lleva la atribución del logo: vive en la página de créditos", () => {

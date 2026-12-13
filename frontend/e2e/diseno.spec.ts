@@ -95,3 +95,18 @@ test("el botón del encabezado separa Nueva de conversación", async ({ page }) 
   });
   expect(separacion).toBeGreaterThanOrEqual(3);
 });
+
+test("las tres preguntas de ejemplo se ven sin desplazar", async ({ page }) => {
+  const alto = page.viewportSize()?.height ?? 0;
+  test.skip(alto < 500, "En horizontal no cabe: ahí se desplaza solo main");
+  await simularApi(page, []);
+  await abrir(page);
+  const m = await page.evaluate(() => {
+    const ultimo = [...document.querySelectorAll("section button")].at(-1)!.getBoundingClientRect();
+    return {
+      fondoEjemplo: ultimo.bottom,
+      fondoMain: document.querySelector("main")!.getBoundingClientRect().bottom,
+    };
+  });
+  expect(m.fondoEjemplo).toBeLessThanOrEqual(m.fondoMain);
+});

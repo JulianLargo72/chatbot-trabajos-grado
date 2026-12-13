@@ -1,6 +1,12 @@
 .vacio {
   /* Sin tope propio: ocupa la misma columna que el hilo y la caja */
-  padding: 2.5rem 0 1rem;
+  padding: 1.25rem 0 1rem;
+}
+
+@media (min-width: 600px) {
+  .vacio {
+    padding-top: 2.5rem;
+  }
 }
 
 .titulo {
@@ -13,12 +19,13 @@
 
 .texto {
   margin: 0;
+  font-size: 0.9375rem;
   max-width: 62ch;
   color: var(--texto);
 }
 
 .sugerencia {
-  margin: 1.75rem 0 0.5rem;
+  margin: 1.25rem 0 0.5rem;
   font-size: 0.875rem;
   color: var(--texto-suave);
 }
@@ -50,4 +57,12 @@
 .ejemplo:hover {
   border-color: var(--azul-principal);
   background: var(--superficie-suave);
+}
+
+/* En celulares de poco alto (iPhone SE) el título y las tres preguntas deben verse sin desplazar */
+@media (max-height: 640px) and (max-width: 480px) {
+  .texto,
+  .sugerencia {
+    display: none;
+  }
 }
