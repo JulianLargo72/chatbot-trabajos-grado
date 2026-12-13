@@ -4,7 +4,7 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
-## [0.5.1] – 2026-12-13 · Calificaciones en Turso
+## [0.5.1] – 2026-12-13 · Calificaciones en Turso y accesibilidad
 
 ### Calificaciones en Turso (HU14)
 - Las calificaciones pasan de un archivo local a una base externa de Turso (plan gratuito, sin tarjeta):
@@ -14,6 +14,12 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
   que no sea `libsql://` o `https://` y los logs ocultan el token. Sin ellas, calificar y consultar las
   calificaciones responden 503 (el chat no se afecta) y el arranque avisa.
 - Se eliminan `CALIFICACIONES_DB` y el uso de `sqlite3`.
+
+### Interfaz
+- Accesibilidad: la región que anuncia la respuesta al lector de pantalla ya no lee el markdown sin
+  procesar (los asteriscos y símbolos de formato); se convierte a texto plano antes de anunciarla.
+- El aviso de arranque en frío dice «hasta un minuto y medio», que es lo que tarda Render más el modelo.
+  No se agrega ningún ping para mantener el servicio despierto, para no gastar la cuota de Render.
 
 ## [0.5.0] – 2026-12-12 · Calificaciones, administración y evaluaciones del Sprint 5
 
