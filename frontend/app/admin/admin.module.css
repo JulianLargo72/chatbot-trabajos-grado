@@ -1,0 +1,31 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.principal {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.columna {
+  max-width: calc(var(--columna) + 2rem);
+  margin: 0 auto;
+  padding: 2rem max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+}
+
+/* El azul de enlace da 4,01:1 sobre el fondo gris de la página: aquí se usa el azul principal */
+.columna a {
+  color: var(--azul-principal);
+}
+
+.volver {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0;
+  font-weight: 600;
+}

@@ -43,6 +43,14 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Pantalla interna: ni buscadores ni cachés intermedias
+        source: "/admin",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
     ];
   },
 };

@@ -9,6 +9,19 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 - Se retiran la página `/creditos`, el enlace "Créditos" del pie y `public/ATRIBUCIONES.md`: el logo
   ya no es el archivo de Wikimedia Commons que pedía atribución.
 
+### Calificaciones y administración (HU14)
+- Cada respuesta tiene los botones Útil y No útil. Se guarda la pregunta, la respuesta, las fuentes y
+  la valoración, sin datos personales.
+- Página `/admin`: pide la clave de administrador (solo en memoria, enviada en la cabecera y nunca en la
+  URL), muestra las calificaciones con su resumen y permite reindexar los documentos.
+- Seguridad: tope global de consultas por minuto al chat (una IP inventada en `X-Forwarded-For` ya no
+  agota la cuota de Gemini); la clave de administrador correcta nunca se bloquea por intentos ajenos y el
+  arranque avisa si tiene menos de 32 caracteres; los correos y números de 7 o más dígitos se tapan antes
+  de guardar una calificación; aviso de privacidad antes de calificar; solo se abren los enlaces de
+  `poli.edu.co` que aparezcan en una respuesta.
+- Backend: `POST /api/feedback` y `GET /api/admin/calificaciones`; `Cache-Control: no-store` en las
+  respuestas administrativas y los logs ocultan las claves de Google y de administración.
+
 ## [0.4.1] – 2026-12-12 · Calidad, celular, seguridad y documentación
 
 ### Interfaz

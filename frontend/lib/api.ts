@@ -1,4 +1,4 @@
-import type { RespuestaChat, TipoRespuesta } from "./tipos";
+import type { Fuente, RespuestaChat, TipoRespuesta } from "./tipos";
 
 const configurada = process.env.NEXT_PUBLIC_API_URL;
 const enProduccion = process.env.NODE_ENV === "production";
@@ -95,6 +95,34 @@ export async function enviarPregunta(pregunta: string, cancelar?: AbortSignal): 
   } finally {
     clearTimeout(temporizador);
     cancelar?.removeEventListener("abort", alCancelar);
+  }
+}
+
+export type DatosCalificacion = {
+  pregunta: string;
+  respuesta: string;
+  fuentes: Fuente[];
+  tipo: TipoRespuesta;
+  util: boolean;
+};
+
+/** Envía la calificación de una respuesta (HU14). No lleva datos del estudiante. */
+export async function enviarCalificacion(datos: DatosCalificacion): Promise<void> {
+  const control = new AbortController();
+  const temporizador = setTimeout(() => control.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(`${API_URL}/api/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+      signal: control.signal,
+    });
+    if (!res.ok) throw new ErrorApi(tipoPorEstado(res));
+  } catch (e) {
+    if (e instanceof ErrorApi) throw e;
+    throw new ErrorApi(control.signal.aborted ? "tiempo" : "red");
+  } finally {
+    clearTimeout(temporizador);
   }
 }
 

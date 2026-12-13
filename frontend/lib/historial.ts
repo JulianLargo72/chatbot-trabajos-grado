@@ -8,7 +8,8 @@ function esMensaje(dato: unknown): dato is MensajeChat {
   const m = dato as Record<string, unknown>;
   if (typeof m.id !== "string" || typeof m.texto !== "string") return false;
   if (m.rol === "usuario") return true;
-  return m.rol === "asistente" && typeof m.tipo === "string" && Array.isArray(m.fuentes);
+  if (m.rol !== "asistente" || typeof m.tipo !== "string" || !Array.isArray(m.fuentes)) return false;
+  return m.valoracion === undefined || m.valoracion === "util" || m.valoracion === "no_util";
 }
 
 export function leerHistorial(): MensajeChat[] {

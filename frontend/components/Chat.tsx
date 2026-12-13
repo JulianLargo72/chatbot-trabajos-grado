@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ErrorApi, despertarBackend, enviarPregunta } from "@/lib/api";
 import { borrarHistorial, guardarHistorial, leerHistorial } from "@/lib/historial";
 import { esTactil } from "@/lib/tactil";
-import type { MensajeChat } from "@/lib/tipos";
+import type { MensajeChat, Valoracion } from "@/lib/tipos";
 import { useAltoVisible } from "@/lib/useAltoVisible";
 import Cargando from "./Cargando";
 import CajaPregunta from "./CajaPregunta";
@@ -33,6 +33,8 @@ export default function Chat() {
   const [lento, setLento] = useState(false);
   const { compacto, teclado, minimo } = useAltoVisible();
   const [respuestaNueva, setRespuestaNueva] = useState("");
+  // Qué se mostró la última vez que se desplazó: calificar una respuesta no cambia el hilo, no debe moverlo
+  const vistaDesplazada = useRef("");
 
   // El historial se lee tras montar: en el servidor no hay sessionStorage
   useEffect(() => {
@@ -65,6 +67,9 @@ export default function Chat() {
   useEffect(() => {
     const contenedor = principal.current;
     if (!contenedor) return;
+    const vista = `${mensajes.length}|${mensajes.at(-1)?.id}|${pendiente}|${error?.mensaje}`;
+    if (vista === vistaDesplazada.current) return;
+    vistaDesplazada.current = vista;
     if (mensajes.length === 0 && !pendiente && !error) {
       contenedor.scrollTo({ top: 0 });
       return;
@@ -125,6 +130,16 @@ export default function Chat() {
     }
   }
 
+  function marcarCalificada(id: string, valoracion: Valoracion) {
+    fijar(actual.current.map((m) => (m.id === id && m.rol === "asistente" ? { ...m, valoracion } : m)));
+  }
+
+  // El mensaje se vacía un instante para que se anuncie aunque repita el anterior
+  function anunciar(texto: string) {
+    setRespuestaNueva("");
+    queueMicrotask(() => setRespuestaNueva(texto));
+  }
+
   function detener() {
     abortar.current?.abort();
     setPendiente(false);
@@ -169,9 +184,18 @@ export default function Chat() {
             {anuncio}
           </p>
           <div ref={hilo} role="region" aria-label="Conversación" tabIndex={-1} className={styles.hilo}>
-            {mensajes.map((m) => (
-              <Mensaje key={m.id} mensaje={m} />
-            ))}
+            {mensajes.map((m, i) => {
+              const anterior = mensajes[i - 1];
+              return (
+                <Mensaje
+                  key={m.id}
+                  mensaje={m}
+                  pregunta={anterior?.rol === "usuario" ? anterior.texto : undefined}
+                  onCalificada={marcarCalificada}
+                  onAviso={anunciar}
+                />
+              );
+            })}
             {pendiente && <Cargando lento={lento} />}
             {error && (
               <ErrorMensaje mensaje={error.mensaje} onReintentar={() => enviar(error.pregunta, true)} />

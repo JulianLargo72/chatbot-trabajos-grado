@@ -33,7 +33,7 @@ Corpus de 2 documentos y banco de 33 preguntas (23 del dominio, 5 sin informaci�
 | HU09 Fuera de dominio | Rechazo en las 5 preguntas C | **5 de 5** | [`docs/system_prompt.md`](docs/system_prompt.md) |
 | HU10 a HU12 Interfaz | Chat, fuentes visibles, carga y errores | Next.js con historial de sesión | `frontend/` |
 | HU13 URL pública | Frontend y backend en la nube | Vercel y Render | enlaces de arriba |
-| HU14 Calificación | Útil o no útil, con pregunta, respuesta y fuentes | `POST /api/feedback`, SQLite | [`docs/api.md`](docs/api.md) |
+| HU14 Calificación | Útil o no útil con pregunta, respuesta y fuentes (SQLite); vista `/admin` con clave | `POST /api/feedback`, `Calificar.tsx` y `Admin.tsx` | [`docs/api.md`](docs/api.md) |
 
 ## Arquitectura
 
@@ -83,7 +83,7 @@ npm run dev                          # http://localhost:3000
 | Backend: lint, formato y tipos | `ruff check .` · `ruff format --check .` · `mypy` | sin errores |
 | Backend: pruebas | `pytest --cov` (191, LLM y embeddings simulados; incluye las de SQLite) | 90 % de cobertura |
 | Frontend: formato, lint y tipos | `npm run format:check` · `npm run lint` · `npm run typecheck` | sin errores |
-| Frontend: pruebas | `npm test` (101, Vitest) | 80 % de sentencias |
+| Frontend: pruebas | `npm test` (162, Vitest) | 80 % de sentencias |
 | Frontend: E2E | `npm run test:e2e` (Playwright, 7 dispositivos, API simulada) | todas en verde |
 | Producción | `npm run test:e2e:prod` (consulta real a la app publicada) | todas en verde |
 | Evaluación | `python -m app.cli eval` · `python -m app.cli eval-chat` | ver Resultados |

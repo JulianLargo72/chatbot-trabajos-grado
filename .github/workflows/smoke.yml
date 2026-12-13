@@ -38,12 +38,17 @@ jobs:
           echo "$h"
           echo "$h" | grep -qi "^access-control-allow-origin: $WEB" || { echo "::error::CORS no permite $WEB"; exit 1; }
       - name: Las rutas de calificaciones están desplegadas y protegidas
-        # Un cuerpo vacío se rechaza antes de guardar nada y sin clave no se listan: no escribe datos
+        # Un cuerpo vacío se rechaza antes de guardar nada y sin clave no se listan: no escribe datos.
+        # Reintenta porque Render puede tardar más que la espera inicial en publicar la versión nueva.
         run: |
-          c=$(curl -s -m 60 -o /dev/null -w '%{http_code}' -X POST "$API/api/feedback" \
-            -H "Content-Type: application/json" -d '{}')
-          [ "$c" = "422" ] || { echo "::error::POST /api/feedback respondió $c (se esperaba 422)"; exit 1; }
-          c=$(curl -s -m 60 -o /dev/null -w '%{http_code}' "$API/api/admin/calificaciones")
-          [ "$c" = "401" ] || { echo "::error::GET /api/admin/calificaciones sin clave respondió $c (se esperaba 401)"; exit 1; }
+          for i in $(seq 1 10); do
+            f=$(curl -s -m 60 -o /dev/null -w '%{http_code}' -X POST "$API/api/feedback" \
+              -H "Content-Type: application/json" -d '{}')
+            a=$(curl -s -m 60 -o /dev/null -w '%{http_code}' "$API/api/admin/calificaciones")
+            echo "intento $i: feedback=$f admin=$a"
+            [ "$f" = "422" ] && [ "$a" = "401" ] && exit 0
+            sleep 30
+          done
+          echo "::error::Las rutas de calificaciones no respondieron 422 y 401"; exit 1
       - name: El frontend responde
         run: curl -fsS -m 60 -o /dev/null "$WEB/"
