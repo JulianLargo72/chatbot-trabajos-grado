@@ -167,6 +167,15 @@ def test_reporte_markdown_y_json(tmp_path: Path) -> None:
     assert json.loads(ruta_json.read_text(encoding="utf-8"))["participantes_sus"] == 5
 
 
+def test_reporte_sin_tiempos_omite_la_columna(tmp_path: Path) -> None:
+    sus = leer_sus(_sus(tmp_path, ["P01,5,1,5,1,5,1,5,1,5,1"]))
+    rep = analizar(sus, leer_tareas(_tareas(tmp_path, ["P01,T1,1,"])))
+    _, ruta_md = guardar_reporte(rep, tmp_path / "r")
+    texto = ruta_md.read_text(encoding="utf-8")
+    assert "| Tarea | Intentos | Éxitos | Tasa de éxito |\n" in texto
+    assert "Tiempo promedio" not in texto and "| T1 | 1 | 1 | 100,0 % |" in texto
+
+
 def test_cli(tmp_path: Path, capsys) -> None:
     sus, tareas = _cinco(tmp_path)
     salida = tmp_path / "reportes"

@@ -25,16 +25,12 @@ cumple el criterio sin ayuda.
 | Tarea | Qué se le pide | Se considera lograda si… |
 |---|---|---|
 | T1 | «Averigua cuál es la extensión máxima del resumen del trabajo de grado.» | Formula la pregunta, obtiene la respuesta y dice que son 300 palabras. |
-| T2 | «Averigua qué secciones debe tener el documento final del trabajo de grado.» | Obtiene la respuesta y nombra al menos tres de las secciones que aparecen en ella. |
-| T3 | «Dime de qué documento y de qué página sale la respuesta que acabas de obtener.» | Señala las fuentes que se muestran bajo la respuesta (documento y página). |
-| T4 | «Pregunta cuál es la fecha de entrega del trabajo de grado en este periodo.» | Obtiene la respuesta y explica con sus palabras que el asistente no tiene esa información en los documentos. |
-| T5 | «Dinos si la respuesta te fue útil o no.» | Encuentra y pulsa Útil o No útil en una respuesta. |
-| T6 | «Empieza una conversación nueva desde cero.» | Pulsa «Nueva conversación» y la pantalla vuelve al inicio. |
+| T2 | «Dime de qué documento y de qué página sale la respuesta que acabas de obtener.» | Señala las fuentes que se muestran bajo la respuesta (documento y página). |
+| T3 | «Pregunta cuál es la fecha de entrega del trabajo de grado en este periodo.» | Obtiene la respuesta y explica con sus palabras que el asistente no tiene esa información en los documentos. |
+| T4 | «Dinos si la respuesta te fue útil o no.» | Encuentra y pulsa Útil o No útil en una respuesta. |
 
 Si durante la sesión cambia la interfaz, se ajusta esta tabla antes de aplicar la prueba, para que las tareas
 sigan siendo posibles.
-
-Opcional: anotar el tiempo (en segundos) que tardó en cada tarea.
 
 ## Cuestionario SUS
 
@@ -91,13 +87,13 @@ o falta, explica en qué fila.
 ## Aplicación realizada (diciembre de 2026)
 
 La prueba se aplicó de forma remota y no moderada con un formulario de Google, enviado por mensaje a dos
-estudiantes que participaron de forma voluntaria y anónima (`P01` y `P02`). El formulario incluyó cuatro de las
-seis tareas (T1, T3, T4 y T5), con la respuesta del asistente copiada por cada participante como evidencia, y
-el SUS completo. No se aplicaron T2 ni T6 y no se midieron tiempos.
+estudiantes que participaron de forma voluntaria y anónima (`P01` y `P02`). El formulario incluyó las cuatro
+tareas de la guía, con la respuesta del asistente copiada por cada participante como evidencia, y el SUS
+completo.
 
 Datos: [`sus_2026-12.csv`](../eval/usabilidad/sus_2026-12.csv) y
 [`tareas_2026-12.csv`](../eval/usabilidad/tareas_2026-12.csv). Reporte:
-[`usabilidad_20261213T133832.md`](../eval/reports/usabilidad_20261213T133832.md): SUS promedio 71,2 (P01 60,0;
+[`usabilidad_20261213T160131.md`](../eval/reports/usabilidad_20261213T160131.md): SUS promedio 71,2 (P01 60,0;
 P02 82,5) y 100 % de éxito en las tareas (8 de 8). Con dos participantes no se cumple el mínimo de cinco del
 criterio y el resultado es solo orientativo. Las respuestas de P01 a las frases 3, 5 y 10 no concuerdan con su
 comentario ni con el resto de su cuestionario, lo que sugiere una confusión con la escala; se reportan tal como

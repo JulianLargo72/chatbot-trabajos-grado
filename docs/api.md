@@ -22,7 +22,7 @@ despliegue y el frontend para despertar el servicio.
 ```json
 {
   "estado": "ok",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "modelo_llm": "gemini-3.5-flash-lite",
   "modelo_embeddings": "gemini-embedding-001",
   "clave_gemini_configurada": true,

@@ -247,14 +247,18 @@ def reporte_markdown(rep: ReporteUsabilidad) -> str:
         f"**Tasa de éxito global: {_coma(t['tasa_exito'], ' %')}** "
         f"({t['exitos']} de {t['intentos']} intentos).",
         "",
-        "| Tarea | Intentos | Éxitos | Tasa de éxito | Tiempo promedio (s) |",
-        "|---|---|---|---|---|",
     ]
+    # El tiempo es opcional: la columna solo aparece si se anotó en alguna tarea
+    con_tiempo = any(d["tiempo_promedio_s"] is not None for d in t["por_tarea"].values())
+    encabezado = "| Tarea | Intentos | Éxitos | Tasa de éxito |"
+    separador = "|---|---|---|---|"
+    if con_tiempo:
+        encabezado += " Tiempo promedio (s) |"
+        separador += "---|"
+    lineas += [encabezado, separador]
     for nombre, d in t["por_tarea"].items():
-        lineas.append(
-            f"| {nombre} | {d['intentos']} | {d['exitos']} | {_coma(d['tasa_exito'], ' %')} | "
-            f"{_coma(d['tiempo_promedio_s'])} |"
-        )
+        fila = f"| {nombre} | {d['intentos']} | {d['exitos']} | {_coma(d['tasa_exito'], ' %')} |"
+        lineas.append(fila + (f" {_coma(d['tiempo_promedio_s'])} |" if con_tiempo else ""))
     return "\n".join(lineas) + "\n"
 
 

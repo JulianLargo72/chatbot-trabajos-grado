@@ -62,5 +62,5 @@ Resultado de la primera tanda (`carga_20261212T225732`): 10 de 10 sin errores, t
 
 La guía de tareas, el cuestionario SUS, el cálculo y la aplicación realizada están en
 [`docs/usabilidad.md`](usabilidad.md). `python -m app.cli usabilidad --sus <sus.csv> --tareas <tareas.csv>`
-genera `eval/reports/usabilidad_<fecha>.md`. Resultado (`usabilidad_20261213T133832`): SUS promedio 71,2 y
+genera `eval/reports/usabilidad_<fecha>.md`. Resultado (`usabilidad_20261213T160131`): SUS promedio 71,2 y
 100 % de éxito en las tareas, con dos participantes.
