@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.api import deps
-from app.api.routes import admin, chat, health
+from app.api.routes import admin, chat, feedback, health
 from app.core.config import obtener_configuracion
 from app.core.logging import configurar_logging
 
@@ -30,6 +30,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "modelo_embeddings": settings.gemini_embedding_model,
         },
     )
+    if settings.admin_api_key is not None and len(settings.admin_api_key.get_secret_value()) < 32:
+        logger.warning(
+            "ADMIN_API_KEY tiene menos de 32 caracteres: usa una clave larga y aleatoria",
+            extra={"longitud": len(settings.admin_api_key.get_secret_value())},
+        )
     # Precalienta el servicio para que la primera consulta no pague la carga del índice (en
     # Render el servicio se duerme y despierta con una consulta). Si falla, arranca igual:
     # /api/chat responde 503 hasta que haya índice.
@@ -43,7 +48,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def crear_app() -> FastAPI:
     settings = obtener_configuracion()
-    configurar_logging(settings.log_level, settings.log_json)
+    configurar_logging(
+        settings.log_level,
+        settings.log_json,
+        secretos=[
+            clave.get_secret_value()
+            for clave in (settings.google_api_key, settings.admin_api_key)
+            if clave is not None
+        ],
+    )
 
     app = FastAPI(
         title=settings.app_name,
@@ -74,6 +87,7 @@ def crear_app() -> FastAPI:
     )
 
     app.include_router(chat.router)
+    app.include_router(feedback.router)
     app.include_router(health.router)
     app.include_router(admin.router)
     return app
