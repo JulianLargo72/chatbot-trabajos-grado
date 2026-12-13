@@ -36,7 +36,7 @@ Corpus de 2 documentos y banco de 33 preguntas (23 del dominio, 5 sin informaci�
 | HU15 Chatbot frente a Gemini sin RAG | Mismas 23 preguntas y condiciones; porcentajes por sistema | Reporte lado a lado listo; falta la clasificación a mano | [`linea_base_20261212T230724.md`](eval/reports/linea_base_20261212T230724.md) |
 | HU16 Usabilidad | ≥ 5 estudiantes, puntaje SUS promedio y tasa de éxito | Material y script listos; faltan los datos de la sesión | [`docs/usabilidad.md`](docs/usabilidad.md) |
 | HU17 Concurrencia | 10 consultas simultáneas sin errores y tiempo promedio | **10 de 10**, promedio 2,9 s | [`carga_20261212T225732.md`](eval/reports/carga_20261212T225732.md) |
-| HU14 Calificación | Útil o no útil con pregunta, respuesta y fuentes (SQLite); vista `/admin` con clave | `POST /api/feedback`, `Calificar.tsx` y `Admin.tsx` | [`docs/api.md`](docs/api.md) |
+| HU14 Calificación | Útil o no útil con pregunta, respuesta y fuentes (Turso); vista `/admin` con clave | `POST /api/feedback`, `Calificar.tsx` y `Admin.tsx` | [`docs/api.md`](docs/api.md) |
 
 ## Arquitectura
 
@@ -46,7 +46,7 @@ flowchart LR
     F -->|"POST /api/chat"| B["Backend<br/>FastAPI · Render"]
     B --> C[("ChromaDB<br/>9 vectores")]
     B --> G["Gemini<br/>embeddings y respuesta"]
-    B --> S[("SQLite<br/>calificaciones")]
+    B --> S[("Turso<br/>calificaciones")]
 ```
 
 1. El backend convierte la pregunta en un vector (`gemini-embedding-001`).
@@ -58,8 +58,8 @@ flowchart LR
 5. La respuesta vuelve con las fuentes: exactamente los fragmentos que recibió el modelo.
 
 El índice se reconstruye en cada arranque, porque el disco gratuito de Render es efímero y el corpus es pequeño.
-Las calificaciones (HU14) van en SQLite (`data/calificaciones.sqlite3`) y, por la misma razón, se pierden cuando el
-servicio se duerme o se redespliega.
+Las calificaciones (HU14) van en una base externa de Turso (plan gratuito, sin tarjeta), así que sobreviven a
+los reinicios y redespliegues del servicio. Sin Turso configurado, el chat funciona igual y solo calificar responde 503.
 
 ## Ejecutarlo en local
 
@@ -84,7 +84,7 @@ npm run dev                          # http://localhost:3000
 | Qué | Comando | Mínimo |
 |---|---|---|
 | Backend: lint, formato y tipos | `ruff check .` · `ruff format --check .` · `mypy` | sin errores |
-| Backend: pruebas | `pytest --cov` (241, LLM y embeddings simulados; incluye las de SQLite) | 90 % de cobertura |
+| Backend: pruebas | `pytest --cov` (258, LLM, embeddings y Turso simulados) | 90 % de cobertura |
 | Frontend: formato, lint y tipos | `npm run format:check` · `npm run lint` · `npm run typecheck` | sin errores |
 | Frontend: pruebas | `npm test` (162, Vitest) | 80 % de sentencias |
 | Frontend: E2E | `npm run test:e2e` (Playwright, 7 dispositivos, API simulada) | todas en verde |
@@ -97,7 +97,7 @@ Todo corre en GitHub Actions en cada PR; `main` exige los tres checks. Detalle e
 
 Vercel despliega `frontend/` y Render construye el `Dockerfile` en cada fusión a `main`; después un flujo
 comprueba `/health`, el CORS y el frontend. Las claves viven solo en las variables de Render (`GOOGLE_API_KEY`,
-`ADMIN_API_KEY`, `CORS_ORIGINS`); `ADMIN_API_KEY` debe ser larga y aleatoria; en Vercel solo `NEXT_PUBLIC_API_URL`, que es pública. Para volver atrás, un
+`ADMIN_API_KEY`, `CORS_ORIGINS`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`); `ADMIN_API_KEY` debe ser larga y aleatoria; en Vercel solo `NEXT_PUBLIC_API_URL`, que es pública. Para volver atrás, un
 `git revert` por PR. Pasos, variables y arranque en frío: [`docs/despliegue.md`](docs/despliegue.md).
 
 ## Estructura

@@ -1,26 +1,21 @@
 """Almacenamiento de las calificaciones de respuestas (HU14).
 
-SQLite con consultas parametrizadas. Solo guarda la pregunta, la respuesta, las fuentes, el tipo
-y la valoración: nunca la IP ni otro dato del estudiante. El disco de Render gratuito es
-efímero, así que los datos se pierden cuando el servicio se duerme o se redespliega.
+Se guardan en Turso (libSQL) con consultas parametrizadas, así sobreviven al disco efímero de
+Render. Solo guarda la pregunta, la respuesta, las fuentes, el tipo y la valoración: nunca la IP ni
+otro dato del estudiante.
 """
 
 import json
 import re
-import sqlite3
-import threading
-from collections.abc import Iterator
-from contextlib import closing, contextmanager
 from datetime import UTC, datetime
-from pathlib import Path
 
 from app.schemas.calificacion import (
     CalificacionRegistrada,
     CalificacionRequest,
-    FuenteCalificada,
     ListaCalificaciones,
     ResumenCalificaciones,
 )
+from app.services.turso import ClienteTurso, Filas, Sentencia
 
 # Datos personales que el estudiante pudo escribir sin querer: se tapan antes de guardar
 _CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -52,65 +47,73 @@ CREATE TABLE IF NOT EXISTS calificaciones (
 
 class AlmacenCalificaciones:
     """Guarda hasta ``max_filas`` calificaciones: al superarlas descarta las más antiguas, para
-    que un abuso del endpoint público no llene el disco."""
+    que un abuso del endpoint público no llene la base."""
 
-    def __init__(self, ruta: Path, max_filas: int = 5000) -> None:
-        self._ruta = ruta
+    def __init__(self, turso: ClienteTurso, max_filas: int = 5000) -> None:
+        self._turso = turso
         self._max_filas = max_filas
-        self._cerrojo = threading.Lock()
-        ruta.parent.mkdir(parents=True, exist_ok=True)
-        with self._conexion() as conexion:
-            conexion.execute(_ESQUEMA)
+        self._esquema_listo = False
 
-    @contextmanager
-    def _conexion(self) -> Iterator[sqlite3.Connection]:
-        # Una conexión por operación: sqlite3 no comparte conexiones entre hilos
-        with closing(sqlite3.connect(self._ruta, timeout=5)) as conexion, conexion:
-            yield conexion
+    def _ejecutar(self, sentencias: list[Sentencia]) -> list[Filas]:
+        """La tabla se crea en la primera operación que funcione, en la misma petición."""
+        if self._esquema_listo:
+            return self._turso.ejecutar(sentencias)
+        resultados = self._turso.ejecutar([(_ESQUEMA, []), *sentencias])
+        self._esquema_listo = True
+        return resultados[1:]
 
     def guardar(self, calificacion: CalificacionRequest) -> None:
         fuentes = json.dumps([f.model_dump() for f in calificacion.fuentes], ensure_ascii=False)
         creada_en = datetime.now(UTC).isoformat(timespec="seconds")
-        with self._cerrojo, self._conexion() as conexion:
-            conexion.execute(
-                "INSERT INTO calificaciones (creada_en, pregunta, respuesta, fuentes, tipo, util)"
-                " VALUES (?, ?, ?, ?, ?, ?)",
+        self._ejecutar(
+            [
                 (
-                    creada_en,
-                    ocultar_datos_personales(calificacion.pregunta),
-                    ocultar_datos_personales(calificacion.respuesta),
-                    fuentes,
-                    calificacion.tipo,
-                    int(calificacion.util),
+                    "INSERT INTO calificaciones"
+                    " (creada_en, pregunta, respuesta, fuentes, tipo, util)"
+                    " VALUES (?, ?, ?, ?, ?, ?)",
+                    [
+                        creada_en,
+                        ocultar_datos_personales(calificacion.pregunta),
+                        ocultar_datos_personales(calificacion.respuesta),
+                        fuentes,
+                        calificacion.tipo,
+                        calificacion.util,
+                    ],
                 ),
-            )
-            conexion.execute(
-                "DELETE FROM calificaciones WHERE id <= (SELECT MAX(id) FROM calificaciones) - ?",
-                (self._max_filas,),
-            )
+                (
+                    "DELETE FROM calificaciones"
+                    " WHERE id <= (SELECT MAX(id) FROM calificaciones) - ?",
+                    [self._max_filas],
+                ),
+            ]
+        )
 
     def listar(self, limite: int, desplazamiento: int = 0) -> ListaCalificaciones:
         """Las más recientes primero, con el resumen de todo lo guardado."""
-        with self._conexion() as conexion:
-            total, utiles = conexion.execute(
-                "SELECT COUNT(*), COALESCE(SUM(util), 0) FROM calificaciones"
-            ).fetchone()
-            filas = conexion.execute(
-                "SELECT id, creada_en, pregunta, respuesta, fuentes, tipo, util"
-                " FROM calificaciones ORDER BY id DESC LIMIT ? OFFSET ?",
-                (limite, desplazamiento),
-            ).fetchall()
+        resumen, filas = self._ejecutar(
+            [
+                ("SELECT COUNT(*), COALESCE(SUM(util), 0) FROM calificaciones", []),
+                (
+                    "SELECT id, creada_en, pregunta, respuesta, fuentes, tipo, util"
+                    " FROM calificaciones ORDER BY id DESC LIMIT ? OFFSET ?",
+                    [limite, desplazamiento],
+                ),
+            ]
+        )
+        total, utiles = int(resumen[0][0] or 0), int(resumen[0][1] or 0)
         return ListaCalificaciones(
             resumen=ResumenCalificaciones(total=total, utiles=utiles, no_utiles=total - utiles),
             calificaciones=[
-                CalificacionRegistrada(
-                    id=id_,
-                    creada_en=creada_en,
-                    pregunta=pregunta,
-                    respuesta=respuesta,
-                    fuentes=[FuenteCalificada(**f) for f in json.loads(fuentes)],
-                    tipo=tipo,
-                    util=bool(util),
+                CalificacionRegistrada.model_validate(
+                    {
+                        "id": id_,
+                        "creada_en": creada_en,
+                        "pregunta": pregunta,
+                        "respuesta": respuesta,
+                        "fuentes": json.loads(str(fuentes)),
+                        "tipo": tipo,
+                        "util": bool(util),
+                    }
                 )
                 for id_, creada_en, pregunta, respuesta, fuentes, tipo, util in filas
             ],

@@ -35,6 +35,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "ADMIN_API_KEY tiene menos de 32 caracteres: usa una clave larga y aleatoria",
             extra={"longitud": len(settings.admin_api_key.get_secret_value())},
         )
+    if settings.turso_database_url is None or settings.turso_auth_token is None:
+        logger.warning(
+            "Turso no está configurado (TURSO_DATABASE_URL y TURSO_AUTH_TOKEN): "
+            "las calificaciones responderán 503"
+        )
     # Precalienta el servicio para que la primera consulta no pague la carga del índice (en
     # Render el servicio se duerme y despierta con una consulta). Si falla, arranca igual:
     # /api/chat responde 503 hasta que haya índice.
@@ -53,7 +58,11 @@ def crear_app() -> FastAPI:
         settings.log_json,
         secretos=[
             clave.get_secret_value()
-            for clave in (settings.google_api_key, settings.admin_api_key)
+            for clave in (
+                settings.google_api_key,
+                settings.admin_api_key,
+                settings.turso_auth_token,
+            )
             if clave is not None
         ],
     )
