@@ -4,6 +4,8 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+## [0.4.1] – 2026-12-12 · Calidad, celular, seguridad y documentación
+
 ### Interfaz
 - En celulares de poco alto (iPhone SE) el título y las tres preguntas de ejemplo se ven sin
   desplazar: se ocultan el párrafo y la frase introductoria con menos de 640 px de alto y 480 px de
