@@ -33,6 +33,8 @@ Corpus de 2 documentos y banco de 33 preguntas (23 del dominio, 5 sin informaci�
 | HU09 Fuera de dominio | Rechazo en las 5 preguntas C | **5 de 5** | [`docs/system_prompt.md`](docs/system_prompt.md) |
 | HU10 a HU12 Interfaz | Chat, fuentes visibles, carga y errores | Next.js con historial de sesión | `frontend/` |
 | HU13 URL pública | Frontend y backend en la nube | Vercel y Render | enlaces de arriba |
+| HU15 Chatbot frente a Gemini sin RAG | Mismas 23 preguntas y condiciones; porcentajes por sistema | Reporte lado a lado listo; falta la clasificación a mano | [`linea_base_20261212T230724.md`](eval/reports/linea_base_20261212T230724.md) |
+| HU17 Concurrencia | 10 consultas simultáneas sin errores y tiempo promedio | **10 de 10**, promedio 2,9 s | [`carga_20261212T225732.md`](eval/reports/carga_20261212T225732.md) |
 | HU14 Calificación | Útil o no útil con pregunta, respuesta y fuentes (SQLite); vista `/admin` con clave | `POST /api/feedback`, `Calificar.tsx` y `Admin.tsx` | [`docs/api.md`](docs/api.md) |
 
 ## Arquitectura
@@ -81,7 +83,7 @@ npm run dev                          # http://localhost:3000
 | Qué | Comando | Mínimo |
 |---|---|---|
 | Backend: lint, formato y tipos | `ruff check .` · `ruff format --check .` · `mypy` | sin errores |
-| Backend: pruebas | `pytest --cov` (191, LLM y embeddings simulados; incluye las de SQLite) | 90 % de cobertura |
+| Backend: pruebas | `pytest --cov` (205, LLM y embeddings simulados; incluye las de SQLite) | 90 % de cobertura |
 | Frontend: formato, lint y tipos | `npm run format:check` · `npm run lint` · `npm run typecheck` | sin errores |
 | Frontend: pruebas | `npm test` (162, Vitest) | 80 % de sentencias |
 | Frontend: E2E | `npm run test:e2e` (Playwright, 7 dispositivos, API simulada) | todas en verde |

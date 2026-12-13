@@ -18,6 +18,7 @@ dependencies = [
     # Base vectorial y lectura de PDF
     "chromadb>=1.5,<2.0",
     "pypdf>=7.1,<8.0",
+    "httpx>=0.28,<1.0",  # prueba de carga (HU17)
 ]
 
 [project.optional-dependencies]
@@ -28,7 +29,6 @@ dev = [
     "pre-commit>=4.7,<5.0",
     "mypy>=1.20,<2.0",
     "pip-audit>=2.9,<3.0",
-    "httpx>=0.28,<1.0",  # cliente de pruebas de FastAPI
 ]
 
 [build-system]
