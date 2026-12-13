@@ -4,6 +4,14 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Evaluaciones del Sprint 5 (HU15, HU17)
+- `python -m app.cli carga`: 10 consultas simultáneas al backend desplegado, con reporte de errores y tiempo
+  promedio en `eval/reports/`. Primera tanda real: 10 de 10 sin errores, promedio 2,9 s.
+- `python -m app.cli linea-base`: las 23 preguntas de la categoría A al chatbot y a Gemini sin recuperación,
+  en las mismas condiciones, con reporte lado a lado. `linea-base-resumen` calcula los porcentajes de
+  respuestas correctas, sustentadas y no sustentadas a partir de la clasificación hecha a mano.
+- `httpx` pasa a ser dependencia de la aplicación (la usa la prueba de carga).
+
 ### Interfaz
 - Logo institucional nuevo en el encabezado y favicon del Politécnico en la pestaña (`app/icon.png`).
 - Se retiran la página `/creditos`, el enlace "Créditos" del pie y `public/ATRIBUCIONES.md`: el logo

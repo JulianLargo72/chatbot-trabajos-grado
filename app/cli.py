@@ -234,10 +234,9 @@ def cmd_eval_chat(
 
 def cmd_linea_base(banco: Path, salida: Path, pausa: float) -> int:
     """HU15: chatbot frente a Gemini sin recuperación, con las preguntas de la categoría A."""
-    from app.rag.models import crear_llm
     from app.services.chat import crear_servicio_chat
     from app.services.evaluation import cargar_banco
-    from app.services.linea_base import comparar, guardar_reporte
+    from app.services.linea_base import comparar, crear_generador_sin_rag, guardar_reporte
 
     settings = obtener_configuracion()
     servicio = crear_servicio_chat(settings)
@@ -246,7 +245,12 @@ def cmd_linea_base(banco: Path, salida: Path, pausa: float) -> int:
         print(f"\r  Comparando {n}/{total} ({pid})   ", end="", flush=True)
 
     reporte = comparar(
-        cargar_banco(banco), servicio, crear_llm(settings), settings, pausa=pausa, progreso=progreso
+        cargar_banco(banco),
+        servicio,
+        crear_generador_sin_rag(settings),
+        settings,
+        pausa=pausa,
+        progreso=progreso,
     )
     print("\r" + " " * 40 + "\r", end="")
     ruta_json, ruta_md = guardar_reporte(reporte, salida)

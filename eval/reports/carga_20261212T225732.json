@@ -1,0 +1,98 @@
+{
+  "fecha": "2026-12-12T22:57:32",
+  "url": "https://chatbot-trabajos-grado-api.onrender.com",
+  "concurrencia": 10,
+  "calentamiento_s": 0.5,
+  "total_s": 4.7,
+  "resumen": {
+    "enviadas": 10,
+    "correctas": 10,
+    "con_error": 0,
+    "todas_sin_errores": true,
+    "tiempo_promedio_ms": 2872,
+    "tiempo_mediana_ms": 2722,
+    "tiempo_maximo_ms": 4742
+  },
+  "resultados": [
+    {
+      "id": "D01",
+      "pregunta": "¿Qué secciones debe tener el documento final del trabajo de grado?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 2742,
+      "error": null
+    },
+    {
+      "id": "D02",
+      "pregunta": "¿Cuál es la extensión máxima del resumen?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 2436,
+      "error": null
+    },
+    {
+      "id": "D03",
+      "pregunta": "¿Qué debe contener el resumen del trabajo de grado?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 2392,
+      "error": null
+    },
+    {
+      "id": "D04",
+      "pregunta": "¿Qué debe incluir la introducción?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 2671,
+      "error": null
+    },
+    {
+      "id": "D05",
+      "pregunta": "¿Qué características debe reflejar el tema de estudio?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 2870,
+      "error": null
+    },
+    {
+      "id": "D06",
+      "pregunta": "¿Qué se espera en la revisión de literatura y los antecedentes?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 4742,
+      "error": null
+    },
+    {
+      "id": "D07",
+      "pregunta": "¿Puedo cambiar el nombre de la sección de revisión de literatura o de metodología?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 2871,
+      "error": null
+    },
+    {
+      "id": "D08",
+      "pregunta": "¿Qué debe contener la estrategia metodológica y desarrollo?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 2417,
+      "error": null
+    },
+    {
+      "id": "D09",
+      "pregunta": "¿Qué debo presentar en la sección de resultados?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 2702,
+      "error": null
+    },
+    {
+      "id": "D10",
+      "pregunta": "¿Qué debe incluir la discusión y conclusiones?",
+      "estado": 200,
+      "tipo": "respondida",
+      "ms": 2880,
+      "error": null
+    }
+  ]
+}

@@ -20,12 +20,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from llama_index.core.base.llms.types import ChatMessage, MessageRole
-from llama_index.core.llms import LLM
+from google import genai
+from google.genai import errors, types
 
 from app.core.config import Settings
 from app.rag import prompts
-from app.services.chat import ChatService, ServicioNoDisponibleError
+from app.rag.models import crear_config_generacion
+from app.services.chat import ChatService, CuotaAgotadaError, ServicioNoDisponibleError
 from app.services.evaluation import Banco
 
 logger = logging.getLogger(__name__)
@@ -41,6 +42,7 @@ class RespuestaSistema:
     tipo: str | None = None  # solo el chatbot clasifica su respuesta
     fuentes: list[dict] = field(default_factory=list)
     error: str | None = None
+    truncada: bool = False  # el modelo llegó al límite de tokens de salida
 
 
 @dataclass
@@ -63,38 +65,97 @@ class ReporteLineaBase:
     resultados: list[ResultadoLineaBase] = field(default_factory=list)
 
 
-def _responder_chatbot(servicio: ChatService, pregunta: str) -> RespuestaSistema:
-    try:
-        r = servicio.responder(pregunta)
-    except ServicioNoDisponibleError as exc:
-        return RespuestaSistema(respuesta="", ms=0, error=str(exc)[:300])
-    return RespuestaSistema(
-        respuesta=r.respuesta, ms=r.ms, tipo=r.tipo, fuentes=[asdict(f) for f in r.fuentes]
+Generador = Callable[[str], tuple[str, bool]]
+"""Recibe la pregunta y devuelve (texto, truncada)."""
+
+REINTENTOS_CUOTA = 2
+
+
+def crear_generador_sin_rag(settings: Settings) -> Generador:
+    """Gemini con los mismos parámetros de generación que el chatbot, pero solo con la pregunta.
+
+    Se llama al SDK de Google directamente: sin System Prompt ni fragmentos el modelo suele
+    escribir más de lo permitido y LlamaIndex descarta esa respuesta; aquí se conserva el texto y se
+    marca como truncada.
+    """
+    cliente = genai.Client(
+        api_key=settings.exigir_clave_google(),
+        http_options=types.HttpOptions(timeout=settings.llm_timeout_seconds * 1000),
+    )
+    config = crear_config_generacion(settings)
+
+    def generar(pregunta: str) -> tuple[str, bool]:
+        r = cliente.models.generate_content(
+            model=settings.gemini_llm_model, contents=pregunta, config=config
+        )
+        truncada = any(c.finish_reason == types.FinishReason.MAX_TOKENS for c in r.candidates or [])
+        return (r.text or "").strip(), truncada
+
+    return generar
+
+
+def _es_cuota(exc: Exception) -> bool:
+    return isinstance(exc, CuotaAgotadaError) or (
+        isinstance(exc, errors.APIError) and exc.code == 429
     )
 
 
-def _responder_gemini(llm: LLM, pregunta: str) -> RespuestaSistema:
-    inicio = time.perf_counter()
+def _con_reintento_por_cuota(
+    accion: Callable[[], RespuestaSistema], espera: float
+) -> RespuestaSistema:
+    """La cuota gratuita de Gemini se mide por minuto: ante un 429 se espera y se reintenta."""
+    for intento in range(REINTENTOS_CUOTA + 1):
+        try:
+            return accion()
+        except Exception as exc:
+            if _es_cuota(exc) and intento < REINTENTOS_CUOTA:
+                logger.warning("Cuota agotada; se espera %s s para reintentar", espera)
+                time.sleep(espera)
+                continue
+            raise
+    raise AssertionError("inalcanzable")
+
+
+def _responder_chatbot(servicio: ChatService, pregunta: str, espera: float) -> RespuestaSistema:
+    def accion() -> RespuestaSistema:
+        r = servicio.responder(pregunta)
+        return RespuestaSistema(
+            respuesta=r.respuesta, ms=r.ms, tipo=r.tipo, fuentes=[asdict(f) for f in r.fuentes]
+        )
+
     try:
-        texto = (
-            llm.chat([ChatMessage(role=MessageRole.USER, content=pregunta)]).message.content or ""
-        ).strip()
+        return _con_reintento_por_cuota(accion, espera)
+    except ServicioNoDisponibleError as exc:
+        return RespuestaSistema(respuesta="", ms=0, error=str(exc)[:300])
+
+
+def _responder_gemini(generar: Generador, pregunta: str, espera: float) -> RespuestaSistema:
+    inicio = time.perf_counter()
+
+    def accion() -> RespuestaSistema:
+        texto, truncada = generar(pregunta)
+        return RespuestaSistema(
+            respuesta=texto, ms=round((time.perf_counter() - inicio) * 1000), truncada=truncada
+        )
+
+    try:
+        return _con_reintento_por_cuota(accion, espera)
     except Exception as exc:
         return RespuestaSistema(
             respuesta="",
             ms=round((time.perf_counter() - inicio) * 1000),
             error=f"{type(exc).__name__}: {str(exc)[:300]}",
         )
-    return RespuestaSistema(respuesta=texto, ms=round((time.perf_counter() - inicio) * 1000))
 
 
 def comparar(
     banco: Banco,
     servicio: ChatService,
-    llm: LLM,
+    generar: Generador,
     settings: Settings,
     categoria: str = "A",
     pausa: float = 0.0,
+    espera_cuota: float = 65.0,
     progreso: Callable[[int, int, str], None] | None = None,
 ) -> ReporteLineaBase:
     preguntas = [p for p in banco.preguntas if p.categoria == categoria]
@@ -107,8 +168,8 @@ def comparar(
                 id=p.id,
                 pregunta=p.pregunta,
                 respuesta_esperada=p.respuesta_esperada,
-                chatbot=_responder_chatbot(servicio, p.pregunta),
-                gemini=_responder_gemini(llm, p.pregunta),
+                chatbot=_responder_chatbot(servicio, p.pregunta, espera_cuota),
+                gemini=_responder_gemini(generar, p.pregunta, espera_cuota),
             )
         )
         if pausa and n < len(preguntas):
@@ -168,6 +229,8 @@ def reporte_markdown(rep: ReporteLineaBase) -> str:
             lineas.append(f"### {NOMBRE_SISTEMA[sistema]} ({resp.ms} ms)")
             lineas.append("")
             lineas.append(resp.respuesta or f"*Sin respuesta: {resp.error}*")
+            if resp.truncada:
+                lineas += ["", "*(Respuesta cortada por el límite de tokens de salida.)*"]
             lineas.append("")
             if resp.fuentes:
                 lineas.append(
