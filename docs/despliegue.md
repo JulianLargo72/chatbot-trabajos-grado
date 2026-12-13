@@ -48,8 +48,14 @@ docker run --rm -p 8000:8000 --env-file .env chatbot-backend
   la API; sin marcos ni `object`), `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`.
   Una prueba E2E falla si la política bloquea algo en un recorrido completo.
 - **Backend:** límite de consultas por IP para proteger la cuota de Gemini. Detrás del proxy de Render se toma
-  la IP de `X-Forwarded-For`; quien la falsee solo esquiva su propio límite. El CORS expone `Retry-After`
+  la IP de `X-Forwarded-For`; quien la falsee esquiva el límite por IP, por eso hay además un tope global de consultas por minuto
+  (`LIMITE_CHAT_GLOBAL_POR_MINUTO`) que protege la cuota de Gemini. El CORS expone `Retry-After`
   para que el navegador pueda leerlo.
+- **Administración:** `/api/admin/*` exige `ADMIN_API_KEY` (de 32 caracteres o más, aleatoria, solo en las variables de
+  Render; el arranque avisa si es más corta), con tope global de intentos incorrectos que nunca bloquea la clave
+  correcta, comparación en tiempo constante y `Cache-Control: no-store`. Los logs
+  ocultan las claves de Google y de administración. Las calificaciones se guardan en SQLite sobre el disco
+  efímero de Render: se pierden al dormirse o redesplegar el servicio.
 - **Imagen Docker:** la base se fija por digest y Dependabot propone las actualizaciones.
 
 ## Verificación automática
@@ -60,7 +66,7 @@ Los flujos de `.github/workflows/` se ejecutan sin intervención:
 |---|---|---|
 | Backend | PR y `main` | Ruff, formato, mypy y pytest con cobertura mínima de 90 % |
 | Frontend | PR y `main` | Prettier, lint, tipos, pruebas con cobertura mínima de 80 %, build, Lighthouse (accesibilidad y buenas prácticas, mínimo 95) y E2E con Playwright (escritorio, iPad, iPhone y Android) |
-| Verificación del despliegue | `main` | `/health` con índice y clave, CORS del frontend y frontend en línea |
+| Verificación del despliegue | `main` | `/health` con índice y clave, CORS del frontend, frontend en línea y que las rutas de calificaciones respondan (422 sin cuerpo válido y 401 sin clave) sin escribir datos |
 | Release | etiqueta `v*` | Versiones iguales en `pyproject.toml`, `app/__init__.py` y `package.json`, y release de GitHub |
 | Auditoría de dependencias | semanal | `pip-audit` y `npm audit` |
 

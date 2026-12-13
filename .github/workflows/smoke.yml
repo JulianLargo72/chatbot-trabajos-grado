@@ -37,5 +37,13 @@ jobs:
             -H "Access-Control-Request-Headers: content-type")
           echo "$h"
           echo "$h" | grep -qi "^access-control-allow-origin: $WEB" || { echo "::error::CORS no permite $WEB"; exit 1; }
+      - name: Las rutas de calificaciones están desplegadas y protegidas
+        # Un cuerpo vacío se rechaza antes de guardar nada y sin clave no se listan: no escribe datos
+        run: |
+          c=$(curl -s -m 60 -o /dev/null -w '%{http_code}' -X POST "$API/api/feedback" \
+            -H "Content-Type: application/json" -d '{}')
+          [ "$c" = "422" ] || { echo "::error::POST /api/feedback respondió $c (se esperaba 422)"; exit 1; }
+          c=$(curl -s -m 60 -o /dev/null -w '%{http_code}' "$API/api/admin/calificaciones")
+          [ "$c" = "401" ] || { echo "::error::GET /api/admin/calificaciones sin clave respondió $c (se esperaba 401)"; exit 1; }
       - name: El frontend responde
         run: curl -fsS -m 60 -o /dev/null "$WEB/"
