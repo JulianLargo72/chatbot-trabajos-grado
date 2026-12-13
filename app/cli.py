@@ -232,6 +232,69 @@ def cmd_eval_chat(
     return 0 if all(r.correcto for r in reporte.resultados) else 1
 
 
+def cmd_linea_base(banco: Path, salida: Path, pausa: float) -> int:
+    """HU15: chatbot frente a Gemini sin recuperación, con las preguntas de la categoría A."""
+    from app.rag.models import crear_llm
+    from app.services.chat import crear_servicio_chat
+    from app.services.evaluation import cargar_banco
+    from app.services.linea_base import comparar, guardar_reporte
+
+    settings = obtener_configuracion()
+    servicio = crear_servicio_chat(settings)
+
+    def progreso(n: int, total: int, pid: str) -> None:
+        print(f"\r  Comparando {n}/{total} ({pid})   ", end="", flush=True)
+
+    reporte = comparar(
+        cargar_banco(banco), servicio, crear_llm(settings), settings, pausa=pausa, progreso=progreso
+    )
+    print("\r" + " " * 40 + "\r", end="")
+    ruta_json, ruta_md = guardar_reporte(reporte, salida)
+    errores = sum(
+        1 for r in reporte.resultados for s in (r.chatbot, r.gemini) if s.error is not None
+    )
+    print(f"\n  {len(reporte.resultados)} preguntas comparadas; respuestas con error: {errores}")
+    print(f"  Reporte lado a lado: {ruta_md}")
+    print(f"  Clasifica a mano en: {ruta_json}\n")
+    return 0 if errores == 0 else 1
+
+
+def cmd_linea_base_resumen(reporte: Path) -> int:
+    """HU15: porcentajes por sistema a partir de la clasificación hecha a mano."""
+    import json
+
+    from app.services.linea_base import resumen_markdown, resumir
+
+    datos = json.loads(reporte.read_text(encoding="utf-8"))
+    texto = resumen_markdown(resumir(datos), len(datos["resultados"]))
+    destino = reporte.with_name(reporte.stem + "_resumen.md")
+    destino.write_text(texto, encoding="utf-8")
+    print(texto)
+    print(f"Guardado en {destino}")
+    return 0
+
+
+def cmd_carga(url: str, concurrencia: int, banco: Path, salida: Path) -> int:
+    """HU17: consultas simultáneas contra el backend desplegado."""
+    import asyncio
+
+    from app.services.carga import ejecutar_carga, guardar_reporte
+    from app.services.evaluation import cargar_banco
+
+    preguntas = [(p.id, p.pregunta) for p in cargar_banco(banco).preguntas if p.categoria == "A"]
+    if concurrencia > len(preguntas):
+        print(f"El banco tiene {len(preguntas)} preguntas de categoría A; pide {concurrencia}.")
+        return 1
+    reporte = asyncio.run(ejecutar_carga(url, preguntas[:concurrencia]))
+    _, ruta_md = guardar_reporte(reporte, salida)
+    r = reporte.resumen
+    print(
+        f"\n  {r['correctas']} de {r['enviadas']} correctas; promedio {r['tiempo_promedio_ms']} ms"
+    )
+    print(f"  Reporte: {ruta_md}\n")
+    return 0 if r["todas_sin_errores"] else 1
+
+
 def cmd_prompt() -> int:
     from app.rag import prompts
 
@@ -346,6 +409,35 @@ def main(argv: list[str] | None = None) -> int:
     p_echat.add_argument(
         "--pausa", type=float, default=0.0, help="Segundos entre preguntas (cuota gratuita)"
     )
+    p_base = sub.add_parser(
+        "linea-base", help="Chatbot frente a Gemini sin recuperación, categoría A (HU15)"
+    )
+    p_base.add_argument(
+        "--banco", type=Path, default=Path("eval/banco_preguntas.json"), help="Banco JSON"
+    )
+    p_base.add_argument(
+        "--salida", type=Path, default=Path("eval/reports"), help="Carpeta de reportes"
+    )
+    p_base.add_argument(
+        "--pausa", type=float, default=0.0, help="Segundos entre preguntas (cuota gratuita)"
+    )
+    p_resumen = sub.add_parser(
+        "linea-base-resumen", help="Porcentajes de la comparación ya clasificada a mano (HU15)"
+    )
+    p_resumen.add_argument(
+        "reporte", type=Path, help="El .json de linea-base, con la clasificación"
+    )
+    p_carga = sub.add_parser("carga", help="Consultas simultáneas al backend desplegado (HU17)")
+    p_carga.add_argument(
+        "--url", required=True, help="URL del backend, p. ej. https://....onrender.com"
+    )
+    p_carga.add_argument("--concurrencia", type=int, default=10, help="Consultas a la vez")
+    p_carga.add_argument(
+        "--banco", type=Path, default=Path("eval/banco_preguntas.json"), help="Banco JSON"
+    )
+    p_carga.add_argument(
+        "--salida", type=Path, default=Path("eval/reports"), help="Carpeta de reportes"
+    )
     sub.add_parser("prompt", help="Muestra el System Prompt vigente")
 
     p_eval = sub.add_parser("eval", help="Hit rate top-k con el banco de preguntas (HU05)")
@@ -380,6 +472,12 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_preguntar(args.pregunta)
         if args.comando == "eval-chat":
             return cmd_eval_chat(args.banco, args.salida, args.categorias, args.ids, args.pausa)
+        if args.comando == "linea-base":
+            return cmd_linea_base(args.banco, args.salida, args.pausa)
+        if args.comando == "linea-base-resumen":
+            return cmd_linea_base_resumen(args.reporte)
+        if args.comando == "carga":
+            return cmd_carga(args.url, args.concurrencia, args.banco, args.salida)
         if args.comando == "prompt":
             return cmd_prompt()
         return cmd_eval(args.banco, args.salida, args.max_k, args.solo_a, args.pausa)
