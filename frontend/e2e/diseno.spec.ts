@@ -45,7 +45,7 @@ test("la caja de escritura y el botón quedan dentro de la pantalla", async ({ p
   await preguntar(page, fixture("larga").pregunta);
   await esperarRespuesta(page, "larga");
   await expect(page.getByRole("textbox", { name: "Tu pregunta" })).toBeInViewport();
-  await expect(page.getByRole("link", { name: "Créditos" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeInViewport();
 });
 
 test("la respuesta nueva empieza en el borde superior de la conversación", async ({ page }) => {

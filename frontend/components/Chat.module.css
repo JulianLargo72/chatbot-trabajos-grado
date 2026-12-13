@@ -41,18 +41,3 @@
   background: var(--fondo);
   border-top: 1px solid var(--borde);
 }
-
-.creditos {
-  max-width: var(--columna);
-  margin: 0 auto;
-  font-size: 0.75rem;
-  text-align: right;
-}
-
-.creditos a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  padding-inline: 0.25rem;
-  color: var(--texto-suave);
-}

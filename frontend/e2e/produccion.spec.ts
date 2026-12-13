@@ -9,16 +9,13 @@ async function abrirProduccion(page: import("@playwright/test").Page) {
   await montada;
 }
 
-test("la pantalla inicial no se desplaza, empieza arriba y los créditos cargan", async ({ page }) => {
+test("la pantalla inicial no se desplaza y empieza arriba", async ({ page }) => {
   await abrirProduccion(page);
   await expect(page.getByRole("heading", { level: 2, name: /Resuelve tus dudas/ })).toBeInViewport();
   const m = await medirDiseno(page);
   expect(m.altoDocumento).toBeLessThanOrEqual(m.altoVentana + 1);
   expect(m.anchoDocumento).toBeLessThanOrEqual(m.anchoVentana);
   expect(m.scrollMain).toBe(0);
-  await page.getByRole("link", { name: "Créditos" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Créditos" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "CC BY-SA 4.0" })).toBeVisible();
 });
 
 test("una pregunta real se responde con su fuente", async ({ page }) => {

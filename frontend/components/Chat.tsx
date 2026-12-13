@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ErrorApi, despertarBackend, enviarPregunta } from "@/lib/api";
 import { borrarHistorial, guardarHistorial, leerHistorial } from "@/lib/historial";
@@ -179,9 +178,6 @@ export default function Chat() {
 
       <footer className={styles.pie}>
         <CajaPregunta onEnviar={enviar} onDetener={detener} deshabilitada={pendiente} areaRef={areaRef} />
-        <p className={styles.creditos}>
-          <Link href="/creditos">Créditos</Link>
-        </p>
       </footer>
     </div>
   );

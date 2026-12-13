@@ -105,17 +105,21 @@ test("en pantallas táctiles Enter hace salto de línea y enviar cierra el tecla
   await expect(caja).not.toBeFocused();
 });
 
-test("los créditos tienen su página y el estado vacío ya no lleva la atribución", async ({ page }) => {
+test("no hay página ni enlace de créditos", async ({ page }) => {
   await simularApi(page);
   await abrir(page);
-  await expect(page.getByText("CC BY-SA 4.0")).toHaveCount(0);
-  await page.getByRole("link", { name: "Créditos" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Créditos" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "CC BY-SA 4.0" })).toBeVisible();
-  const m = await page.evaluate(() => ({ a: document.documentElement.scrollHeight, v: window.innerHeight }));
-  expect(m.a).toBeLessThanOrEqual(m.v + 1);
-  await page.getByRole("link", { name: "Volver al asistente" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: /Resuelve tus dudas/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Créditos" })).toHaveCount(0);
+  const r = await page.request.get("/creditos");
+  expect(r.status()).toBe(404);
+});
+
+test("la pestaña muestra el ícono del Politécnico", async ({ page }) => {
+  await simularApi(page);
+  await abrir(page);
+  const href = await page.locator('link[rel="icon"]').first().getAttribute("href");
+  expect(href).toContain("icon");
+  const r = await page.request.get(href ?? "");
+  expect(r.ok()).toBe(true);
 });
 
 test("en escritorio Enter envía y Shift+Enter hace salto de línea", async ({ page }, info) => {

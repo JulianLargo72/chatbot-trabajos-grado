@@ -15,8 +15,6 @@ test("la política de contenido no bloquea nada en un recorrido completo", async
   await abrir(page);
   await preguntar(page, fixture("larga").pregunta);
   await esperarRespuesta(page, "larga");
-  await page.getByRole("link", { name: "Créditos" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Créditos" })).toBeVisible();
   // El logo y las fuentes se cargaron: de lo contrario habría una violación registrada
   await expect(page.getByAltText("Politécnico Grancolombiano").first()).toBeVisible();
   expect(bloqueos).toEqual([]);

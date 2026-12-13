@@ -113,7 +113,7 @@ docs/             documentación técnica
 - [Evaluación](docs/evaluacion.md) y [System Prompt](docs/system_prompt.md)
 - [Decisiones técnicas y configuración](docs/decisiones.md)
 - [Despliegue y operación](docs/despliegue.md)
-- [Atribución del logo](frontend/public/ATRIBUCIONES.md) · [Historial de cambios](CHANGELOG.md)
+- [Historial de cambios](CHANGELOG.md)
 
 ## Seguridad
 

@@ -4,6 +4,11 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Interfaz
+- Logo institucional nuevo en el encabezado y favicon del Politécnico en la pestaña (`app/icon.png`).
+- Se retiran la página `/creditos`, el enlace "Créditos" del pie y `public/ATRIBUCIONES.md`: el logo
+  ya no es el archivo de Wikimedia Commons que pedía atribución.
+
 ## [0.4.1] – 2026-12-12 · Calidad, celular, seguridad y documentación
 
 ### Interfaz
