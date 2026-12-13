@@ -4,6 +4,8 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+## [0.5.2] – 2026-12-13 · Cierre del Sprint 5
+
 ### Evaluaciones (HU15, HU16)
 - HU15: clasificación de las 23 respuestas de cada sistema. Correctas: chatbot 87,0 % (20 de 23) y Gemini sin
   recuperación 26,1 % (6 de 23); sustentadas en el corpus: 100 % y 0 %. Criterios y motivo de cada decisión en
@@ -17,6 +19,11 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 - `docs/despliegue.md`, `docs/evaluacion.md` y el README actualizados: tope global de consultas, arranque en
   frío de hasta minuto y medio, resultados de HU15, HU16 y HU17, y conteo de pruebas del frontend (174 de
   Vitest y 231 casos E2E).
+- El README muestra una captura de la vista de administración.
+
+### Corregido
+- El aviso de `/admin` decía que las calificaciones se guardaban en el disco del servidor y se perdían al
+  reiniciar; desde la 0.5.1 se guardan en Turso y el texto ahora lo dice.
 
 ## [0.5.1] – 2026-12-13 · Calificaciones en Turso y accesibilidad
 
