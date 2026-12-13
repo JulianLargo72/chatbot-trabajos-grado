@@ -10,6 +10,9 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 - `python -m app.cli linea-base`: las 23 preguntas de la categoría A al chatbot y a Gemini sin recuperación,
   en las mismas condiciones, con reporte lado a lado. `linea-base-resumen` calcula los porcentajes de
   respuestas correctas, sustentadas y no sustentadas a partir de la clasificación hecha a mano.
+- `python -m app.cli usabilidad`: puntaje SUS (promedio y por participante) y tasa de éxito de las tareas a
+  partir de dos CSV que llena el asesor (HU16). La guía de tareas, el cuestionario y las plantillas están en
+  `docs/usabilidad.md` y `eval/usabilidad/`.
 - `httpx` pasa a ser dependencia de la aplicación (la usa la prueba de carga).
 
 ### Interfaz

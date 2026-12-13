@@ -14,6 +14,7 @@ import argparse
 import logging
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 from app.core.config import obtener_configuracion
@@ -299,6 +300,30 @@ def cmd_carga(url: str, concurrencia: int, banco: Path, salida: Path) -> int:
     return 0 if r["todas_sin_errores"] else 1
 
 
+def cmd_usabilidad(sus: Path, tareas: Path, salida: Path) -> int:
+    """HU16: puntaje SUS y tasa de éxito a partir de los CSV que llena el asesor."""
+    from app.services.usabilidad import (
+        DatosInvalidosError,
+        analizar,
+        guardar_reporte,
+        leer_sus,
+        leer_tareas,
+    )
+
+    try:
+        reporte = analizar(leer_sus(sus), leer_tareas(tareas))
+    except DatosInvalidosError as exc:
+        print(f"Datos inválidos: {exc}")
+        return 1
+    _, ruta_md = guardar_reporte(reporte, salida)
+    print(f"\n  SUS promedio: {reporte.sus['promedio']} ({reporte.participantes_sus} particip.)")
+    print(f"  Tasa de éxito de las tareas: {reporte.tareas['tasa_exito']} %")
+    for aviso in reporte.advertencias:
+        print(f"  ATENCIÓN: {aviso}")
+    print(f"  Reporte: {ruta_md}\n")
+    return 0 if reporte.cumple_minimo else 1
+
+
 def cmd_prompt() -> int:
     from app.rag import prompts
 
@@ -442,6 +467,16 @@ def main(argv: list[str] | None = None) -> int:
     p_carga.add_argument(
         "--salida", type=Path, default=Path("eval/reports"), help="Carpeta de reportes"
     )
+    p_us = sub.add_parser("usabilidad", help="Puntaje SUS y tasa de éxito desde los CSV (HU16)")
+    p_us.add_argument(
+        "--sus", type=Path, required=True, help="CSV del SUS (participante, p1 a p10)"
+    )
+    p_us.add_argument(
+        "--tareas", type=Path, required=True, help="CSV de tareas (participante, tarea, exito)"
+    )
+    p_us.add_argument(
+        "--salida", type=Path, default=Path("eval/reports"), help="Carpeta de reportes"
+    )
     sub.add_parser("prompt", help="Muestra el System Prompt vigente")
 
     p_eval = sub.add_parser("eval", help="Hit rate top-k con el banco de preguntas (HU05)")
@@ -463,28 +498,24 @@ def main(argv: list[str] | None = None) -> int:
     settings = obtener_configuracion()
     configurar_logging(settings.log_level, json_format=False)
 
+    comandos: dict[str, Callable[[], int]] = {
+        "check": cmd_check,
+        "ingest": lambda: cmd_ingest(args.exportar, args.reset, args.solo_fragmentar),
+        "indice": cmd_indice,
+        "buscar": lambda: cmd_buscar(args.pregunta, args.top_k),
+        "preguntar": lambda: cmd_preguntar(args.pregunta),
+        "eval-chat": lambda: cmd_eval_chat(
+            args.banco, args.salida, args.categorias, args.ids, args.pausa
+        ),
+        "linea-base": lambda: cmd_linea_base(args.banco, args.salida, args.pausa),
+        "linea-base-resumen": lambda: cmd_linea_base_resumen(args.reporte),
+        "carga": lambda: cmd_carga(args.url, args.concurrencia, args.banco, args.salida),
+        "usabilidad": lambda: cmd_usabilidad(args.sus, args.tareas, args.salida),
+        "prompt": cmd_prompt,
+        "eval": lambda: cmd_eval(args.banco, args.salida, args.max_k, args.solo_a, args.pausa),
+    }
     try:
-        if args.comando == "check":
-            return cmd_check()
-        if args.comando == "ingest":
-            return cmd_ingest(args.exportar, args.reset, args.solo_fragmentar)
-        if args.comando == "indice":
-            return cmd_indice()
-        if args.comando == "buscar":
-            return cmd_buscar(args.pregunta, args.top_k)
-        if args.comando == "preguntar":
-            return cmd_preguntar(args.pregunta)
-        if args.comando == "eval-chat":
-            return cmd_eval_chat(args.banco, args.salida, args.categorias, args.ids, args.pausa)
-        if args.comando == "linea-base":
-            return cmd_linea_base(args.banco, args.salida, args.pausa)
-        if args.comando == "linea-base-resumen":
-            return cmd_linea_base_resumen(args.reporte)
-        if args.comando == "carga":
-            return cmd_carga(args.url, args.concurrencia, args.banco, args.salida)
-        if args.comando == "prompt":
-            return cmd_prompt()
-        return cmd_eval(args.banco, args.salida, args.max_k, args.solo_a, args.pausa)
+        return comandos[args.comando]()
     except (RuntimeError, FileNotFoundError) as exc:  # falta la clave, el corpus o el índice
         logger.error(str(exc))
         return 1
