@@ -4,6 +4,15 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Calificaciones y administración (HU14)
+- Cada respuesta tiene los botones Útil y No útil. Se guarda la pregunta, la respuesta, las fuentes y
+  la valoración, sin datos personales.
+- Página `/admin`: pide la clave de administrador (solo en memoria, enviada en la cabecera y nunca en la
+  URL), muestra las calificaciones con su resumen y permite reindexar los documentos.
+- Backend: `POST /api/feedback` y `GET /api/admin/calificaciones`; tope global de peticiones a
+  `/api/admin/*` contra la fuerza bruta, `Cache-Control: no-store` en las respuestas administrativas y
+  los logs ocultan las claves de Google y de administración.
+
 ## [0.4.1] – 2026-12-12 · Calidad, celular, seguridad y documentación
 
 ### Interfaz

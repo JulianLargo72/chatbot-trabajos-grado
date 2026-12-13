@@ -36,6 +36,23 @@ describe("Mensaje", () => {
     <Mensaje mensaje={{ id: "9", rol: "asistente", texto, tipo: "respondida", fuentes: [] }} />
   );
 
+  it("también se puede calificar una respuesta sin información", async () => {
+    render(
+      <Mensaje
+        mensaje={{
+          id: "5",
+          rol: "asistente",
+          texto: "No hay información",
+          tipo: "sin_informacion",
+          fuentes: [],
+        }}
+        pregunta="¿Algo?"
+        onCalificada={() => {}}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "No útil" })).toBeInTheDocument();
+  });
+
   it("quita imágenes y títulos de Markdown conservando su texto", () => {
     const { container } = render(asistente("# Título\n\n![alt de imagen](https://x.co/i.png)\n\nTexto"));
     expect(container.querySelector("img, h1, h2, h3, h4, h5, h6")).toBeNull();

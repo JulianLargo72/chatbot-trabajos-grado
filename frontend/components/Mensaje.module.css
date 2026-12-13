@@ -78,6 +78,11 @@
   overflow-wrap: anywhere;
 }
 
+.cuerpoNota {
+  flex: 1;
+  min-width: 0;
+}
+
 .icono {
   flex-shrink: 0;
   width: 1.25rem;

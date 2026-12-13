@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { API_URL, ErrorApi, despertarBackend, enviarPregunta, esRespuestaChat } from "@/lib/api";
+import {
+  API_URL,
+  ErrorApi,
+  despertarBackend,
+  enviarCalificacion,
+  enviarPregunta,
+  esRespuestaChat,
+} from "@/lib/api";
 import type { RespuestaChat } from "@/lib/tipos";
 
 const ok: RespuestaChat = {
@@ -210,5 +217,43 @@ describe("esRespuestaChat", () => {
     expect(esRespuestaChat("texto")).toBe(false);
     expect(esRespuestaChat({ ...ok, fuentes: [null] })).toBe(false);
     expect(esRespuestaChat({ ...ok, fuentes: [{ ...ok.fuentes[0], puntaje: "0.8" }] })).toBe(false);
+  });
+});
+
+describe("enviarCalificacion", () => {
+  const datos = { pregunta: "p", respuesta: "r", fuentes: [], tipo: "respondida" as const, util: true };
+
+  it("envía la calificación por POST a /api/feedback", async () => {
+    fetchSimulado.mockResolvedValue(new Response(null, { status: 204 }));
+    await expect(enviarCalificacion(datos)).resolves.toBeUndefined();
+    const [url, init] = fetchSimulado.mock.calls[0];
+    expect(url).toBe(`${API_URL}/api/feedback`);
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body)).toEqual(datos);
+  });
+
+  it.each([
+    [429, "cuota"],
+    [422, "validacion"],
+    [503, "no_disponible"],
+    [500, "interno"],
+  ])("el estado %i es un error de tipo %s", async (estado, tipo) => {
+    fetchSimulado.mockResolvedValue(respuesta(estado));
+    await expect(enviarCalificacion(datos)).rejects.toMatchObject({ tipo });
+  });
+
+  it("sin conexión es un error de red y si se agota el tiempo, de tiempo", async () => {
+    fetchSimulado.mockRejectedValue(new TypeError("fallo"));
+    await expect(enviarCalificacion(datos)).rejects.toMatchObject({ tipo: "red" });
+    vi.useFakeTimers();
+    fetchSimulado.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_ok, rechazar) =>
+          init.signal?.addEventListener("abort", () => rechazar(new DOMException("x", "AbortError"))),
+        ),
+    );
+    const espera = expect(enviarCalificacion(datos)).rejects.toMatchObject({ tipo: "tiempo" });
+    await vi.advanceTimersByTimeAsync(90_000);
+    await espera;
   });
 });

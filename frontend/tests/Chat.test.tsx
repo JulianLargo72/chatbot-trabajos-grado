@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Chat from "@/components/Chat";
-import { ErrorApi, enviarPregunta } from "@/lib/api";
+import { ErrorApi, enviarCalificacion, enviarPregunta } from "@/lib/api";
 import { guardarHistorial, leerHistorial } from "@/lib/historial";
 
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
   enviarPregunta: vi.fn(),
+  enviarCalificacion: vi.fn(() => Promise.resolve()),
   despertarBackend: vi.fn(() => Promise.resolve()),
 }));
 const enviar = vi.mocked(enviarPregunta);
@@ -21,6 +22,42 @@ async function preguntar(texto: string) {
 }
 
 describe("Chat", () => {
+  it("permite calificar una respuesta con su pregunta, la anuncia y la conserva en el historial", async () => {
+    enviar.mockResolvedValue({ respuesta: "250 palabras", fuentes: [], tipo: "respondida" });
+    render(<Chat />);
+    await preguntar("¿Cuánto mide el resumen?");
+    await userEvent.click(await screen.findByRole("button", { name: "Útil" }));
+    expect(enviarCalificacion).toHaveBeenCalledWith({
+      pregunta: "¿Cuánto mide el resumen?",
+      respuesta: "250 palabras",
+      fuentes: [],
+      tipo: "respondida",
+      util: true,
+    });
+    expect(await screen.findByText(/Guardamos la pregunta y la respuesta/)).toBeInTheDocument();
+    // El agradecimiento recibe el foco: no se repite en la región viva
+    expect(screen.getByText(/Gracias por tu opinión/)).toHaveFocus();
+    expect(screen.getByRole("status")).not.toHaveTextContent("Gracias");
+    expect(leerHistorial().at(-1)).toMatchObject({ rol: "asistente", valoracion: "util" });
+  });
+
+  it("no vuelve a ofrecer calificar una respuesta ya calificada tras recargar", async () => {
+    guardarHistorial([
+      { id: "1", rol: "usuario", texto: "pregunta previa" },
+      {
+        id: "2",
+        rol: "asistente",
+        texto: "respuesta previa",
+        tipo: "respondida",
+        fuentes: [],
+        valoracion: "no_util",
+      },
+    ]);
+    render(<Chat />);
+    await screen.findByText("pregunta previa");
+    expect(screen.queryByRole("button", { name: "Útil" })).not.toBeInTheDocument();
+  });
+
   it("muestra el estado vacío al empezar", () => {
     render(<Chat />);
     expect(screen.getByRole("button", { name: /extensión máxima del resumen/i })).toBeInTheDocument();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { borrarHistorial, guardarHistorial, leerHistorial } from "@/lib/historial";
-import type { MensajeChat } from "@/lib/tipos";
+import type { MensajeAsistente, MensajeChat } from "@/lib/tipos";
 
 const conversacion: MensajeChat[] = [
   { id: "1", rol: "usuario", texto: "¿Cuál es la extensión del resumen?" },
@@ -26,6 +26,20 @@ describe("historial", () => {
     sessionStorage.setItem("historial-chat", JSON.stringify({ a: 1 }));
     expect(leerHistorial()).toEqual([]);
     sessionStorage.setItem("historial-chat", JSON.stringify([{ id: 1, rol: "otro" }]));
+    expect(leerHistorial()).toEqual([]);
+  });
+
+  it("conserva la valoración y descarta un historial con una valoración inválida", () => {
+    const calificada: MensajeChat[] = [
+      conversacion[0],
+      { ...(conversacion[1] as MensajeAsistente), valoracion: "util" },
+    ];
+    guardarHistorial(calificada);
+    expect(leerHistorial()).toEqual(calificada);
+    sessionStorage.setItem(
+      "historial-chat",
+      JSON.stringify([conversacion[0], { ...conversacion[1], valoracion: "quizá" }]),
+    );
     expect(leerHistorial()).toEqual([]);
   });
 

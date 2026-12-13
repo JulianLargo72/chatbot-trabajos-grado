@@ -1,10 +1,20 @@
 import ReactMarkdown from "react-markdown";
-import type { MensajeChat } from "@/lib/tipos";
+import type { MensajeChat, Valoracion } from "@/lib/tipos";
+import Calificar from "./Calificar";
 import Fuentes from "./Fuentes";
 import styles from "./Mensaje.module.css";
 
 // react-markdown no interpreta HTML crudo (no se usa rehype-raw), así que no hay vía de XSS
-export default function Mensaje({ mensaje }: { mensaje: MensajeChat }) {
+type Props = {
+  mensaje: MensajeChat;
+  /** Pregunta a la que responde el mensaje; sin ella (o sin `onCalificada`) no se ofrece calificar. */
+  pregunta?: string;
+  onCalificada?: (id: string, valoracion: Valoracion) => void;
+  /** Avisa a la región viva de la pantalla (los errores de calificar no se anuncian dentro del hilo). */
+  onAviso?: (texto: string) => void;
+};
+
+export default function Mensaje({ mensaje, pregunta, onCalificada, onAviso }: Props) {
   if (mensaje.rol === "usuario") {
     return (
       <div className={`${styles.fila} ${styles.filaUsuario}`}>
@@ -45,7 +55,17 @@ export default function Mensaje({ mensaje }: { mensaje: MensajeChat }) {
             <circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10 9v5M10 6.25v.01" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
           </svg>
-          {markdown}
+          <div className={styles.cuerpoNota}>
+            {markdown}
+            {pregunta && onCalificada && (
+              <Calificar
+                mensaje={mensaje}
+                pregunta={pregunta}
+                onCalificada={onCalificada}
+                onAviso={onAviso}
+              />
+            )}
+          </div>
         </div>
       </div>
     );
@@ -57,6 +77,9 @@ export default function Mensaje({ mensaje }: { mensaje: MensajeChat }) {
         <span className="solo-lectores">Asistente:</span>
         {markdown}
         <Fuentes fuentes={mensaje.fuentes} />
+        {pregunta && onCalificada && (
+          <Calificar mensaje={mensaje} pregunta={pregunta} onCalificada={onCalificada} onAviso={onAviso} />
+        )}
       </div>
     </div>
   );
