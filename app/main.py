@@ -69,6 +69,8 @@ def crear_app() -> FastAPI:
         allow_origin_regex=settings.cors_origin_regex,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
+        # Sin esto el navegador no deja leer Retry-After entre Vercel y Render (orígenes distintos)
+        expose_headers=["Retry-After"],
     )
 
     app.include_router(chat.router)

@@ -25,3 +25,4 @@ Todos los parámetros están en `app/core/config.py` y se leen desde `.env` (pla
 | `TOP_K` | `3` | Fragmentos recuperados por pregunta |
 | `SIMILARITY_THRESHOLD` | `0.67` | Por debajo se responde «sin información» (HU08) |
 | `LOG_JSON` | `true` | Logs en JSON (evidencia) o texto legible |
+| `LIMITE_CHAT_POR_MINUTO` | `30` | Consultas por minuto y por IP en `/api/chat`; al excederlas responde 429 con `Retry-After`. `0` lo desactiva |

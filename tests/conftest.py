@@ -33,5 +33,7 @@ def _sin_servicio_de_chat_cacheado():
     from app.api import deps
 
     deps.invalidar_servicio_chat()
+    deps.reiniciar_limitador_chat()
     yield
     deps.invalidar_servicio_chat()
+    deps.reiniciar_limitador_chat()

@@ -60,6 +60,8 @@ class Settings(BaseSettings):
 
     # --- API ---
     admin_api_key: SecretStr | None = None
+    # Consultas por minuto y por IP en /api/chat; protege la cuota de Gemini. 0 lo desactiva.
+    limite_chat_por_minuto: int = Field(default=30, ge=0)
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     # Vistas previas de Vercel (una URL por rama o commit): solo las del proyecto de este frontend.
     # CORS_ORIGIN_REGEX vacío la desactiva.
