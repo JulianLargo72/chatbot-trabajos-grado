@@ -4,6 +4,20 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Evaluaciones (HU15, HU16)
+- HU15: clasificación de las 23 respuestas de cada sistema. Correctas: chatbot 87,0 % (20 de 23) y Gemini sin
+  recuperación 26,1 % (6 de 23); sustentadas en el corpus: 100 % y 0 %. Criterios y motivo de cada decisión en
+  `eval/reports/linea_base_20261212T230724_clasificacion.md`.
+- HU16: prueba de usabilidad remota con dos estudiantes. SUS promedio 71,2 y 100 % de éxito en cuatro tareas;
+  datos en `eval/usabilidad/` y reporte `usabilidad_20261213T133832`.
+
+### Documentación
+- `docs/api.md` cubre todas las rutas: `/health`, los códigos de respuesta de cada ruta (incluidos 429 por IP y
+  global), el cuerpo de `/api/feedback` y las respuestas de las rutas de administración.
+- `docs/despliegue.md`, `docs/evaluacion.md` y el README actualizados: tope global de consultas, arranque en
+  frío de hasta minuto y medio, resultados de HU15, HU16 y HU17, y conteo de pruebas del frontend (174 de
+  Vitest y 231 casos E2E).
+
 ## [0.5.1] – 2026-12-13 · Calificaciones en Turso y accesibilidad
 
 ### Calificaciones en Turso (HU14)
