@@ -4,6 +4,8 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+## [0.5.1] – 2026-12-13 · Calificaciones en Turso
+
 ### Calificaciones en Turso (HU14)
 - Las calificaciones pasan de un archivo local a una base externa de Turso (plan gratuito, sin tarjeta):
   ya no se pierden cuando el disco efímero de Render se reinicia. Cliente propio sobre `httpx`, sin
