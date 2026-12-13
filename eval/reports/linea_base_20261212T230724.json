@@ -54,12 +54,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": false
         }
       }
     },
@@ -92,12 +92,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -142,12 +142,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -192,12 +192,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -242,12 +242,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -292,12 +292,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -342,12 +342,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": false
         }
       }
     },
@@ -386,12 +386,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -436,12 +436,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -486,12 +486,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -530,12 +530,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": false
         }
       }
     },
@@ -580,12 +580,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -624,12 +624,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -655,12 +655,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -705,12 +705,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": false
         }
       }
     },
@@ -749,12 +749,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -793,12 +793,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -837,12 +837,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -887,12 +887,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": false
         }
       }
     },
@@ -931,12 +931,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -981,12 +981,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -1031,12 +1031,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": false,
+          "sustentada": false
         }
       }
     },
@@ -1075,12 +1075,12 @@
       },
       "clasificacion": {
         "chatbot": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": true
         },
         "gemini": {
-          "correcta": null,
-          "sustentada": null
+          "correcta": true,
+          "sustentada": false
         }
       }
     }
