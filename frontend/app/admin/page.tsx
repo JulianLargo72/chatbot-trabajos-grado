@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Admin from "@/components/Admin";
 import Encabezado from "@/components/Encabezado";
 import styles from "./admin.module.css";
@@ -12,9 +13,12 @@ export const metadata: Metadata = {
 export default function PaginaAdmin() {
   return (
     <div className={styles.pagina}>
-      <Encabezado volver />
+      <Encabezado />
       <main className={styles.principal}>
         <div className={styles.columna}>
+          <Link href="/" className={styles.volver}>
+            Volver al asistente
+          </Link>
           <Admin />
         </div>
       </main>

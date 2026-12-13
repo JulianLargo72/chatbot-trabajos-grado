@@ -22,3 +22,10 @@
 .columna a {
   color: var(--azul-principal);
 }
+
+.volver {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0;
+  font-weight: 600;
+}

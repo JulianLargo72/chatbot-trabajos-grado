@@ -269,11 +269,6 @@ describe("Chat", () => {
     });
   });
 
-  it("enlaza los créditos desde el pie", () => {
-    render(<Chat />);
-    expect(screen.getByRole("link", { name: "Créditos" })).toHaveAttribute("href", "/creditos");
-  });
-
   describe("pregunta sin respuesta", () => {
     const huerfano = () =>
       guardarHistorial([

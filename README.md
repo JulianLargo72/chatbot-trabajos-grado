@@ -80,7 +80,7 @@ npm run dev                          # http://localhost:3000
 | Backend: lint, formato y tipos | `ruff check .` · `ruff format --check .` · `mypy` | sin errores |
 | Backend: pruebas | `pytest --cov` (158, LLM y embeddings simulados) | 90 % de cobertura |
 | Frontend: formato, lint y tipos | `npm run format:check` · `npm run lint` · `npm run typecheck` | sin errores |
-| Frontend: pruebas | `npm test` (164, Vitest) | 80 % de sentencias |
+| Frontend: pruebas | `npm test` (162, Vitest) | 80 % de sentencias |
 | Frontend: E2E | `npm run test:e2e` (Playwright, 7 dispositivos, API simulada) | todas en verde |
 | Producción | `npm run test:e2e:prod` (consulta real a la app publicada) | todas en verde |
 | Evaluación | `python -m app.cli eval` · `python -m app.cli eval-chat` | ver Resultados |
@@ -114,7 +114,7 @@ docs/             documentación técnica
 - [Evaluación](docs/evaluacion.md) y [System Prompt](docs/system_prompt.md)
 - [Decisiones técnicas y configuración](docs/decisiones.md)
 - [Despliegue y operación](docs/despliegue.md)
-- [Atribución del logo](frontend/public/ATRIBUCIONES.md) · [Historial de cambios](CHANGELOG.md)
+- [Historial de cambios](CHANGELOG.md)
 
 ## Seguridad
 

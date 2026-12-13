@@ -45,7 +45,7 @@ test("la caja de escritura y el botón quedan dentro de la pantalla", async ({ p
   await preguntar(page, fixture("larga").pregunta);
   await esperarRespuesta(page, "larga");
   await expect(page.getByRole("textbox", { name: "Tu pregunta" })).toBeInViewport();
-  await expect(page.getByRole("link", { name: "Créditos" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "Enviar" })).toBeInViewport();
 });
 
 test("la respuesta nueva empieza en el borde superior de la conversación", async ({ page }) => {
@@ -110,3 +110,45 @@ test("las tres preguntas de ejemplo se ven sin desplazar", async ({ page }) => {
   });
   expect(m.fondoEjemplo).toBeLessThanOrEqual(m.fondoMain);
 });
+
+// Safari en iOS no cambia innerHeight al abrir el teclado: solo visualViewport. Se simula así.
+async function simularTeclado(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    const visual = Object.assign(new EventTarget(), {
+      height: window.innerHeight,
+      width: window.innerWidth,
+      scale: 1,
+      offsetTop: 0,
+    });
+    Object.defineProperty(window, "visualViewport", { get: () => visual });
+    Object.assign(window, {
+      abrirTeclado: (alto: number) => {
+        visual.height = alto;
+        visual.dispatchEvent(new Event("resize"));
+      },
+    });
+  });
+}
+
+for (const [caso, alto, encabezadoVisible] of [
+  ["vertical", 360, true],
+  ["horizontal", 90, false],
+] as const) {
+  test(`con el teclado abierto (${caso}) la caja queda justo encima de él`, async ({ page }) => {
+    await simularTeclado(page);
+    await simularApi(page);
+    await abrir(page);
+    await page.getByRole("textbox", { name: "Tu pregunta" }).focus();
+    await page.evaluate(
+      (h) => (window as unknown as { abrirTeclado: (h: number) => void }).abrirTeclado(h),
+      alto,
+    );
+    const caja = page.locator("form");
+    await expect(async () => {
+      const borde = await caja.evaluate((f) => f.getBoundingClientRect().bottom);
+      expect(borde).toBeLessThanOrEqual(alto + 1);
+      expect(borde).toBeGreaterThan(alto - 24);
+    }).toPass();
+    await expect(page.getByRole("banner")).toBeVisible({ visible: encabezadoVisible });
+  });
+}

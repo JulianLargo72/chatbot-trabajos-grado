@@ -93,6 +93,12 @@ test("la pantalla de administración cabe en el dispositivo y no bloquea la pol�
   expect(bloqueos).toEqual([]);
 });
 
+test("desde /admin se vuelve al asistente", async ({ page }) => {
+  await page.goto("/admin");
+  await page.getByRole("link", { name: "Volver al asistente" }).click();
+  await expect(page).toHaveURL("/");
+});
+
 test("/admin no se indexa ni se guarda en caché", async ({ request }) => {
   const h = (await request.get("/admin")).headers();
   expect(h["x-robots-tag"]).toBe("noindex, nofollow");

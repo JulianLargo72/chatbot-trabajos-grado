@@ -42,17 +42,11 @@
   border-top: 1px solid var(--borde);
 }
 
-.creditos {
-  max-width: var(--columna);
-  margin: 0 auto;
-  font-size: 0.75rem;
-  text-align: right;
+/* Con el teclado abierto el área segura inferior queda tapada por él: no se reserva */
+.app[data-teclado] .pie {
+  padding-bottom: 0.5rem;
 }
 
-.creditos a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  padding-inline: 0.25rem;
-  color: var(--texto-suave);
+.app[data-minimo] .pie {
+  padding-block: 0.375rem;
 }

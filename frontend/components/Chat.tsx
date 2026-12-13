@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ErrorApi, despertarBackend, enviarPregunta } from "@/lib/api";
 import { borrarHistorial, guardarHistorial, leerHistorial } from "@/lib/historial";
@@ -32,7 +31,7 @@ export default function Chat() {
   const abortar = useRef<AbortController | null>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const [lento, setLento] = useState(false);
-  const { compacto } = useAltoVisible();
+  const { compacto, teclado, minimo } = useAltoVisible();
   const [respuestaNueva, setRespuestaNueva] = useState("");
   // Qué se mostró la última vez que se desplazó: calificar una respuesta no cambia el hilo, no debe moverlo
   const vistaDesplazada = useRef("");
@@ -171,8 +170,12 @@ export default function Chat() {
       : respuestaNueva;
 
   return (
-    <div className={styles.app}>
-      <Encabezado compacto={compacto} onNueva={mensajes.length > 0 ? nuevaConversacion : undefined} />
+    <div className={styles.app} data-teclado={teclado || undefined} data-minimo={minimo || undefined}>
+      <Encabezado
+        compacto={compacto}
+        oculto={minimo}
+        onNueva={mensajes.length > 0 ? nuevaConversacion : undefined}
+      />
 
       <main ref={principal} className={styles.principal}>
         <div className={styles.columna}>
@@ -202,10 +205,13 @@ export default function Chat() {
       </main>
 
       <footer className={styles.pie}>
-        <CajaPregunta onEnviar={enviar} onDetener={detener} deshabilitada={pendiente} areaRef={areaRef} />
-        <p className={styles.creditos}>
-          <Link href="/creditos">Créditos</Link>
-        </p>
+        <CajaPregunta
+          onEnviar={enviar}
+          onDetener={detener}
+          deshabilitada={pendiente}
+          areaRef={areaRef}
+          minima={minimo}
+        />
       </footer>
     </div>
   );
