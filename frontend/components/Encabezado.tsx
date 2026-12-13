@@ -6,12 +6,13 @@ export const LOGO = { src: "/logo-politecnico-grancolombiano.png", ancho: 1302, 
 
 type Props = {
   compacto?: boolean;
+  oculto?: boolean;
   onNueva?: () => void;
 };
 
-export default function Encabezado({ compacto = false, onNueva }: Props) {
+export default function Encabezado({ compacto = false, oculto = false, onNueva }: Props) {
   return (
-    <header className={styles.encabezado} data-compacto={compacto || undefined}>
+    <header className={styles.encabezado} data-compacto={compacto || undefined} hidden={oculto}>
       <div className={styles.interno}>
         <h1 className={styles.titulo}>
           <span className={styles.placa}>

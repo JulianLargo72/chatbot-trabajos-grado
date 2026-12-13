@@ -62,6 +62,22 @@ describe("useAltoVisible", () => {
     expect(document.documentElement.style.getPropertyValue("--alto-visible")).toBe("");
   });
 
+  it("detecta el teclado abierto y el caso mínimo del celular horizontal", () => {
+    const visual = simularVisual(window.innerHeight);
+    const { result } = renderHook(() => useAltoVisible());
+    expect(result.current).toEqual({ compacto: false, teclado: false, minimo: false });
+    act(() => {
+      visual.height = 420; // teclado abierto en vertical
+      visual.dispatchEvent(new Event("resize"));
+    });
+    expect(result.current).toEqual({ compacto: true, teclado: true, minimo: false });
+    act(() => {
+      visual.height = 90; // teclado abierto en horizontal
+      visual.dispatchEvent(new Event("resize"));
+    });
+    expect(result.current).toEqual({ compacto: true, teclado: true, minimo: true });
+  });
+
   it("sin visualViewport usa el alto de la ventana", () => {
     vi.stubGlobal("visualViewport", undefined);
     renderHook(() => useAltoVisible());

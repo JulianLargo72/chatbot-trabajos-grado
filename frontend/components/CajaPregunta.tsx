@@ -13,9 +13,16 @@ type Props = {
   onDetener: () => void;
   deshabilitada: boolean;
   areaRef?: RefObject<HTMLTextAreaElement | null>;
+  minima?: boolean;
 };
 
-export default function CajaPregunta({ onEnviar, onDetener, deshabilitada, areaRef: externa }: Props) {
+export default function CajaPregunta({
+  onEnviar,
+  onDetener,
+  deshabilitada,
+  areaRef: externa,
+  minima = false,
+}: Props) {
   const [texto, setTexto] = useState("");
   const [aviso, setAviso] = useState("");
   const interna = useRef<HTMLTextAreaElement>(null);
@@ -69,6 +76,7 @@ export default function CajaPregunta({ onEnviar, onDetener, deshabilitada, areaR
   return (
     <form
       className={styles.caja}
+      data-minima={minima || undefined}
       onSubmit={(e) => {
         e.preventDefault();
         enviar();
