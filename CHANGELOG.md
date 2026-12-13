@@ -4,6 +4,13 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+### Interfaz
+- En celulares de poco alto (iPhone SE) el título y las tres preguntas de ejemplo se ven sin
+  desplazar: se ocultan el párrafo y la frase introductoria con menos de 640 px de alto y 480 px de
+  ancho. En pantallas más altas el párrafo se muestra, acortado. La lista conserva su nombre accesible.
+- El encabezado del celular ocupa 8 px menos.
+- Una prueba E2E comprueba que las tres preguntas caben sin desplazar en todos los dispositivos verticales.
+
 ### Seguridad y operación
 - Límite de 30 consultas por minuto y por IP en `POST /api/chat` (`LIMITE_CHAT_POR_MINUTO`, 0 lo
   desactiva): responde 429 con `Retry-After`. La IP sale de `X-Forwarded-For` porque Render es un proxy.

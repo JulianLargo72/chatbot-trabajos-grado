@@ -13,12 +13,13 @@ export default function EstadoVacio({ onElegir }: { onElegir: (pregunta: string)
         Resuelve tus dudas sobre el formato del trabajo de grado
       </h2>
       <p className={styles.texto}>
-        Responde con lo que dicen los formatos oficiales de anteproyecto y de proyecto de grado del
-        Politécnico Grancolombiano, que son la base de los trabajos de grado de todos los programas de la
-        institución, e indica de qué documento y página sale cada respuesta.
+        Responde con base en los formatos oficiales de anteproyecto y de proyecto de grado del Politécnico
+        Grancolombiano, e indica de qué documento y página sale cada respuesta.
       </p>
-      <p className={styles.sugerencia}>Prueba con una de estas preguntas:</p>
-      <ul className={styles.lista}>
+      <p id="sugerencia-vacio" className={styles.sugerencia}>
+        Prueba con una de estas preguntas:
+      </p>
+      <ul className={styles.lista} aria-labelledby="sugerencia-vacio">
         {PREGUNTAS_EJEMPLO.map((pregunta) => (
           <li key={pregunta}>
             <button type="button" className={styles.ejemplo} onClick={() => onElegir(pregunta)}>
