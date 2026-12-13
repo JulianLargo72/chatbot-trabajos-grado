@@ -10,7 +10,7 @@ Los datos los pone el asesor. En el repositorio no hay resultados de ejemplo.
 
 - Cada participante usa la aplicación publicada (https://chatbot-trabajos-grado-frontend.vercel.app) desde su
   celular o computador. Abre la página un minuto antes: el servicio gratuito se duerme y la primera consulta
-  puede tardar cerca de un minuto.
+  puede tardar hasta un minuto y medio.
 - Se identifica a cada persona solo con un código (`P01`, `P02`, …). No se anotan nombres ni correos.
 - Se pide consentimiento verbal: se explica que se mide la herramienta y no a la persona, que es voluntario y
   que los datos se reportan de forma anónima.

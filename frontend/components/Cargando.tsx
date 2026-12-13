@@ -17,7 +17,7 @@ export default function Cargando({ lento }: { lento: boolean }) {
           {lento && (
             <span className={styles.aviso}>
               {" "}
-              Estamos activando el asistente. La primera consulta puede tardar hasta un minuto.
+              Estamos activando el asistente. La primera consulta puede tardar hasta un minuto y medio.
             </span>
           )}
         </span>

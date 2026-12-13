@@ -15,7 +15,7 @@ vi.mock("@/lib/api", async (original) => ({
 const enviar = vi.mocked(enviarPregunta);
 const despertar = vi.mocked(despertarBackend);
 
-const aviso = /Estamos activando el asistente\. La primera consulta puede tardar hasta un minuto\./;
+const aviso = /Estamos activando el asistente\. La primera consulta puede tardar hasta un minuto y medio\./;
 const reintentar = () => screen.queryByRole("button", { name: "Reintentar" });
 // La única región viva de la pantalla, fuera del hilo
 const region = () => screen.getByRole("status");
