@@ -42,7 +42,7 @@ Corpus de 2 documentos y banco de 33 preguntas (23 del dominio, 5 sin informaci�
 | HU13 URL pública | Frontend y backend en la nube | Vercel y Render | enlaces de arriba |
 | HU14 Calificación | Útil o no útil con pregunta, respuesta y fuentes (Turso); vista `/admin` con clave | `POST /api/feedback`, `Calificar.tsx` y `Admin.tsx` | [`docs/api.md`](docs/api.md) |
 | HU15 Chatbot frente a Gemini sin RAG | Mismas 23 preguntas y condiciones; porcentajes por sistema | Correctas: chatbot **87,0 %** (20/23), Gemini 26,1 % (6/23). Sustentadas en el corpus: chatbot 100 %, Gemini 0 % | [`resumen`](eval/reports/linea_base_20261212T230724_resumen.md) y [`criterios`](eval/reports/linea_base_20261212T230724_clasificacion.md) |
-| HU16 Usabilidad | ≥ 5 estudiantes, puntaje SUS promedio y tasa de éxito | SUS **71,2** y **100 %** de éxito en 4 tareas, con 2 estudiantes (menos de los 5 del criterio) | [`usabilidad_20261213T133832.md`](eval/reports/usabilidad_20261213T133832.md) |
+| HU16 Usabilidad | ≥ 5 estudiantes, puntaje SUS promedio y tasa de éxito | SUS **71,2** y **100 %** de éxito en 4 tareas, con 2 estudiantes (menos de los 5 del criterio) | [`usabilidad_20261213T160131.md`](eval/reports/usabilidad_20261213T160131.md) |
 | HU17 Concurrencia | 10 consultas simultáneas sin errores y tiempo promedio | **10 de 10**, promedio 2,9 s | [`carga_20261212T225732.md`](eval/reports/carga_20261212T225732.md) |
 
 ## Arquitectura
@@ -91,7 +91,7 @@ npm run dev                          # http://localhost:3000
 | Qué | Comando | Mínimo |
 |---|---|---|
 | Backend: lint, formato y tipos | `ruff check .` · `ruff format --check .` · `mypy` | sin errores |
-| Backend: pruebas | `pytest --cov` (258, LLM, embeddings y Turso simulados) | 90 % de cobertura |
+| Backend: pruebas | `pytest --cov` (259, LLM, embeddings y Turso simulados) | 90 % de cobertura |
 | Frontend: formato, lint y tipos | `npm run format:check` · `npm run lint` · `npm run typecheck` | sin errores |
 | Frontend: pruebas | `npm test` (174, Vitest) | 80 % de sentencias |
 | Frontend: E2E | `npm run test:e2e` (Playwright, 231 casos en 7 dispositivos, API simulada) | todas en verde |

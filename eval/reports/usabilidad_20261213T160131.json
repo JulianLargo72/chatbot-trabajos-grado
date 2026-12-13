@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-13T13:38:32",
+  "fecha": "2026-12-13T16:01:31",
   "participantes_sus": 2,
   "participantes_tareas": 2,
   "cumple_minimo": false,
@@ -25,6 +25,12 @@
         "tasa_exito": 100.0,
         "tiempo_promedio_s": null
       },
+      "T2": {
+        "intentos": 2,
+        "exitos": 2,
+        "tasa_exito": 100.0,
+        "tiempo_promedio_s": null
+      },
       "T3": {
         "intentos": 2,
         "exitos": 2,
@@ -32,12 +38,6 @@
         "tiempo_promedio_s": null
       },
       "T4": {
-        "intentos": 2,
-        "exitos": 2,
-        "tasa_exito": 100.0,
-        "tiempo_promedio_s": null
-      },
-      "T5": {
         "intentos": 2,
         "exitos": 2,
         "tasa_exito": 100.0,

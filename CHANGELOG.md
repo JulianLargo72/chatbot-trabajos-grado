@@ -11,7 +11,7 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
   recuperación 26,1 % (6 de 23); sustentadas en el corpus: 100 % y 0 %. Criterios y motivo de cada decisión en
   `eval/reports/linea_base_20261212T230724_clasificacion.md`.
 - HU16: prueba de usabilidad remota con dos estudiantes. SUS promedio 71,2 y 100 % de éxito en cuatro tareas;
-  datos en `eval/usabilidad/` y reporte `usabilidad_20261213T133832`.
+  datos en `eval/usabilidad/` y reporte `usabilidad_20261213T160131`.
 
 ### Documentación
 - `docs/api.md` cubre todas las rutas: `/health`, los códigos de respuesta de cada ruta (incluidos 429 por IP y
@@ -20,6 +20,8 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
   frío de hasta minuto y medio, resultados de HU15, HU16 y HU17, y conteo de pruebas del frontend (174 de
   Vitest y 231 casos E2E).
 - El README muestra una captura de la vista de administración.
+- `docs/usabilidad.md` deja solo las cuatro tareas que se aplicaron (T1 a T4). El reporte de usabilidad
+  omite la columna de tiempo cuando no se anotó.
 
 ### Corregido
 - El aviso de `/admin` decía que las calificaciones se guardaban en el disco del servidor y se perdían al
