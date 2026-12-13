@@ -194,8 +194,8 @@ export default function Admin() {
           </div>
         </dl>
         <p className={styles.ayuda}>
-          Las calificaciones se guardan en el disco del servidor. Con el plan gratuito de Render se pierden
-          cuando el servicio se duerme o se publica una versión nueva.
+          Las calificaciones se guardan en una base de datos externa (Turso), así que se conservan aunque el
+          servicio se duerma o se publique una versión nueva.
         </p>
         <button
           type="button"
