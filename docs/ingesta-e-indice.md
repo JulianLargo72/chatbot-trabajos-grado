@@ -45,7 +45,8 @@ Para retirar un documento basta con borrar el PDF y su entrada, y reindexar.
   Los IDs de los fragmentos son deterministas, por lo que repetir la ingesta no duplica vectores.
 - **Verificación:** al terminar se comprueba que *fragmentos = vectores* por archivo y en total.
 - **Reindexar sin reiniciar:** `POST /api/admin/ingest` con la cabecera `X-Admin-Key: <ADMIN_API_KEY>`
-  (`?reset=true` para reconstruir). Responde 401 con clave inválida, 409 si ya hay una ingesta en curso,
-  422 si `documentos.json` no es válido y 503 si `ADMIN_API_KEY` no está configurada.
+  (`?reset=true` para reconstruir). Responde 401 con clave inválida, 404 si no existe la carpeta del corpus,
+  409 si ya hay una ingesta en curso o si el índice se construyó con otro modelo de embeddings, 422 si
+  `documentos.json` no es válido y 503 si `ADMIN_API_KEY` no está configurada (detalle en [`api.md`](api.md)).
 - **Puntaje de similitud:** el adaptador de Chroma de LlamaIndex devuelve `exp(-distancia)`; el sistema
   lo convierte a similitud coseno real (`1 + ln(puntaje)`) para que `SIMILARITY_THRESHOLD` sea interpretable.

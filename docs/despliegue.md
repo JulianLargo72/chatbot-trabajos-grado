@@ -22,19 +22,20 @@ Variables de entorno (se cargan en el panel de Render, no en el repositorio):
 | Variable | Uso |
 |---|---|
 | `GOOGLE_API_KEY` | Clave de Gemini (obligatoria) |
-| `ADMIN_API_KEY` | Protege `POST /api/admin/ingest`; sin ella el endpoint queda deshabilitado |
+| `ADMIN_API_KEY` | Protege las rutas `/api/admin/*` (reindexar y consultar calificaciones); sin ella responden 503 |
 | `CORS_ORIGINS` | Orígenes permitidos del frontend, separados por comas (sin `*`) |
 | `TURSO_DATABASE_URL` | URL de la base de Turso (`libsql://...`) donde se guardan las calificaciones |
 | `TURSO_AUTH_TOKEN` | Token de esa base; solo en este panel y en el `.env` local |
 | `CORS_ORIGIN_REGEX` | Vistas previas de Vercel permitidas; por defecto solo las de este proyecto. Vacío la desactiva |
 | `LIMITE_CHAT_POR_MINUTO` | Consultas por minuto y por IP en `/api/chat` (30 por defecto; 0 lo desactiva) |
+| `LIMITE_CHAT_GLOBAL_POR_MINUTO` | Consultas por minuto a `/api/chat` entre todas las IP (60 por defecto; 0 lo desactiva) |
 | `PORT` | Lo define Render; en local el valor por defecto es 8000 |
 
 El resto de parámetros de la tabla de configuración también se pueden fijar como variables de entorno.
 Los dos PDF de `data/corpus/` sí se versionan: Render construye la imagen desde Git y la ingesta los necesita.
 
-Limitaciones del plan gratuito: el servicio se duerme tras 15 minutos sin tráfico y tarda cerca de un
-minuto en despertar (incluye la reindexación); tiene 512 MB de memoria (en local el contenedor usó unos
+Limitaciones del plan gratuito: el servicio se duerme tras 15 minutos sin tráfico y tarda hasta un minuto
+y medio en despertar (incluye la reindexación); tiene 512 MB de memoria (en local el contenedor usó unos
 200 MB tras una consulta).
 
 Prueba local con Docker:
@@ -91,8 +92,8 @@ npm run test:e2e:prod -- --project=iphone-se --project=pixel-7 --project=escrito
 
 ## Arranque en frío
 
-El servicio gratuito de Render se duerme tras 15 minutos sin tráfico. La primera consulta tarda cerca de un
-minuto (reindexación incluida). El frontend despierta el servicio al cargar la página y avisa si la espera se
+El servicio gratuito de Render se duerme tras 15 minutos sin tráfico. La primera consulta puede tardar hasta un
+minuto y medio (reindexación incluida). El frontend despierta el servicio al cargar la página y avisa si la espera se
 alarga.
 
 ## Operación en local

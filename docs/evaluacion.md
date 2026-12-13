@@ -4,7 +4,7 @@ Los reportes se guardan en `eval/reports/` y se versionan como evidencia.
 
 ## Evaluación de la recuperación (HU05)
 
-`eval/banco_preguntas.json` es el Anexo A en formato máquina: 33 preguntas (23 de categoría A con
+`eval/banco_preguntas.json` es el banco de preguntas del documento del proyecto en formato máquina: 33 preguntas (23 de categoría A con
 documento y páginas esperadas, 5 de categoría B y 5 de categoría C). `python -m app.cli eval`:
 
 1. Recupera los 5 fragmentos más similares de cada pregunta (una consulta de embeddings por pregunta).
@@ -20,7 +20,7 @@ Para experimentar con la fragmentación: cambiar `CHUNK_SIZE`/`CHUNK_OVERLAP` en
 
 ## Reglas de comportamiento (HU08, HU09)
 
-El System Prompt está documentado en [`docs/system_prompt.md`](docs/system_prompt.md) (generado a partir de
+El System Prompt está documentado en [`docs/system_prompt.md`](system_prompt.md) (generado a partir de
 `app/rag/prompts.py`; una prueba verifica que ambos coincidan). `python -m app.cli eval-chat` envía las
 preguntas B y C del banco al chat completo con Gemini (10 consultas), compara el `tipo` obtenido con el
 esperado y guarda `eval/reports/comportamiento_<fecha>.md` con las respuestas completas.
@@ -38,10 +38,15 @@ nivel de razonamiento y máximo de tokens). La única diferencia es la recuperac
 Ante un 429 de la cuota gratuita (que se mide por minuto) espera 65 s y reintenta hasta dos veces.
 
 Genera `eval/reports/linea_base_<fecha>.md` (respuesta esperada y las dos respuestas lado a lado) y el `.json`
-con la misma información. **La clasificación la hace el asesor a mano** en el `.json`: en cada pregunta y para
-cada sistema, `correcta` y `sustentada` en `true` o `false` (`null` = sin clasificar). Después,
+con la misma información. Cada respuesta se clasifica en el `.json`: en cada pregunta y para cada sistema, `correcta` y `sustentada` en
+`true` o `false` (`null` = sin clasificar). Después,
 `python -m app.cli linea-base-resumen eval/reports/linea_base_<fecha>.json` calcula, por sistema, el porcentaje
 de respuestas correctas, sustentadas en el corpus y no sustentadas, y lo guarda en `..._resumen.md`.
+
+Resultado con el reporte `linea_base_20261212T230724`: el chatbot respondió correctamente 20 de 23 preguntas
+(87,0 %) y Gemini sin recuperación 6 de 23 (26,1 %); el 100 % de las respuestas del chatbot y ninguna de Gemini
+quedaron sustentadas en el corpus. Los criterios y el motivo de cada decisión están en
+[`linea_base_20261212T230724_clasificacion.md`](../eval/reports/linea_base_20261212T230724_clasificacion.md).
 
 ## Prueba de carga (HU17)
 
@@ -50,3 +55,12 @@ servicio (`GET /health`, fuera de la medición), envía las primeras 10 pregunta
 tiempo a `POST /api/chat` y guarda `eval/reports/carga_<fecha>.md` con cuántas respondieron sin error y el
 tiempo promedio, la mediana y el máximo. Cada tanda gasta 10 consultas de la cuota de Gemini y cabe en el
 límite de 30 por minuto y por IP.
+
+Resultado de la primera tanda (`carga_20261212T225732`): 10 de 10 sin errores, tiempo promedio 2,9 s.
+
+## Usabilidad con estudiantes (HU16)
+
+La guía de tareas, el cuestionario SUS, el cálculo y la aplicación realizada están en
+[`docs/usabilidad.md`](usabilidad.md). `python -m app.cli usabilidad --sus <sus.csv> --tareas <tareas.csv>`
+genera `eval/reports/usabilidad_<fecha>.md`. Resultado (`usabilidad_20261213T133832`): SUS promedio 71,2 y
+100 % de éxito en las tareas, con dos participantes.
