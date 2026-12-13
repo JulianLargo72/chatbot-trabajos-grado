@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import type { MensajeChat, Valoracion } from "@/lib/tipos";
+import { esEnlaceConfiable } from "@/lib/enlaces";
 import Calificar from "./Calificar";
 import Fuentes from "./Fuentes";
 import styles from "./Mensaje.module.css";
@@ -33,11 +34,18 @@ export default function Mensaje({ mensaje, pregunta, onCalificada, onAviso }: Pr
         disallowedElements={["img", "h1", "h2", "h3", "h4", "h5", "h6"]}
         unwrapDisallowed
         components={{
-          a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer">
-              {children} <span className="solo-lectores">(se abre en otra pestaña)</span>
-            </a>
-          ),
+          a: ({ href, children }) =>
+            esEnlaceConfiable(href) ? (
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                {children} <span className="solo-lectores">(se abre en otra pestaña)</span>
+              </a>
+            ) : (
+              // Un enlace de otro dominio no se puede abrir con un clic: se muestra su dirección real
+              <span>
+                {children}
+                {href ? ` (${href})` : ""}
+              </span>
+            ),
         }}
       >
         {mensaje.texto}

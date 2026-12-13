@@ -37,6 +37,12 @@ describe("Calificar", () => {
     expect(alCalificar).toHaveBeenCalledWith("a1", "no_util");
   });
 
+  it("avisa antes de calificar qué se guarda y que no debe haber datos personales", () => {
+    render(<Calificar mensaje={mensaje} pregunta="p" onCalificada={vi.fn()} />);
+    const grupo = screen.getByRole("group", { name: "¿Te fue útil esta respuesta?" });
+    expect(grupo).toHaveAccessibleDescription(/sin datos personales.*no califiques/);
+  });
+
   it("agrupa los botones bajo la pregunta para los lectores de pantalla", () => {
     render(<Calificar mensaje={mensaje} pregunta="p" onCalificada={vi.fn()} />);
     expect(screen.getByRole("group", { name: "¿Te fue útil esta respuesta?" })).toBeInTheDocument();

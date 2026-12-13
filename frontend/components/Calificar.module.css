@@ -61,3 +61,10 @@
   font-size: 0.8125rem;
   color: var(--error-texto);
 }
+
+.privacidad {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}

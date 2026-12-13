@@ -62,7 +62,12 @@ export default function Calificar({ mensaje, pregunta, onCalificada, onAviso }: 
       <span id={`calificar-${mensaje.id}`} className={styles.titulo}>
         ¿Te fue útil esta respuesta?
       </span>
-      <div role="group" aria-labelledby={`calificar-${mensaje.id}`} className={styles.botones}>
+      <div
+        role="group"
+        aria-labelledby={`calificar-${mensaje.id}`}
+        aria-describedby={`privacidad-${mensaje.id}`}
+        className={styles.botones}
+      >
         <button
           type="button"
           className={styles.boton}
@@ -80,6 +85,10 @@ export default function Calificar({ mensaje, pregunta, onCalificada, onAviso }: 
           No útil
         </button>
       </div>
+      <p id={`privacidad-${mensaje.id}`} className={styles.privacidad}>
+        Al calificar se guardan tu pregunta y esta respuesta, sin datos personales. Si escribiste alguno
+        (nombre, correo, teléfono), no califiques.
+      </p>
       {error && <p className={styles.error}>{error}</p>}
     </div>
   );
