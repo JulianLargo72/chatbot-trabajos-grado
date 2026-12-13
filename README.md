@@ -12,7 +12,7 @@ los documentos, lo dice en lugar de inventarla.
 
 **Aplicación:** https://chatbot-trabajos-grado-frontend.vercel.app · **API:** https://chatbot-trabajos-grado-api.onrender.com/docs
 
-El servicio gratuito de Render se duerme tras 15 minutos sin tráfico: la primera consulta puede tardar cerca de un minuto.
+El servicio gratuito de Render se duerme tras 15 minutos sin tráfico: la primera consulta puede tardar hasta un minuto y medio.
 
 <p>
   <img src="docs/img/interfaz-escritorio.png" alt="Interfaz en escritorio con una pregunta y su respuesta citada" width="62%">

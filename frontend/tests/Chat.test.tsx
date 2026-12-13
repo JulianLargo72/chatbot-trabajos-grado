@@ -22,6 +22,19 @@ async function preguntar(texto: string) {
 }
 
 describe("Chat", () => {
+  it("anuncia la respuesta al lector de pantalla sin los símbolos del markdown", async () => {
+    enviar.mockResolvedValue({
+      respuesta: "**Introducción:** resume el problema\n- *Objetivos*",
+      fuentes: [],
+      tipo: "respondida",
+    });
+    render(<Chat />);
+    await preguntar("¿Qué secciones tiene?");
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(/^Introducción: resume el problema Objetivos$/),
+    );
+  });
+
   it("permite calificar una respuesta con su pregunta, la anuncia y la conserva en el historial", async () => {
     enviar.mockResolvedValue({ respuesta: "250 palabras", fuentes: [], tipo: "respondida" });
     render(<Chat />);
@@ -84,7 +97,7 @@ describe("Chat", () => {
     render(<Chat />);
     await preguntar("¿Cuánto mide el resumen?");
     expect(screen.getByText("¿Cuánto mide el resumen?")).toBeInTheDocument();
-    expect(await screen.findByText("250 palabras")).toBeInTheDocument();
+    expect(await screen.findByText("250 palabras", { selector: "li" })).toBeInTheDocument();
     expect(enviar).toHaveBeenCalledWith("¿Cuánto mide el resumen?", expect.any(AbortSignal));
     expect(leerHistorial()).toHaveLength(2);
   });

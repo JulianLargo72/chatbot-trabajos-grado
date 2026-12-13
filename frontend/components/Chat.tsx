@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ErrorApi, despertarBackend, enviarPregunta } from "@/lib/api";
+import { aTextoPlano } from "@/lib/textoPlano";
 import { borrarHistorial, guardarHistorial, leerHistorial } from "@/lib/historial";
 import { esTactil } from "@/lib/tactil";
 import type { MensajeChat, Valoracion } from "@/lib/tipos";
@@ -16,7 +17,7 @@ import styles from "./Chat.module.css";
 
 const AVISO_ARRANQUE_MS = 8_000;
 const TEXTO_BUSCANDO = "Buscando en los formatos…";
-const TEXTO_ARRANQUE = `${TEXTO_BUSCANDO} Estamos activando el asistente. La primera consulta puede tardar hasta un minuto.`;
+const TEXTO_ARRANQUE = `${TEXTO_BUSCANDO} Estamos activando el asistente. La primera consulta puede tardar hasta un minuto y medio.`;
 
 const nuevoId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -167,7 +168,7 @@ export default function Chat() {
       ? lento
         ? TEXTO_ARRANQUE
         : TEXTO_BUSCANDO
-      : respuestaNueva;
+      : aTextoPlano(respuestaNueva);
 
   return (
     <div className={styles.app} data-teclado={teclado || undefined} data-minimo={minimo || undefined}>
