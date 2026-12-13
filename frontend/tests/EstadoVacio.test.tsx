@@ -16,7 +16,7 @@ describe("EstadoVacio", () => {
     expect(screen.getByRole("list", { name: /Prueba con una de estas preguntas/ })).toBeInTheDocument();
   });
 
-  it("no lleva la atribución del logo: vive en la página de créditos", () => {
+  it("no lleva enlaces ni textos de licencia", () => {
     render(<EstadoVacio onElegir={() => {}} />);
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.queryByText(/CC BY-SA/)).not.toBeInTheDocument();

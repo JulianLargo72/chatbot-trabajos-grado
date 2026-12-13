@@ -114,3 +114,9 @@
     display: none;
   }
 }
+
+/* Celular horizontal con teclado: sin la fila vacía de mensajes, la caja cabe en lo visible */
+.caja[data-minima] .pie {
+  min-height: 0;
+  margin-top: 0;
+}

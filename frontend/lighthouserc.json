@@ -3,7 +3,7 @@
     "collect": {
       "startServerCommand": "npm run start -- --port 3211",
       "startServerReadyPattern": "Ready",
-      "url": ["http://localhost:3211/", "http://localhost:3211/creditos"],
+      "url": ["http://localhost:3211/"],
       "numberOfRuns": 1,
       "settings": {
         "chromeFlags": "--no-sandbox --headless=new",
