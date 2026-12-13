@@ -4,6 +4,8 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
 
 ## [Sin publicar]
 
+## [0.5.0] – 2026-12-12 · Calificaciones, administración y evaluaciones del Sprint 5
+
 ### Evaluaciones del Sprint 5 (HU15, HU17)
 - `python -m app.cli carga`: 10 consultas simultáneas al backend desplegado, con reporte de errores y tiempo
   promedio en `eval/reports/`. Primera tanda real: 10 de 10 sin errores, promedio 2,9 s.
