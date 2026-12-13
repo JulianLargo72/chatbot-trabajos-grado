@@ -29,5 +29,6 @@ Todos los parámetros están en `app/core/config.py` y se leen desde `.env` (pla
 | `CALIFICACIONES_DB` | `data/calificaciones.sqlite3` | Archivo SQLite de las calificaciones |
 | `CALIFICACIONES_MAX_FILAS` | `5000` | Al superarlas se descartan las más antiguas |
 | `LIMITE_CALIFICACIONES_POR_MINUTO` | `10` | Calificaciones por minuto y por IP en `/api/feedback` |
-| `LIMITE_ADMIN_POR_MINUTO` | `30` | Tope global (no por IP) de peticiones a `/api/admin/*`; frena la fuerza bruta sobre la clave |
+| `LIMITE_CHAT_GLOBAL_POR_MINUTO` | `60` | Consultas por minuto a `/api/chat` entre todas las IP juntas; protege la cuota de Gemini aunque se falsee `X-Forwarded-For`. `0` lo desactiva |
+| `LIMITE_ADMIN_FALLOS_POR_MINUTO` | `10` | Claves de administrador incorrectas por minuto, contadas en conjunto; pasado el tope responden 429. La clave correcta nunca se bloquea |
 | `LIMITE_CHAT_POR_MINUTO` | `30` | Consultas por minuto y por IP en `/api/chat`; al excederlas responde 429 con `Retry-After`. `0` lo desactiva |

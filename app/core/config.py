@@ -64,9 +64,12 @@ class Settings(BaseSettings):
     limite_chat_por_minuto: int = Field(default=30, ge=0)
     # Calificaciones por minuto y por IP en /api/feedback (no llama a Gemini; solo escribe).
     limite_calificaciones_por_minuto: int = Field(default=10, ge=0)
-    # Peticiones por minuto a /api/admin/*, contadas en conjunto y no por IP: una IP inventada en
-    # X-Forwarded-For no sirve para adivinar la clave. 0 lo desactiva.
-    limite_admin_por_minuto: int = Field(default=30, ge=0)
+    # Consultas por minuto a /api/chat entre todas las IP juntas. Protege la cuota de Gemini aunque
+    # alguien invente una IP distinta en cada petición (X-Forwarded-For). 0 lo desactiva.
+    limite_chat_global_por_minuto: int = Field(default=60, ge=0)
+    # Claves de administrador incorrectas por minuto, contadas en conjunto y no por IP. Al pasarlo,
+    # las siguientes incorrectas responden 429; la clave correcta nunca se bloquea. 0 lo desactiva.
+    limite_admin_fallos_por_minuto: int = Field(default=10, ge=0)
     # Calificaciones guardadas (HU14); al superar el máximo se descartan las más antiguas.
     calificaciones_db: Path = Path("data/calificaciones.sqlite3")
     calificaciones_max_filas: int = Field(default=5000, ge=1)

@@ -81,7 +81,7 @@ npm run dev                          # http://localhost:3000
 | Qué | Comando | Mínimo |
 |---|---|---|
 | Backend: lint, formato y tipos | `ruff check .` · `ruff format --check .` · `mypy` | sin errores |
-| Backend: pruebas | `pytest --cov` (181, LLM y embeddings simulados; incluye las de SQLite) | 90 % de cobertura |
+| Backend: pruebas | `pytest --cov` (191, LLM y embeddings simulados; incluye las de SQLite) | 90 % de cobertura |
 | Frontend: formato, lint y tipos | `npm run format:check` · `npm run lint` · `npm run typecheck` | sin errores |
 | Frontend: pruebas | `npm test` (104, Vitest) | 80 % de sentencias |
 | Frontend: E2E | `npm run test:e2e` (Playwright, 7 dispositivos, API simulada) | todas en verde |

@@ -30,6 +30,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "modelo_embeddings": settings.gemini_embedding_model,
         },
     )
+    if settings.admin_api_key is not None and len(settings.admin_api_key.get_secret_value()) < 32:
+        logger.warning(
+            "ADMIN_API_KEY tiene menos de 32 caracteres: usa una clave larga y aleatoria",
+            extra={"longitud": len(settings.admin_api_key.get_secret_value())},
+        )
     # Precalienta el servicio para que la primera consulta no pague la carga del índice (en
     # Render el servicio se duerme y despierta con una consulta). Si falla, arranca igual:
     # /api/chat responde 503 hasta que haya índice.

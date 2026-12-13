@@ -58,8 +58,14 @@ def _exigir_cupo(nombre: str, maximo: int, clave: str) -> None:
 
 
 def limitar_consultas(request: Request, settings: SettingsDep) -> None:
-    """Responde 429 con ``Retry-After`` si la IP supera las consultas por minuto permitidas."""
+    """Responde 429 con ``Retry-After`` si la IP, o todas las IP juntas, superan lo permitido.
+
+    El tope global va después del de la IP: una IP ya rechazada no gasta cupo de las demás. Existe
+    porque una IP inventada en ``X-Forwarded-For`` esquiva el tope por IP, y lo que se protege es
+    la cuota diaria de Gemini, que es una sola.
+    """
     _exigir_cupo("chat", settings.limite_chat_por_minuto, _ip_del_cliente(request))
+    _exigir_cupo("chat_global", settings.limite_chat_global_por_minuto, "global")
 
 
 def limitar_calificaciones(request: Request, settings: SettingsDep) -> None:
@@ -75,9 +81,10 @@ def verificar_admin(
 ) -> None:
     """Exige la cabecera ``X-Admin-Key`` con el valor de ``ADMIN_API_KEY``.
 
-    Antes de comparar aplica un tope global de peticiones por minuto: adivinar la clave por
-    fuerza bruta deja de ser viable aunque el atacante cambie de IP. Las respuestas
-    administrativas nunca se guardan en caché.
+    Las claves incorrectas se cuentan en conjunto (no por IP, que se puede falsear) y, pasado el
+    tope, responden 429. La clave correcta nunca se bloquea: nadie puede dejar fuera al
+    administrador inundando de intentos. Lo que hace inviable adivinar la clave es su longitud
+    (ver el aviso de arranque en ``app.main``). Las respuestas no se guardan en caché.
     """
     response.headers["Cache-Control"] = "no-store"
     if settings.admin_api_key is None or not settings.admin_api_key.get_secret_value():
@@ -85,9 +92,9 @@ def verificar_admin(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Endpoint administrativo deshabilitado: configure ADMIN_API_KEY.",
         )
-    _exigir_cupo("admin", settings.limite_admin_por_minuto, "global")
     esperado = settings.admin_api_key.get_secret_value().encode()
     if x_admin_key is None or not secrets.compare_digest(x_admin_key.encode(), esperado):
+        _exigir_cupo("admin_fallos", settings.limite_admin_fallos_por_minuto, "global")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Clave de administrador inválida."
         )

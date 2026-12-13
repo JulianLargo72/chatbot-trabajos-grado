@@ -29,7 +29,7 @@ Documentación interactiva en `/docs` (Swagger). Otras rutas: `GET /health`, `PO
 
 ## Calificaciones (HU14)
 
-`POST /api/feedback` guarda la valoración de una respuesta. Cuerpo: `pregunta` (3 a 1000 caracteres), `respuesta` (hasta 8000), `fuentes` (hasta 10), `tipo` y `util` (`true` o `false`). Responde 204. No acepta campos adicionales, no llama a Gemini y no guarda la IP ni otro dato del estudiante. Se limita a 10 por minuto y por IP (`LIMITE_CALIFICACIONES_POR_MINUTO`); al pasarse responde 429 con `Retry-After`.
+`POST /api/feedback` guarda la valoración de una respuesta. Cuerpo: `pregunta` (3 a 1000 caracteres), `respuesta` (hasta 8000), `fuentes` (hasta 10), `tipo` y `util` (`true` o `false`). Responde 204. No acepta campos adicionales, no llama a Gemini y no guarda la IP ni otro dato del estudiante. Se limita a 10 por minuto y por IP (`LIMITE_CALIFICACIONES_POR_MINUTO`); al pasarse responde 429 con `Retry-After`. Antes de guardar se tapan los correos y los números de 7 o más dígitos de la pregunta y la respuesta (`[correo]`, `[número]`).
 
 Se guardan en SQLite (`CALIFICACIONES_DB`), hasta `CALIFICACIONES_MAX_FILAS` (5000): al superarlas se descartan las más antiguas. El disco gratuito de Render es efímero, así que se pierden cuando el servicio se duerme o se redespliega.
 
@@ -40,4 +40,4 @@ Las rutas `/api/admin/*` exigen la cabecera `X-Admin-Key` con el valor de `ADMIN
 - `POST /api/admin/ingest`: reindexa el corpus. Usa Gemini para los embeddings.
 - `GET /api/admin/calificaciones?limite=50&desplazamiento=0`: calificaciones recientes primero, con el resumen de totales (`limite` de 1 a 100).
 
-Protecciones: comparación de la clave en tiempo constante; tope global de 30 peticiones por minuto a estas rutas (`LIMITE_ADMIN_POR_MINUTO`), que no depende de la IP y por eso frena la fuerza bruta aunque se falsee `X-Forwarded-For`; respuestas con `Cache-Control: no-store`; sin `ADMIN_API_KEY` configurada responden 503. Los logs ocultan las claves de Google y de administración si aparecen en un mensaje.
+Protecciones: comparación de la clave en tiempo constante; las claves incorrectas se cuentan en conjunto (no por IP) y, pasadas 10 por minuto (`LIMITE_ADMIN_FALLOS_POR_MINUTO`), responden 429, pero la clave correcta nunca se bloquea, así que nadie puede dejar fuera al administrador. Lo que hace inviable adivinar la clave es su longitud: al arrancar se avisa en el log si tiene menos de 32 caracteres; respuestas con `Cache-Control: no-store`; sin `ADMIN_API_KEY` configurada responden 503. Los logs ocultan las claves de Google y de administración si aparecen en un mensaje.

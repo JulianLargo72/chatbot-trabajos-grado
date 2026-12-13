@@ -11,7 +11,7 @@ from app.core.config import Settings, obtener_configuracion
 from app.core.logging import configurar_logging
 from app.main import app
 from app.schemas.calificacion import CalificacionRequest
-from app.services.calificaciones import AlmacenCalificaciones
+from app.services.calificaciones import AlmacenCalificaciones, ocultar_datos_personales
 
 CLAVE = "clave-admin-de-prueba"
 ADMIN = {"X-Admin-Key": CLAVE}
@@ -141,10 +141,10 @@ def test_paginacion_y_topes(cliente: TestClient) -> None:
         assert r.status_code == 422, consulta
 
 
-def test_la_fuerza_bruta_se_frena_aunque_cambie_la_ip(
+def test_la_clave_correcta_nunca_se_bloquea_por_intentos_ajenos(
     ajustes: Settings, cliente: TestClient
 ) -> None:
-    _como_admin(ajustes, limite_admin_por_minuto=5)
+    _como_admin(ajustes, limite_admin_fallos_por_minuto=5)
     codigos = [
         cliente.get(
             "/api/admin/calificaciones",
@@ -153,8 +153,8 @@ def test_la_fuerza_bruta_se_frena_aunque_cambie_la_ip(
         for i in range(7)
     ]
     assert codigos == [401] * 5 + [429] * 2
-    # con el tope agotado ni la clave correcta pasa hasta que termina la ventana
-    assert cliente.get("/api/admin/calificaciones", headers=ADMIN).status_code == 429
+    # el tope solo frena a las incorrectas: nadie deja fuera al administrador inundando de intentos
+    assert cliente.get("/api/admin/calificaciones", headers=ADMIN).status_code == 200
 
 
 def test_el_almacen_descarta_las_mas_antiguas(tmp_path: Path) -> None:
@@ -221,3 +221,59 @@ def test_error_de_sqlite_al_guardar_o_leer_responde_503(
     listar = cliente.get("/api/admin/calificaciones", headers=ADMIN)
     assert guardar.status_code == listar.status_code == 503
     assert "secreto" not in guardar.text + listar.text
+
+
+@pytest.mark.parametrize(
+    ("entrada", "esperado"),
+    [
+        ("escríbeme a ana.perez@correo.com ya", "escríbeme a [correo] ya"),
+        ("mi cédula es 1020304050", "mi cédula es [número]"),
+        ("llámame al 300 123 4567", "llámame al [número]"),
+        ("+57 (300) 123-4567", "[número]"),
+        ("el resumen tiene 300 palabras", "el resumen tiene 300 palabras"),
+        ("ver páginas 12 a 15 del 2026", "ver páginas 12 a 15 del 2026"),
+        ("entrega el 12-12-2026", "entrega el 12-12-2026"),
+    ],
+)
+def test_se_tapan_los_datos_personales_antes_de_guardar(entrada: str, esperado: str) -> None:
+    assert ocultar_datos_personales(entrada) == esperado
+
+
+def test_lo_que_se_guarda_ya_no_trae_datos_personales(tmp_path: Path) -> None:
+    almacen = AlmacenCalificaciones(tmp_path / "c.sqlite3")
+    almacen.guardar(
+        CalificacionRequest(
+            **_cuerpo(
+                pregunta="soy ana@x.com, cédula 1020304050", respuesta="te escribo a ana@x.com"
+            )
+        )
+    )
+    guardada = almacen.listar(1).calificaciones[0]
+    assert guardada.pregunta == "soy [correo], cédula [número]"
+    assert guardada.respuesta == "te escribo a [correo]"
+
+
+def test_el_tope_global_del_chat_frena_aunque_cada_peticion_traiga_otra_ip(
+    ajustes: Settings, cliente: TestClient
+) -> None:
+    _como_admin(ajustes, limite_chat_por_minuto=1000, limite_chat_global_por_minuto=3)
+    codigos = [
+        cliente.post(
+            "/api/chat",
+            json={"pregunta": "¿cuánto mide el resumen?"},
+            headers={"X-Forwarded-For": f"10.1.1.{i}"},
+        ).status_code
+        for i in range(5)
+    ]
+    # Las tres primeras pasan el límite (sin índice en la prueba responden 503); la 4.ª y la 5.ª no
+    assert codigos == [503, 503, 503, 429, 429]
+
+
+def test_una_clave_corta_de_administrador_avisa_al_arrancar(
+    ajustes: Settings, caplog: pytest.LogCaptureFixture
+) -> None:
+    app.dependency_overrides[obtener_configuracion] = lambda: ajustes
+    with caplog.at_level(logging.WARNING), TestClient(app):
+        pass
+    app.dependency_overrides.clear()
+    assert any("menos de 32 caracteres" in r.getMessage() for r in caplog.records)

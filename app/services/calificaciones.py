@@ -6,6 +6,7 @@ efímero, así que los datos se pierden cuando el servicio se duerme o se redesp
 """
 
 import json
+import re
 import sqlite3
 import threading
 from collections.abc import Iterator
@@ -20,6 +21,21 @@ from app.schemas.calificacion import (
     ListaCalificaciones,
     ResumenCalificaciones,
 )
+
+# Datos personales que el estudiante pudo escribir sin querer: se tapan antes de guardar
+_CORREO = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_TELEFONO = re.compile(r"(?<!\d)(?:\+?\d[\d ().-]{5,}\d)(?!\d)")
+_NUMERO_LARGO = re.compile(r"\d{7,}")
+
+
+def ocultar_datos_personales(texto: str) -> str:
+    """Tapa correos, números de 7+ dígitos seguidos y teléfonos con separadores (9+ dígitos)."""
+    texto = _CORREO.sub("[correo]", texto)
+    texto = _NUMERO_LARGO.sub("[número]", texto)
+    return _TELEFONO.sub(
+        lambda m: "[número]" if sum(c.isdigit() for c in m[0]) >= 9 else m[0], texto
+    )
+
 
 _ESQUEMA = """
 CREATE TABLE IF NOT EXISTS calificaciones (
@@ -61,8 +77,8 @@ class AlmacenCalificaciones:
                 " VALUES (?, ?, ?, ?, ?, ?)",
                 (
                     creada_en,
-                    calificacion.pregunta,
-                    calificacion.respuesta,
+                    ocultar_datos_personales(calificacion.pregunta),
+                    ocultar_datos_personales(calificacion.respuesta),
                     fuentes,
                     calificacion.tipo,
                     int(calificacion.util),

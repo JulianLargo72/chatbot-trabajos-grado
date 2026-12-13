@@ -48,10 +48,12 @@ docker run --rm -p 8000:8000 --env-file .env chatbot-backend
   la API; sin marcos ni `object`), `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`.
   Una prueba E2E falla si la política bloquea algo en un recorrido completo.
 - **Backend:** límite de consultas por IP para proteger la cuota de Gemini. Detrás del proxy de Render se toma
-  la IP de `X-Forwarded-For`; quien la falsee solo esquiva su propio límite. El CORS expone `Retry-After`
+  la IP de `X-Forwarded-For`; quien la falsee esquiva el límite por IP, por eso hay además un tope global de consultas por minuto
+  (`LIMITE_CHAT_GLOBAL_POR_MINUTO`) que protege la cuota de Gemini. El CORS expone `Retry-After`
   para que el navegador pueda leerlo.
-- **Administración:** `/api/admin/*` exige `ADMIN_API_KEY` (larga y aleatoria, solo en las variables de Render), con
-  tope global de peticiones por minuto, comparación en tiempo constante y `Cache-Control: no-store`. Los logs
+- **Administración:** `/api/admin/*` exige `ADMIN_API_KEY` (de 32 caracteres o más, aleatoria, solo en las variables de
+  Render; el arranque avisa si es más corta), con tope global de intentos incorrectos que nunca bloquea la clave
+  correcta, comparación en tiempo constante y `Cache-Control: no-store`. Los logs
   ocultan las claves de Google y de administración. Las calificaciones se guardan en SQLite sobre el disco
   efímero de Render: se pierden al dormirse o redesplegar el servicio.
 - **Imagen Docker:** la base se fija por digest y Dependabot propone las actualizaciones.
