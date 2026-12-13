@@ -33,6 +33,7 @@ Corpus de 2 documentos y banco de 33 preguntas (23 del dominio, 5 sin informaci�
 | HU09 Fuera de dominio | Rechazo en las 5 preguntas C | **5 de 5** | [`docs/system_prompt.md`](docs/system_prompt.md) |
 | HU10 a HU12 Interfaz | Chat, fuentes visibles, carga y errores | Next.js con historial de sesión | `frontend/` |
 | HU13 URL pública | Frontend y backend en la nube | Vercel y Render | enlaces de arriba |
+| HU14 Calificación | Útil o no útil, con pregunta, respuesta y fuentes | `POST /api/feedback`, SQLite | [`docs/api.md`](docs/api.md) |
 
 ## Arquitectura
 
@@ -42,6 +43,7 @@ flowchart LR
     F -->|"POST /api/chat"| B["Backend<br/>FastAPI · Render"]
     B --> C[("ChromaDB<br/>9 vectores")]
     B --> G["Gemini<br/>embeddings y respuesta"]
+    B --> S[("SQLite<br/>calificaciones")]
 ```
 
 1. El backend convierte la pregunta en un vector (`gemini-embedding-001`).
@@ -53,6 +55,8 @@ flowchart LR
 5. La respuesta vuelve con las fuentes: exactamente los fragmentos que recibió el modelo.
 
 El índice se reconstruye en cada arranque, porque el disco gratuito de Render es efímero y el corpus es pequeño.
+Las calificaciones (HU14) van en SQLite (`data/calificaciones.sqlite3`) y, por la misma razón, se pierden cuando el
+servicio se duerme o se redespliega.
 
 ## Ejecutarlo en local
 
@@ -77,7 +81,7 @@ npm run dev                          # http://localhost:3000
 | Qué | Comando | Mínimo |
 |---|---|---|
 | Backend: lint, formato y tipos | `ruff check .` · `ruff format --check .` · `mypy` | sin errores |
-| Backend: pruebas | `pytest --cov` (158, LLM y embeddings simulados) | 90 % de cobertura |
+| Backend: pruebas | `pytest --cov` (181, LLM y embeddings simulados; incluye las de SQLite) | 90 % de cobertura |
 | Frontend: formato, lint y tipos | `npm run format:check` · `npm run lint` · `npm run typecheck` | sin errores |
 | Frontend: pruebas | `npm test` (104, Vitest) | 80 % de sentencias |
 | Frontend: E2E | `npm run test:e2e` (Playwright, 7 dispositivos, API simulada) | todas en verde |
@@ -90,7 +94,7 @@ Todo corre en GitHub Actions en cada PR; `main` exige los tres checks. Detalle e
 
 Vercel despliega `frontend/` y Render construye el `Dockerfile` en cada fusión a `main`; después un flujo
 comprueba `/health`, el CORS y el frontend. Las claves viven solo en las variables de Render (`GOOGLE_API_KEY`,
-`ADMIN_API_KEY`, `CORS_ORIGINS`); en Vercel solo `NEXT_PUBLIC_API_URL`, que es pública. Para volver atrás, un
+`ADMIN_API_KEY`, `CORS_ORIGINS`); `ADMIN_API_KEY` debe ser larga y aleatoria; en Vercel solo `NEXT_PUBLIC_API_URL`, que es pública. Para volver atrás, un
 `git revert` por PR. Pasos, variables y arranque en frío: [`docs/despliegue.md`](docs/despliegue.md).
 
 ## Estructura
