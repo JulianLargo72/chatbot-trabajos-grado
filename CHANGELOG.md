@@ -9,6 +9,11 @@ Formato basado en *Keep a Changelog*; versiones con *SemVer*.
   la valoración, sin datos personales.
 - Página `/admin`: pide la clave de administrador (solo en memoria, enviada en la cabecera y nunca en la
   URL), muestra las calificaciones con su resumen y permite reindexar los documentos.
+- Seguridad: tope global de consultas por minuto al chat (una IP inventada en `X-Forwarded-For` ya no
+  agota la cuota de Gemini); la clave de administrador correcta nunca se bloquea por intentos ajenos y el
+  arranque avisa si tiene menos de 32 caracteres; los correos y números de 7 o más dígitos se tapan antes
+  de guardar una calificación; aviso de privacidad antes de calificar; solo se abren los enlaces de
+  `poli.edu.co` que aparezcan en una respuesta.
 - Backend: `POST /api/feedback` y `GET /api/admin/calificaciones`; tope global de peticiones a
   `/api/admin/*` contra la fuerza bruta, `Cache-Control: no-store` en las respuestas administrativas y
   los logs ocultan las claves de Google y de administración.
