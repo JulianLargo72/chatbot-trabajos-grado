@@ -1,0 +1,52 @@
+{
+  "fecha": "2026-12-13T13:38:32",
+  "participantes_sus": 2,
+  "participantes_tareas": 2,
+  "cumple_minimo": false,
+  "sus": {
+    "promedio": 71.2,
+    "mediana": 71.2,
+    "minimo": 60.0,
+    "maximo": 82.5,
+    "lectura": "buena",
+    "por_participante": {
+      "P01": 60.0,
+      "P02": 82.5
+    }
+  },
+  "tareas": {
+    "intentos": 8,
+    "exitos": 8,
+    "tasa_exito": 100.0,
+    "por_tarea": {
+      "T1": {
+        "intentos": 2,
+        "exitos": 2,
+        "tasa_exito": 100.0,
+        "tiempo_promedio_s": null
+      },
+      "T3": {
+        "intentos": 2,
+        "exitos": 2,
+        "tasa_exito": 100.0,
+        "tiempo_promedio_s": null
+      },
+      "T4": {
+        "intentos": 2,
+        "exitos": 2,
+        "tasa_exito": 100.0,
+        "tiempo_promedio_s": null
+      },
+      "T5": {
+        "intentos": 2,
+        "exitos": 2,
+        "tasa_exito": 100.0,
+        "tiempo_promedio_s": null
+      }
+    }
+  },
+  "advertencias": [
+    "Solo hay 2 participantes con SUS; el criterio de HU16 pide al menos 5.",
+    "Solo hay 2 participantes con tareas; el criterio pide al menos 5."
+  ]
+}
