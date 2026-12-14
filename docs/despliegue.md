@@ -96,8 +96,8 @@ commit etiquetado**. Por eso la etiqueta se pone sobre el commit de esa versión
 
 Si la etiqueta quedó en un commit equivocado, *Release* falla con «Las versiones no coinciden con la etiqueta»
 y no crea el release. Se borra con `git push origin --delete vX.Y.Z` y `git tag -d vX.Y.Z`, y se vuelve a poner
-sobre el commit correcto. Si ya hay una versión posterior publicada, conviene saltar la atrasada: un release
-nuevo pasaría a ser el «Latest».
+sobre el commit correcto. Si ya hay una versión posterior publicada, el release nuevo queda marcado como
+«Latest»: se devuelve la marca con `gh release edit vX.Y.Z --latest` sobre la versión más reciente.
 
 ## Si algo falla en producción
 
