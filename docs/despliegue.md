@@ -83,6 +83,22 @@ cd frontend
 npm run test:e2e:prod -- --project=iphone-se --project=pixel-7 --project=escritorio
 ```
 
+## Publicar una versión
+
+El flujo *Release* corre al subir una etiqueta `v*` y compara su número con las versiones del código **en el
+commit etiquetado**. Por eso la etiqueta se pone sobre el commit de esa versión y no sobre lo último de `main`.
+
+1. PR `chore: versión X.Y.Z`: sube `pyproject.toml`, `app/__init__.py`, `frontend/package.json` y su lock, y deja
+   en el CHANGELOG la sección `## [X.Y.Z]` (el flujo la usa como texto del release).
+2. Fusionar el PR y, **antes de que entre otro**, etiquetar esa fusión. Comprobar con
+   `git show <commit>:pyproject.toml` que dice `X.Y.Z`.
+3. `git tag vX.Y.Z <commit>` y `git push origin vX.Y.Z` (nunca `git push --tags`).
+
+Si la etiqueta quedó en un commit equivocado, *Release* falla con «Las versiones no coinciden con la etiqueta»
+y no crea el release. Se borra con `git push origin --delete vX.Y.Z` y `git tag -d vX.Y.Z`, y se vuelve a poner
+sobre el commit correcto. Si ya hay una versión posterior publicada, conviene saltar la atrasada: un release
+nuevo pasaría a ser el «Latest».
+
 ## Si algo falla en producción
 
 1. Volver atrás con Git, que es lo habitual: `git revert -m 1 <fusión>` en una rama nueva, PR y fusión. Vercel y
